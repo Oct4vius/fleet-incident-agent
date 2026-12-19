@@ -1,0 +1,88 @@
+{
+  "model": "scripted-demo",
+  "turns": [
+    {
+      "tool_calls": [
+        {
+          "name": "get_incident",
+          "arguments": {
+            "incident_id": "INC-1001"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "list_recent_deploys",
+          "arguments": {
+            "service": "task-dispatcher",
+            "since": "2026-03-10T12:30:00Z"
+          }
+        },
+        {
+          "name": "query_logs",
+          "arguments": {
+            "service": "task-dispatcher",
+            "since": "2026-03-10T13:30:00Z",
+            "until": "2026-03-10T14:30:00Z",
+            "level": "error",
+            "contains": null,
+            "limit": 20
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "get_metrics",
+          "arguments": {
+            "target": "fleet-db",
+            "metric": "db_connections",
+            "window": "1h"
+          }
+        }
+      ]
+    },
+    {
+      "tool_calls": [
+        {
+          "name": "submit_diagnosis",
+          "arguments": {
+            "root_cause": "bad_deploy",
+            "summary": "task-dispatcher v2.14.0 (dep-102) went out at 14:05. From 14:07 the new BatchAssigner code throws TypeErrors and rejects task batches. Database connections are flat, so the database is not the cause.",
+            "evidence": [
+              {
+                "tool": "list_recent_deploys",
+                "ref": "dep-102",
+                "claim": "task-dispatcher v2.14.0 deployed at 14:05, two minutes before the first error."
+              },
+              {
+                "tool": "query_logs",
+                "ref": "log-006",
+                "claim": "First TypeError in BatchAssigner.assign, the code the deploy changed."
+              },
+              {
+                "tool": "get_metrics",
+                "ref": "2026-03-10T14:30:00Z",
+                "claim": "fleet-db connections stay around 43, ruling out the database."
+              }
+            ],
+            "confidence": 0.85,
+            "recommended_action": {
+              "action": "rollback_deploy",
+              "target": "task-dispatcher"
+            },
+            "needs_human": false,
+            "open_questions": []
+          }
+        }
+      ]
+    }
+  ]
+}
