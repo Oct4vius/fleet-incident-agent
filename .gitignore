@@ -3,3 +3,9 @@ PROJECT_BRIEF.md
 
 # Secrets
 .env
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.log
