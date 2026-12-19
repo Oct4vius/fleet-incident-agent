@@ -147,6 +147,9 @@ describe("tools on the real scenario files", () => {
       const seen = JSON.stringify(results);
       expect(seen, world.id).not.toContain(expected.explanation);
       expect(seen, world.id).not.toContain('"root_cause"');
+      // The scenario's id and title name the cause (e.g. "bad-deploy-01"); they are for humans only.
+      expect(seen, world.id).not.toContain(world.id);
+      expect(seen, world.id).not.toContain(world.title);
     }
   });
 });
