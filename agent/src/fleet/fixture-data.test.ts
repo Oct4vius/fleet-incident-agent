@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { parseScenario } from "../scenario/load.ts";
-import { minimalScenario } from "../test-support/minimal-scenario.ts";
+import { minimalScenario, TEST_RUNBOOKS } from "../test-support/minimal-scenario.ts";
 import { FixtureData } from "./fixture-data.ts";
 
-const fleet = () => new FixtureData(parseScenario(minimalScenario()).world);
+const fleet = () => new FixtureData(parseScenario(minimalScenario(), TEST_RUNBOOKS).world);
 const ALL_DAY = { since: "2026-01-01T00:00:00Z", until: "2026-01-01T12:00:00Z" };
 
 describe("FixtureData", () => {
   it("refuses a scenario that still has the expected block", () => {
     const withAnswer = minimalScenario();
-    expect(() => new FixtureData(withAnswer)).toThrow(/expected/);
+    expect(() => new FixtureData({ ...withAnswer, runbooks: TEST_RUNBOOKS })).toThrow(/expected/);
   });
 
   it("returns logs for one service, newest first", async () => {
@@ -56,7 +56,12 @@ describe("FixtureData", () => {
   });
 
   it("lists metric targets and the metrics each one has", async () => {
-    expect(await fleet().listMetricTargets()).toEqual({ api: ["error_rate"], "AMR-001": ["battery"] });
+    expect(await fleet().listMetricTargets()).toEqual({
+      api: ["error_rate", "latency_p95"],
+      db: ["error_rate", "latency_p95"],
+      "AMR-001": ["battery"],
+      "AMR-002": ["battery"],
+    });
   });
 
   it("does not resolve runbook topics through the prototype chain", async () => {

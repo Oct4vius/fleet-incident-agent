@@ -153,11 +153,16 @@ export const ScenarioFile = z.strictObject({
   metrics: z.record(z.string(), z.partialRecord(MetricName, MetricSeries)),
   deploys: z.array(Deploy),
   robots: z.array(Robot),
-  /** topic slug -> short markdown text */
-  runbooks: z.record(Slug, z.string().min(1)),
   expected: Expected,
 });
 export type ScenarioFile = z.infer<typeof ScenarioFile>;
 
+/**
+ * topic slug -> short markdown text. One shared library (data/runbooks/) for every scenario:
+ * if each scenario shipped only the runbooks for its own cause, the topic list would give the answer away.
+ */
+export const Runbooks = z.record(Slug, z.string().min(1));
+export type Runbooks = z.infer<typeof Runbooks>;
+
 /** Everything the tools may read. `expected` is deliberately absent. */
-export type ScenarioWorld = Omit<ScenarioFile, "expected">;
+export type ScenarioWorld = Omit<ScenarioFile, "expected"> & { runbooks: Runbooks };

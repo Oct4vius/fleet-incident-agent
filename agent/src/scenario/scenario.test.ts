@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { minimalScenario } from "../test-support/minimal-scenario.ts";
+import { minimalScenario, TEST_RUNBOOKS } from "../test-support/minimal-scenario.ts";
 import { checkScenarioIntegrity } from "./integrity.ts";
-import { loadAllScenarios, loadScenarioById, parseScenario, ScenarioError } from "./load.ts";
+import { loadAllScenarios, loadRunbooks, loadScenarioById, parseScenario, ScenarioError } from "./load.ts";
 
 describe("scenario files in data/scenarios", () => {
   it("all load, validate and pass the integrity checks", async () => {
     const scenarios = await loadAllScenarios();
     expect(scenarios).not.toHaveLength(0);
+  });
+
+  it("all see the same shared runbook library", async () => {
+    const runbooks = await loadRunbooks();
+    expect(Object.keys(runbooks).length).toBeGreaterThan(5);
+    for (const { world } of await loadAllScenarios()) expect(world.runbooks, world.id).toEqual(runbooks);
   });
 
   it("can be loaded by id", async () => {
@@ -18,7 +24,7 @@ describe("scenario files in data/scenarios", () => {
 
 describe("parseScenario", () => {
   it("splits expected away from the world the tools can see", () => {
-    const { world, expected } = parseScenario(minimalScenario());
+    const { world, expected } = parseScenario(minimalScenario(), TEST_RUNBOOKS);
     expect(world).not.toHaveProperty("expected");
     expect(JSON.stringify(world)).not.toContain("SECRET-EXPECTED-EXPLANATION");
     expect(expected.root_cause).toBe("bad_deploy");
@@ -26,19 +32,19 @@ describe("parseScenario", () => {
 
   it("rejects unknown keys (typos in hand-written files)", () => {
     const raw = { ...minimalScenario(), alrt: {} };
-    expect(() => parseScenario(raw)).toThrow(ScenarioError);
+    expect(() => parseScenario(raw, TEST_RUNBOOKS)).toThrow(ScenarioError);
   });
 
   it("rejects timestamps without a UTC offset", () => {
     const raw = minimalScenario();
     raw.now = "2026-01-01 12:00";
-    expect(() => parseScenario(raw)).toThrow(/Invalid scenario/);
+    expect(() => parseScenario(raw, TEST_RUNBOOKS)).toThrow(/Invalid scenario/);
   });
 
   it("rejects a real-looking author name instead of a synthetic handle", () => {
     const raw = minimalScenario();
     raw.deploys[0]!.author = "Jane Doe";
-    expect(() => parseScenario(raw)).toThrow(/Invalid scenario/);
+    expect(() => parseScenario(raw, TEST_RUNBOOKS)).toThrow(/Invalid scenario/);
   });
 });
 
@@ -68,6 +74,29 @@ describe("checkScenarioIntegrity", () => {
     );
   });
 
+  it("requires every robot to have the same metrics, so metric presence does not point at a culprit", () => {
+    const s = minimalScenario();
+    s.metrics["AMR-002"]!.battery_temp = { unit: "celsius", points: [{ ts: "2026-01-01T12:00:00Z", value: 60 }] };
+    expect(checkScenarioIntegrity(s)).toContain(
+      "robot AMR-002 has metrics [battery,battery_temp] but AMR-001 has [battery]; every robot needs the same set",
+    );
+  });
+
+  it("requires the baseline metrics on every service", () => {
+    const s = minimalScenario();
+    delete s.metrics.db;
+    expect(checkScenarioIntegrity(s)).toEqual([
+      "service db is missing the baseline metric error_rate",
+      "service db is missing the baseline metric latency_p95",
+    ]);
+  });
+
+  it("requires a robot's battery_pct to match its last battery point", () => {
+    const s = minimalScenario();
+    s.robots[1]!.battery_pct = 25;
+    expect(checkScenarioIntegrity(s)).toContain("robot AMR-002 battery_pct 25 differs from its last battery point 20");
+  });
+
   it("reports duplicate ids", () => {
     const s = minimalScenario();
     s.logs[1]!.id = "log-001";
@@ -86,6 +115,6 @@ describe("checkScenarioIntegrity", () => {
   it("is what parseScenario uses to reject a file", () => {
     const s = minimalScenario();
     s.alert.target = "ghost";
-    expect(() => parseScenario(s, "broken.json")).toThrow(/Inconsistent scenario broken.json/);
+    expect(() => parseScenario(s, TEST_RUNBOOKS, "broken.json")).toThrow(/Inconsistent scenario broken.json/);
   });
 });

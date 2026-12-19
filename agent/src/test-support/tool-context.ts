@@ -3,10 +3,10 @@ import { parseScenario } from "../scenario/load.ts";
 import type { ScenarioFile } from "../scenario/schema.ts";
 import { executeToolCall } from "../tools/registry.ts";
 import type { ToolContext } from "../tools/tool.ts";
-import { minimalScenario } from "./minimal-scenario.ts";
+import { minimalScenario, TEST_RUNBOOKS } from "./minimal-scenario.ts";
 
 export function contextFor(raw: ScenarioFile = minimalScenario()): ToolContext {
-  return { fleet: new FixtureData(parseScenario(raw).world) };
+  return { fleet: new FixtureData(parseScenario(raw, TEST_RUNBOOKS).world) };
 }
 
 /** Run a tool the way the agent will: by name, with unvalidated args. Returns the data or throws. */

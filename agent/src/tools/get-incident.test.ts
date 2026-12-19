@@ -7,7 +7,7 @@ describe("get_incident", () => {
     expect(data).toMatchObject({
       now: "2026-01-01T12:00:00Z",
       alert: { incident_id: "INC-0001", target: "api", metric: "error_rate" },
-      metrics_available: { api: ["error_rate"], "AMR-001": ["battery"] },
+      metrics_available: { api: ["error_rate", "latency_p95"], "AMR-001": ["battery"] },
       runbook_topics: ["high-error-rate"],
     });
     expect(data.services).toHaveLength(2);

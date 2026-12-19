@@ -1,4 +1,6 @@
-import type { ScenarioFile } from "../scenario/schema.ts";
+import type { Runbooks, ScenarioFile } from "../scenario/schema.ts";
+
+export const TEST_RUNBOOKS: Runbooks = { "high-error-rate": "# High error rate\nCheck deploys." };
 
 /**
  * Smallest valid scenario, for unit tests that need precise control over the data.
@@ -41,9 +43,17 @@ export function minimalScenario(): ScenarioFile {
             { ts: "2026-01-01T12:00:00Z", value: 0.2 },
           ],
         },
+        latency_p95: { unit: "ms", points: [{ ts: "2026-01-01T12:00:00Z", value: 300 }] },
+      },
+      db: {
+        error_rate: { unit: "ratio", points: [{ ts: "2026-01-01T12:00:00Z", value: 0 }] },
+        latency_p95: { unit: "ms", points: [{ ts: "2026-01-01T12:00:00Z", value: 5 }] },
       },
       "AMR-001": {
         battery: { unit: "pct", points: [{ ts: "2026-01-01T12:00:00Z", value: 50 }] },
+      },
+      "AMR-002": {
+        battery: { unit: "pct", points: [{ ts: "2026-01-01T12:00:00Z", value: 20 }] },
       },
     },
     deploys: [
@@ -86,7 +96,6 @@ export function minimalScenario(): ScenarioFile {
         current_task: "T-1",
       },
     ],
-    runbooks: { "high-error-rate": "# High error rate\nCheck deploys." },
     expected: {
       root_cause: "bad_deploy",
       culprit: { kind: "deploy", id: "dep-001" },

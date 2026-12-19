@@ -26,6 +26,7 @@ agent/src/scenario/  Scenario file schema (zod), integrity checks, loader
 agent/src/fleet/     FleetData: the read interface the tools use; fixture-backed implementation
 agent/src/tools/     Tool definitions, registry, JSON Schema generation, call validation
 data/scenarios/      One JSON file per incident scenario
+data/runbooks/       Shared runbook library, one markdown file per topic, seen by every scenario
 ```
 
 A scenario fully determines what every tool returns for one incident, so runs are reproducible. Each file has an `expected` block with the ground truth for the eval; the loader removes it before any tool can see the data.

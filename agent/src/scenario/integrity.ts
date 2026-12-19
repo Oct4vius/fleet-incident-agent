@@ -1,9 +1,13 @@
-import type { ScenarioFile } from "./schema.ts";
+import type { MetricName, ScenarioFile } from "./schema.ts";
+
+/** Every service reports at least these, so having them says nothing about the cause. */
+export const SERVICE_BASELINE_METRICS: readonly MetricName[] = ["error_rate", "latency_p95"];
 
 /**
  * Cross-reference checks that a zod schema cannot express on its own:
  * ids are unique, every reference points at something that exists,
- * and nothing happens after the scenario's `now`.
+ * nothing happens after the scenario's `now`, and which metrics exist
+ * does not give the culprit away.
  * Returns a list of problems; an empty list means the scenario is consistent.
  */
 export function checkScenarioIntegrity(s: ScenarioFile): string[] {
@@ -64,6 +68,26 @@ export function checkScenarioIntegrity(s: ScenarioFile): string[] {
         prev = t;
         notAfterNow(`metrics ${target}/${metric} point`, p.ts);
       }
+    }
+  }
+
+  // Which metrics exist must not point at the culprit: comparable targets get the same metrics.
+  const metricSet = (target: string) => Object.keys(s.metrics[target] ?? {}).sort().join(",");
+  const firstRobot = s.robots[0];
+  for (const robot of s.robots) {
+    if (firstRobot && metricSet(robot.id) !== metricSet(firstRobot.id)) {
+      problems.push(
+        `robot ${robot.id} has metrics [${metricSet(robot.id)}] but ${firstRobot.id} has [${metricSet(firstRobot.id)}]; every robot needs the same set`,
+      );
+    }
+    const lastBattery = s.metrics[robot.id]?.battery?.points.at(-1)?.value;
+    if (lastBattery !== undefined && lastBattery !== robot.battery_pct) {
+      problems.push(`robot ${robot.id} battery_pct ${robot.battery_pct} differs from its last battery point ${lastBattery}`);
+    }
+  }
+  for (const svc of s.services) {
+    for (const metric of SERVICE_BASELINE_METRICS) {
+      if (!s.metrics[svc.name]?.[metric]) problems.push(`service ${svc.name} is missing the baseline metric ${metric}`);
     }
   }
 
