@@ -2,6 +2,7 @@
 
 Fleet Incident Triage Agent: an LLM agent, running on a local model, that triages incidents in a simulated warehouse robot fleet and is measured by an eval suite.
 Read `PROJECT_BRIEF.md` in full before starting any milestone. The brief holds the design; this file holds the working rules.
+The brief is local-only and gitignored on purpose: never commit it. If it is missing, ask the user for it.
 
 ## Communication
 
