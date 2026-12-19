@@ -44,6 +44,17 @@ export type RobotState = z.infer<typeof RobotState>;
 
 export const SEVERITIES = ["low", "medium", "high", "critical"] as const;
 
+export const ACTIONS = [
+  "restart_service",
+  "rollback_deploy",
+  "pause_robot",
+  "dispatch_technician",
+  "scale_up",
+  "no_action",
+] as const;
+export const Action = z.enum(ACTIONS);
+export type Action = z.infer<typeof Action>;
+
 // UTC timestamps only ("...Z"), so string comparison and Date parsing agree.
 const Timestamp = z.iso.datetime();
 const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
