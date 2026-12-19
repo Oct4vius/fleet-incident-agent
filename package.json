@@ -12,7 +12,8 @@
   "scripts": {
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "incident": "npm run incident -w @fleet/agent --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
