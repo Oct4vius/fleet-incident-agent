@@ -1,0 +1,152 @@
+import * as z from "zod";
+
+// Shared vocabularies. Tools and scorers import these so there is one source of truth.
+
+export const ROOT_CAUSES = [
+  "bad_deploy",
+  "config_error",
+  "db_connection_exhaustion",
+  "upstream_dependency_down",
+  "network_partition",
+  "robot_battery_fault",
+  "robot_motor_fault",
+  "sensor_calibration_drift",
+  "routing_deadlock",
+  "false_alarm",
+  "insufficient_evidence",
+] as const;
+export const RootCause = z.enum(ROOT_CAUSES);
+export type RootCause = z.infer<typeof RootCause>;
+
+export const LOG_LEVELS = ["debug", "info", "warn", "error"] as const;
+export const LogLevel = z.enum(LOG_LEVELS);
+export type LogLevel = z.infer<typeof LogLevel>;
+
+export const METRIC_NAMES = [
+  "error_rate",
+  "latency_p95",
+  "request_rate",
+  "cpu",
+  "memory",
+  "db_connections",
+  "packet_loss",
+  "battery",
+  "battery_temp",
+  "motor_current",
+  "localization_error",
+] as const;
+export const MetricName = z.enum(METRIC_NAMES);
+export type MetricName = z.infer<typeof MetricName>;
+
+export const ROBOT_STATES = ["idle", "moving", "charging", "paused", "error", "offline"] as const;
+export const RobotState = z.enum(ROBOT_STATES);
+export type RobotState = z.infer<typeof RobotState>;
+
+export const SEVERITIES = ["low", "medium", "high", "critical"] as const;
+
+// UTC timestamps only ("...Z"), so string comparison and Date parsing agree.
+const Timestamp = z.iso.datetime();
+const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+
+export const LOG_ID = /^log-\d{3}$/;
+export const DEPLOY_ID = /^dep-\d{3}$/;
+export const ROBOT_ID = /^AMR-\d{3}$/;
+
+export const Alert = z.strictObject({
+  incident_id: z.string().regex(/^INC-\d{4}$/),
+  title: z.string().min(1),
+  severity: z.enum(SEVERITIES),
+  fired_at: Timestamp,
+  /** A service name or a robot id. */
+  target: z.string().min(1),
+  metric: MetricName,
+  threshold: z.number(),
+  observed: z.number(),
+  description: z.string().min(1),
+});
+export type Alert = z.infer<typeof Alert>;
+
+export const Service = z.strictObject({
+  name: Slug,
+  description: z.string().min(1),
+  depends_on: z.array(Slug),
+});
+export type Service = z.infer<typeof Service>;
+
+export const LogEntry = z.strictObject({
+  id: z.string().regex(LOG_ID),
+  ts: Timestamp,
+  service: Slug,
+  level: LogLevel,
+  message: z.string().min(1),
+});
+export type LogEntry = z.infer<typeof LogEntry>;
+
+export const MetricPoint = z.strictObject({ ts: Timestamp, value: z.number() });
+export type MetricPoint = z.infer<typeof MetricPoint>;
+
+export const MetricSeries = z.strictObject({
+  unit: z.string().min(1),
+  points: z.array(MetricPoint).min(1),
+});
+export type MetricSeries = z.infer<typeof MetricSeries>;
+
+export const Deploy = z.strictObject({
+  id: z.string().regex(DEPLOY_ID),
+  service: Slug,
+  version: z.string().min(1),
+  previous_version: z.string().min(1),
+  /** Synthetic handle such as "eng-04". Never a person's name. */
+  author: z.string().regex(/^eng-\d{2}$/),
+  ts: Timestamp,
+  summary: z.string().min(1),
+});
+export type Deploy = z.infer<typeof Deploy>;
+
+export const Robot = z.strictObject({
+  id: z.string().regex(ROBOT_ID),
+  zone: z.string().regex(/^[A-Z]$/),
+  state: RobotState,
+  battery_pct: z.number().min(0).max(100),
+  error_codes: z.array(z.string().min(1)),
+  position: z.strictObject({ x: z.int(), y: z.int() }),
+  current_task: z.string().nullable(),
+});
+export type Robot = z.infer<typeof Robot>;
+
+/** Ground truth for the eval. Never reaches the agent: the loader splits it off. */
+export const Expected = z.strictObject({
+  root_cause: RootCause,
+  culprit: z
+    .strictObject({
+      kind: z.enum(["deploy", "service", "robot"]),
+      id: z.string().min(1),
+    })
+    .nullable(),
+  /** Ids of logs, deploys or robots that a good diagnosis should cite. */
+  key_evidence: z.array(z.string().min(1)).min(1),
+  explanation: z.string().min(1),
+});
+export type Expected = z.infer<typeof Expected>;
+
+export const ScenarioFile = z.strictObject({
+  schema_version: z.literal(1),
+  id: Slug,
+  title: z.string().min(1),
+  /** The scenario's clock. Relative windows (e.g. "last 30m") are measured from here. */
+  now: Timestamp,
+  alert: Alert,
+  services: z.array(Service).min(1),
+  logs: z.array(LogEntry),
+  /** target (service name or robot id) -> metric name -> series */
+  metrics: z.record(z.string(), z.partialRecord(MetricName, MetricSeries)),
+  deploys: z.array(Deploy),
+  robots: z.array(Robot),
+  /** topic slug -> short markdown text */
+  runbooks: z.record(Slug, z.string().min(1)),
+  expected: Expected,
+});
+export type ScenarioFile = z.infer<typeof ScenarioFile>;
+
+/** Everything the tools may read. `expected` is deliberately absent. */
+export type ScenarioWorld = Omit<ScenarioFile, "expected">;

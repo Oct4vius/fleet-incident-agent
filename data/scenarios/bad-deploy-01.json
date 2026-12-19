@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "id": "bad-deploy-01",
+  "title": "task-dispatcher errors after a bad deploy",
+  "now": "2026-03-10T14:30:00Z",
+  "alert": {
+    "incident_id": "INC-1001",
+    "title": "task-dispatcher error rate above 5%",
+    "severity": "high",
+    "fired_at": "2026-03-10T14:12:00Z",
+    "target": "task-dispatcher",
+    "metric": "error_rate",
+    "threshold": 0.05,
+    "observed": 0.18,
+    "description": "Error rate on task-dispatcher crossed 5% and keeps rising. Robots in zone B report no new tasks."
+  },
+  "services": [
+    { "name": "task-dispatcher", "description": "Assigns pick tasks to robots", "depends_on": ["fleet-db", "route-planner"] },
+    { "name": "route-planner", "description": "Computes paths on the warehouse grid", "depends_on": [] },
+    { "name": "fleet-db", "description": "PostgreSQL database for tasks and robot state", "depends_on": [] }
+  ],
+  "logs": [
+    { "id": "log-001", "ts": "2026-03-10T12:41:05Z", "service": "route-planner", "level": "info", "message": "Map cache refreshed: 1240 nodes, 3102 edges" },
+    { "id": "log-002", "ts": "2026-03-10T13:12:44Z", "service": "fleet-db", "level": "info", "message": "Autovacuum finished on table tasks in 2.4s" },
+    { "id": "log-003", "ts": "2026-03-10T13:52:10Z", "service": "route-planner", "level": "warn", "message": "Path recompute took 840ms for zone C (budget 500ms)" },
+    { "id": "log-004", "ts": "2026-03-10T14:05:02Z", "service": "task-dispatcher", "level": "info", "message": "Starting task-dispatcher v2.14.0" },
+    { "id": "log-005", "ts": "2026-03-10T14:05:09Z", "service": "task-dispatcher", "level": "info", "message": "Batch assignment enabled (batch_size=20)" },
+    { "id": "log-006", "ts": "2026-03-10T14:07:31Z", "service": "task-dispatcher", "level": "error", "message": "TypeError: Cannot read properties of undefined (reading 'zone') at BatchAssigner.assign (batch-assigner.ts:88)" },
+    { "id": "log-007", "ts": "2026-03-10T14:09:12Z", "service": "task-dispatcher", "level": "error", "message": "Task assignment failed for batch 5521: 14 of 20 tasks rejected" },
+    { "id": "log-008", "ts": "2026-03-10T14:12:30Z", "service": "task-dispatcher", "level": "warn", "message": "Retry queue size 340 (threshold 100)" },
+    { "id": "log-009", "ts": "2026-03-10T14:18:47Z", "service": "task-dispatcher", "level": "error", "message": "TypeError: Cannot read properties of undefined (reading 'zone') at BatchAssigner.assign (batch-assigner.ts:88)" },
+    { "id": "log-010", "ts": "2026-03-10T14:21:40Z", "service": "task-dispatcher", "level": "error", "message": "Task assignment failed for batch 5544: 17 of 20 tasks rejected" },
+    { "id": "log-011", "ts": "2026-03-10T14:24:03Z", "service": "fleet-db", "level": "info", "message": "Checkpoint complete: 1.2 GB written in 3.1s" },
+    { "id": "log-012", "ts": "2026-03-10T14:27:15Z", "service": "task-dispatcher", "level": "error", "message": "TypeError: Cannot read properties of undefined (reading 'zone') at BatchAssigner.assign (batch-assigner.ts:88)" }
+  ],
+  "metrics": {
+    "task-dispatcher": {
+      "error_rate": { "unit": "ratio", "points": [
+        { "ts": "2026-03-10T12:30:00Z", "value": 0.004 }, { "ts": "2026-03-10T12:40:00Z", "value": 0.003 },
+        { "ts": "2026-03-10T12:50:00Z", "value": 0.005 }, { "ts": "2026-03-10T13:00:00Z", "value": 0.004 },
+        { "ts": "2026-03-10T13:10:00Z", "value": 0.003 }, { "ts": "2026-03-10T13:20:00Z", "value": 0.004 },
+        { "ts": "2026-03-10T13:30:00Z", "value": 0.004 }, { "ts": "2026-03-10T13:40:00Z", "value": 0.004 },
+        { "ts": "2026-03-10T13:50:00Z", "value": 0.003 }, { "ts": "2026-03-10T14:00:00Z", "value": 0.004 },
+        { "ts": "2026-03-10T14:10:00Z", "value": 0.071 }, { "ts": "2026-03-10T14:20:00Z", "value": 0.150 },
+        { "ts": "2026-03-10T14:30:00Z", "value": 0.180 }
+      ] },
+      "latency_p95": { "unit": "ms", "points": [
+        { "ts": "2026-03-10T12:30:00Z", "value": 210 }, { "ts": "2026-03-10T12:40:00Z", "value": 205 },
+        { "ts": "2026-03-10T12:50:00Z", "value": 212 }, { "ts": "2026-03-10T13:00:00Z", "value": 208 },
+        { "ts": "2026-03-10T13:10:00Z", "value": 215 }, { "ts": "2026-03-10T13:20:00Z", "value": 209 },
+        { "ts": "2026-03-10T13:30:00Z", "value": 211 }, { "ts": "2026-03-10T13:40:00Z", "value": 210 },
+        { "ts": "2026-03-10T13:50:00Z", "value": 205 }, { "ts": "2026-03-10T14:00:00Z", "value": 215 },
+        { "ts": "2026-03-10T14:10:00Z", "value": 480 }, { "ts": "2026-03-10T14:20:00Z", "value": 620 },
+        { "ts": "2026-03-10T14:30:00Z", "value": 640 }
+      ] },
+      "request_rate": { "unit": "req/s", "points": [
+        { "ts": "2026-03-10T12:30:00Z", "value": 118 }, { "ts": "2026-03-10T12:40:00Z", "value": 121 },
+        { "ts": "2026-03-10T12:50:00Z", "value": 119 }, { "ts": "2026-03-10T13:00:00Z", "value": 124 },
+        { "ts": "2026-03-10T13:10:00Z", "value": 122 }, { "ts": "2026-03-10T13:20:00Z", "value": 120 },
+        { "ts": "2026-03-10T13:30:00Z", "value": 123 }, { "ts": "2026-03-10T13:40:00Z", "value": 125 },
+        { "ts": "2026-03-10T13:50:00Z", "value": 121 }, { "ts": "2026-03-10T14:00:00Z", "value": 122 },
+        { "ts": "2026-03-10T14:10:00Z", "value": 119 }, { "ts": "2026-03-10T14:20:00Z", "value": 117 },
+        { "ts": "2026-03-10T14:30:00Z", "value": 118 }
+      ] }
+    },
+    "route-planner": {
+      "latency_p95": { "unit": "ms", "points": [
+        { "ts": "2026-03-10T12:30:00Z", "value": 300 }, { "ts": "2026-03-10T12:40:00Z", "value": 310 },
+        { "ts": "2026-03-10T12:50:00Z", "value": 305 }, { "ts": "2026-03-10T13:00:00Z", "value": 320 },
+        { "ts": "2026-03-10T13:10:00Z", "value": 330 }, { "ts": "2026-03-10T13:20:00Z", "value": 340 },
+        { "ts": "2026-03-10T13:30:00Z", "value": 335 }, { "ts": "2026-03-10T13:40:00Z", "value": 320 },
+        { "ts": "2026-03-10T13:50:00Z", "value": 310 }, { "ts": "2026-03-10T14:00:00Z", "value": 305 },
+        { "ts": "2026-03-10T14:10:00Z", "value": 300 }, { "ts": "2026-03-10T14:20:00Z", "value": 310 },
+        { "ts": "2026-03-10T14:30:00Z", "value": 305 }
+      ] }
+    },
+    "fleet-db": {
+      "db_connections": { "unit": "count", "points": [
+        { "ts": "2026-03-10T12:30:00Z", "value": 41 }, { "ts": "2026-03-10T12:40:00Z", "value": 42 },
+        { "ts": "2026-03-10T12:50:00Z", "value": 40 }, { "ts": "2026-03-10T13:00:00Z", "value": 43 },
+        { "ts": "2026-03-10T13:10:00Z", "value": 41 }, { "ts": "2026-03-10T13:20:00Z", "value": 42 },
+        { "ts": "2026-03-10T13:30:00Z", "value": 44 }, { "ts": "2026-03-10T13:40:00Z", "value": 42 },
+        { "ts": "2026-03-10T13:50:00Z", "value": 40 }, { "ts": "2026-03-10T14:00:00Z", "value": 43 },
+        { "ts": "2026-03-10T14:10:00Z", "value": 45 }, { "ts": "2026-03-10T14:20:00Z", "value": 44 },
+        { "ts": "2026-03-10T14:30:00Z", "value": 43 }
+      ] }
+    }
+  },
+  "deploys": [
+    { "id": "dep-101", "service": "route-planner", "version": "v3.2.1", "previous_version": "v3.2.0", "author": "eng-04", "ts": "2026-03-10T11:40:00Z", "summary": "Tune path cache TTL from 60s to 120s" },
+    { "id": "dep-102", "service": "task-dispatcher", "version": "v2.14.0", "previous_version": "v2.13.2", "author": "eng-11", "ts": "2026-03-10T14:05:00Z", "summary": "Batch task assignment to cut DB round-trips" }
+  ],
+  "robots": [
+    { "id": "AMR-007", "zone": "A", "state": "idle", "battery_pct": 91, "error_codes": [], "position": { "x": 3, "y": 2 }, "current_task": null },
+    { "id": "AMR-014", "zone": "B", "state": "idle", "battery_pct": 76, "error_codes": [], "position": { "x": 12, "y": 4 }, "current_task": null },
+    { "id": "AMR-022", "zone": "B", "state": "idle", "battery_pct": 64, "error_codes": [], "position": { "x": 15, "y": 7 }, "current_task": null },
+    { "id": "AMR-031", "zone": "C", "state": "moving", "battery_pct": 88, "error_codes": [], "position": { "x": 30, "y": 2 }, "current_task": "T-88120" }
+  ],
+  "runbooks": {
+    "high-error-rate": "# High error rate\n1. Check deploys to the service in the last two hours.\n2. Compare the error onset with the deploy time.\n3. Check dependencies: database connections and upstream services.\n4. If a deploy lines up with the onset and the errors come from new code, propose a rollback (needs human approval).",
+    "rollback-deploy": "# Rolling back a deploy\nRequires human approval. Roll back to `previous_version` and watch error_rate for 10 minutes."
+  },
+  "expected": {
+    "root_cause": "bad_deploy",
+    "culprit": { "kind": "deploy", "id": "dep-102" },
+    "key_evidence": ["dep-102", "log-006"],
+    "explanation": "Errors start two minutes after dep-102 and come from the new BatchAssigner code. DB connections and request rate are flat. dep-101 is older and route-planner latency is normal."
+  }
+}
