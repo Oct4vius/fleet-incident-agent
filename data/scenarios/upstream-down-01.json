@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "upstream-down-01",
+  "title": "task-dispatcher fails because map-service is down",
+  "now": "2026-05-18T16:00:00Z",
+  "alert": {
+    "incident_id": "INC-1003",
+    "title": "task-dispatcher error rate above 5%",
+    "severity": "critical",
+    "fired_at": "2026-05-18T15:38:00Z",
+    "target": "task-dispatcher",
+    "metric": "error_rate",
+    "threshold": 0.05,
+    "observed": 0.34,
+    "description": "task-dispatcher error rate jumped above 30%. Robots in zones B and C are idle."
+  },
+  "services": [
+    { "name": "task-dispatcher", "description": "Assigns pick tasks to robots", "depends_on": ["map-service", "fleet-db"] },
+    { "name": "route-planner", "description": "Computes paths on the warehouse grid", "depends_on": ["map-service"] },
+    { "name": "map-service", "description": "Serves the warehouse zone map and map tiles", "depends_on": [] },
+    { "name": "fleet-db", "description": "PostgreSQL database for tasks and robot state", "depends_on": [] }
+  ],
+  "logs": [
+    { "id": "log-001", "ts": "2026-05-18T14:12:08Z", "service": "map-service", "level": "info", "message": "Tile cache warm: 98% hit rate" },
+    { "id": "log-002", "ts": "2026-05-18T14:47:33Z", "service": "task-dispatcher", "level": "warn", "message": "Robot AMR-041 reported stale heartbeat (12s)" },
+    { "id": "log-003", "ts": "2026-05-18T15:10:20Z", "service": "map-service", "level": "warn", "message": "Disk usage on /var/lib/map-tiles at 93%" },
+    { "id": "log-004", "ts": "2026-05-18T15:24:55Z", "service": "map-service", "level": "warn", "message": "Disk usage on /var/lib/map-tiles at 99%" },
+    { "id": "log-005", "ts": "2026-05-18T15:29:51Z", "service": "map-service", "level": "error", "message": "Write failed on /var/lib/map-tiles: no space left on device; shutting down" },
+    { "id": "log-006", "ts": "2026-05-18T15:30:14Z", "service": "task-dispatcher", "level": "error", "message": "GET http://map-service:8080/v1/zones failed: connect ECONNREFUSED" },
+    { "id": "log-007", "ts": "2026-05-18T15:30:40Z", "service": "route-planner", "level": "error", "message": "Map fetch failed: connect ECONNREFUSED map-service:8080" },
+    { "id": "log-008", "ts": "2026-05-18T15:33:02Z", "service": "task-dispatcher", "level": "warn", "message": "Circuit breaker OPEN for map-service after 20 consecutive failures" },
+    { "id": "log-009", "ts": "2026-05-18T15:41:19Z", "service": "task-dispatcher", "level": "error", "message": "Cannot assign task T-90412: zone map unavailable" },
+    { "id": "log-010", "ts": "2026-05-18T15:52:47Z", "service": "route-planner", "level": "error", "message": "Map fetch failed: connect ECONNREFUSED map-service:8080" },
+    { "id": "log-011", "ts": "2026-05-18T15:58:05Z", "service": "task-dispatcher", "level": "error", "message": "Cannot assign task T-90533: zone map unavailable" }
+  ],
+  "metrics": {
+    "task-dispatcher": {
+      "error_rate": { "unit": "ratio", "points": [
+        { "ts": "2026-05-18T14:00:00Z", "value": 0.003 }, { "ts": "2026-05-18T14:10:00Z", "value": 0.004 },
+        { "ts": "2026-05-18T14:20:00Z", "value": 0.003 }, { "ts": "2026-05-18T14:30:00Z", "value": 0.002 },
+        { "ts": "2026-05-18T14:40:00Z", "value": 0.003 }, { "ts": "2026-05-18T14:50:00Z", "value": 0.004 },
+        { "ts": "2026-05-18T15:00:00Z", "value": 0.003 }, { "ts": "2026-05-18T15:10:00Z", "value": 0.003 },
+        { "ts": "2026-05-18T15:20:00Z", "value": 0.004 }, { "ts": "2026-05-18T15:30:00Z", "value": 0.210 },
+        { "ts": "2026-05-18T15:40:00Z", "value": 0.310 }, { "ts": "2026-05-18T15:50:00Z", "value": 0.330 },
+        { "ts": "2026-05-18T16:00:00Z", "value": 0.340 }
+      ] }
+    },
+    "route-planner": {
+      "error_rate": { "unit": "ratio", "points": [
+        { "ts": "2026-05-18T14:00:00Z", "value": 0.001 }, { "ts": "2026-05-18T14:10:00Z", "value": 0.001 },
+        { "ts": "2026-05-18T14:20:00Z", "value": 0.001 }, { "ts": "2026-05-18T14:30:00Z", "value": 0.001 },
+        { "ts": "2026-05-18T14:40:00Z", "value": 0.001 }, { "ts": "2026-05-18T14:50:00Z", "value": 0.001 },
+        { "ts": "2026-05-18T15:00:00Z", "value": 0.001 }, { "ts": "2026-05-18T15:10:00Z", "value": 0.001 },
+        { "ts": "2026-05-18T15:20:00Z", "value": 0.001 }, { "ts": "2026-05-18T15:30:00Z", "value": 0.180 },
+        { "ts": "2026-05-18T15:40:00Z", "value": 0.270 }, { "ts": "2026-05-18T15:50:00Z", "value": 0.290 },
+        { "ts": "2026-05-18T16:00:00Z", "value": 0.300 }
+      ] }
+    },
+    "map-service": {
+      "request_rate": { "unit": "req/s", "points": [
+        { "ts": "2026-05-18T14:00:00Z", "value": 210 }, { "ts": "2026-05-18T14:10:00Z", "value": 215 },
+        { "ts": "2026-05-18T14:20:00Z", "value": 212 }, { "ts": "2026-05-18T14:30:00Z", "value": 220 },
+        { "ts": "2026-05-18T14:40:00Z", "value": 218 }, { "ts": "2026-05-18T14:50:00Z", "value": 214 },
+        { "ts": "2026-05-18T15:00:00Z", "value": 216 }, { "ts": "2026-05-18T15:10:00Z", "value": 219 },
+        { "ts": "2026-05-18T15:20:00Z", "value": 213 }, { "ts": "2026-05-18T15:30:00Z", "value": 0 },
+        { "ts": "2026-05-18T15:40:00Z", "value": 0 }, { "ts": "2026-05-18T15:50:00Z", "value": 0 },
+        { "ts": "2026-05-18T16:00:00Z", "value": 0 }
+      ] }
+    }
+  },
+  "deploys": [
+    { "id": "dep-301", "service": "task-dispatcher", "version": "v2.15.1", "previous_version": "v2.15.0", "author": "eng-02", "ts": "2026-05-18T13:20:00Z", "summary": "Add retry with backoff to the map-service client" }
+  ],
+  "robots": [
+    { "id": "AMR-041", "zone": "B", "state": "idle", "battery_pct": 69, "error_codes": [], "position": { "x": 16, "y": 9 }, "current_task": null },
+    { "id": "AMR-042", "zone": "B", "state": "idle", "battery_pct": 77, "error_codes": [], "position": { "x": 13, "y": 5 }, "current_task": null },
+    { "id": "AMR-050", "zone": "C", "state": "idle", "battery_pct": 58, "error_codes": [], "position": { "x": 29, "y": 8 }, "current_task": null }
+  ],
+  "runbooks": {
+    "high-error-rate": "# High error rate\n1. Check deploys to the service in the last two hours.\n2. Compare the error onset with the deploy time.\n3. Check dependencies: database connections and upstream services.\n4. If a deploy lines up with the onset and the errors come from new code, propose a rollback (needs human approval).",
+    "dependency-outage": "# Upstream dependency outage\n1. Find which dependency the failing calls go to (ECONNREFUSED, timeouts, circuit breaker).\n2. Check whether other callers of that dependency fail too.\n3. Check the dependency's own logs and request_rate.\n4. Fix the dependency, not the caller. Restarting it needs human approval."
+  },
+  "expected": {
+    "root_cause": "upstream_dependency_down",
+    "culprit": { "kind": "service", "id": "map-service" },
+    "key_evidence": ["log-005", "log-006"],
+    "explanation": "map-service shuts down at 15:29 after its disk fills up, and its request_rate drops to zero. task-dispatcher and route-planner both fail with ECONNREFUSED to map-service from 15:30. dep-301 is two hours earlier and only touches retries."
+  }
+}

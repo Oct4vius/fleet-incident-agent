@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "id": "db-exhaustion-01",
+  "title": "inventory-api slows down when fleet-db runs out of connections",
+  "now": "2026-04-02T09:00:00Z",
+  "alert": {
+    "incident_id": "INC-1002",
+    "title": "inventory-api p95 latency above 1500ms",
+    "severity": "high",
+    "fired_at": "2026-04-02T08:42:00Z",
+    "target": "inventory-api",
+    "metric": "latency_p95",
+    "threshold": 1500,
+    "observed": 4800,
+    "description": "inventory-api p95 latency is above 1500ms. task-dispatcher reports slow inventory lookups."
+  },
+  "services": [
+    { "name": "inventory-api", "description": "Stock levels and shelf locations per SKU", "depends_on": ["fleet-db"] },
+    { "name": "task-dispatcher", "description": "Assigns pick tasks to robots", "depends_on": ["fleet-db", "inventory-api"] },
+    { "name": "report-worker", "description": "Builds daily CSV exports", "depends_on": ["fleet-db"] },
+    { "name": "fleet-db", "description": "PostgreSQL database for tasks, inventory and robot state (max_connections 200)", "depends_on": [] }
+  ],
+  "logs": [
+    { "id": "log-001", "ts": "2026-04-02T06:30:12Z", "service": "report-worker", "level": "info", "message": "Starting report-worker v1.8.3" },
+    { "id": "log-002", "ts": "2026-04-02T07:05:40Z", "service": "fleet-db", "level": "info", "message": "Autovacuum finished on table inventory_items in 1.9s" },
+    { "id": "log-003", "ts": "2026-04-02T07:58:00Z", "service": "task-dispatcher", "level": "info", "message": "Shift change: 48 robots moved from idle to active" },
+    { "id": "log-004", "ts": "2026-04-02T08:21:17Z", "service": "fleet-db", "level": "warn", "message": "Connection count 180 of max_connections 200 (90%)" },
+    { "id": "log-005", "ts": "2026-04-02T08:33:50Z", "service": "inventory-api", "level": "warn", "message": "Slow request GET /items/SKU-41877 took 1840ms" },
+    { "id": "log-006", "ts": "2026-04-02T08:38:02Z", "service": "fleet-db", "level": "error", "message": "FATAL: sorry, too many clients already" },
+    { "id": "log-007", "ts": "2026-04-02T08:39:45Z", "service": "inventory-api", "level": "error", "message": "Timed out acquiring DB connection after 5000ms (pool 50/50 in use)" },
+    { "id": "log-008", "ts": "2026-04-02T08:41:10Z", "service": "task-dispatcher", "level": "warn", "message": "Inventory lookup failed for SKU-55102: upstream timeout" },
+    { "id": "log-009", "ts": "2026-04-02T08:44:29Z", "service": "report-worker", "level": "error", "message": "Could not connect to fleet-db: too many clients already" },
+    { "id": "log-010", "ts": "2026-04-02T08:51:03Z", "service": "fleet-db", "level": "error", "message": "FATAL: sorry, too many clients already" },
+    { "id": "log-011", "ts": "2026-04-02T08:55:36Z", "service": "inventory-api", "level": "error", "message": "Timed out acquiring DB connection after 5000ms (pool 50/50 in use)" }
+  ],
+  "metrics": {
+    "inventory-api": {
+      "latency_p95": { "unit": "ms", "points": [
+        { "ts": "2026-04-02T07:00:00Z", "value": 180 }, { "ts": "2026-04-02T07:10:00Z", "value": 185 },
+        { "ts": "2026-04-02T07:20:00Z", "value": 190 }, { "ts": "2026-04-02T07:30:00Z", "value": 182 },
+        { "ts": "2026-04-02T07:40:00Z", "value": 195 }, { "ts": "2026-04-02T07:50:00Z", "value": 210 },
+        { "ts": "2026-04-02T08:00:00Z", "value": 260 }, { "ts": "2026-04-02T08:10:00Z", "value": 420 },
+        { "ts": "2026-04-02T08:20:00Z", "value": 780 }, { "ts": "2026-04-02T08:30:00Z", "value": 1350 },
+        { "ts": "2026-04-02T08:40:00Z", "value": 2900 }, { "ts": "2026-04-02T08:50:00Z", "value": 4300 },
+        { "ts": "2026-04-02T09:00:00Z", "value": 4800 }
+      ] },
+      "error_rate": { "unit": "ratio", "points": [
+        { "ts": "2026-04-02T07:00:00Z", "value": 0.002 }, { "ts": "2026-04-02T07:10:00Z", "value": 0.002 },
+        { "ts": "2026-04-02T07:20:00Z", "value": 0.003 }, { "ts": "2026-04-02T07:30:00Z", "value": 0.002 },
+        { "ts": "2026-04-02T07:40:00Z", "value": 0.002 }, { "ts": "2026-04-02T07:50:00Z", "value": 0.003 },
+        { "ts": "2026-04-02T08:00:00Z", "value": 0.004 }, { "ts": "2026-04-02T08:10:00Z", "value": 0.006 },
+        { "ts": "2026-04-02T08:20:00Z", "value": 0.012 }, { "ts": "2026-04-02T08:30:00Z", "value": 0.030 },
+        { "ts": "2026-04-02T08:40:00Z", "value": 0.090 }, { "ts": "2026-04-02T08:50:00Z", "value": 0.140 },
+        { "ts": "2026-04-02T09:00:00Z", "value": 0.160 }
+      ] },
+      "request_rate": { "unit": "req/s", "points": [
+        { "ts": "2026-04-02T07:00:00Z", "value": 40 }, { "ts": "2026-04-02T07:10:00Z", "value": 42 },
+        { "ts": "2026-04-02T07:20:00Z", "value": 41 }, { "ts": "2026-04-02T07:30:00Z", "value": 43 },
+        { "ts": "2026-04-02T07:40:00Z", "value": 45 }, { "ts": "2026-04-02T07:50:00Z", "value": 52 },
+        { "ts": "2026-04-02T08:00:00Z", "value": 78 }, { "ts": "2026-04-02T08:10:00Z", "value": 85 },
+        { "ts": "2026-04-02T08:20:00Z", "value": 88 }, { "ts": "2026-04-02T08:30:00Z", "value": 90 },
+        { "ts": "2026-04-02T08:40:00Z", "value": 91 }, { "ts": "2026-04-02T08:50:00Z", "value": 92 },
+        { "ts": "2026-04-02T09:00:00Z", "value": 90 }
+      ] }
+    },
+    "fleet-db": {
+      "db_connections": { "unit": "count", "points": [
+        { "ts": "2026-04-02T07:00:00Z", "value": 82 }, { "ts": "2026-04-02T07:10:00Z", "value": 85 },
+        { "ts": "2026-04-02T07:20:00Z", "value": 88 }, { "ts": "2026-04-02T07:30:00Z", "value": 90 },
+        { "ts": "2026-04-02T07:40:00Z", "value": 96 }, { "ts": "2026-04-02T07:50:00Z", "value": 110 },
+        { "ts": "2026-04-02T08:00:00Z", "value": 135 }, { "ts": "2026-04-02T08:10:00Z", "value": 158 },
+        { "ts": "2026-04-02T08:20:00Z", "value": 176 }, { "ts": "2026-04-02T08:30:00Z", "value": 192 },
+        { "ts": "2026-04-02T08:40:00Z", "value": 200 }, { "ts": "2026-04-02T08:50:00Z", "value": 200 },
+        { "ts": "2026-04-02T09:00:00Z", "value": 200 }
+      ] },
+      "cpu": { "unit": "pct", "points": [
+        { "ts": "2026-04-02T07:00:00Z", "value": 22 }, { "ts": "2026-04-02T07:10:00Z", "value": 23 },
+        { "ts": "2026-04-02T07:20:00Z", "value": 22 }, { "ts": "2026-04-02T07:30:00Z", "value": 24 },
+        { "ts": "2026-04-02T07:40:00Z", "value": 25 }, { "ts": "2026-04-02T07:50:00Z", "value": 28 },
+        { "ts": "2026-04-02T08:00:00Z", "value": 34 }, { "ts": "2026-04-02T08:10:00Z", "value": 38 },
+        { "ts": "2026-04-02T08:20:00Z", "value": 41 }, { "ts": "2026-04-02T08:30:00Z", "value": 43 },
+        { "ts": "2026-04-02T08:40:00Z", "value": 44 }, { "ts": "2026-04-02T08:50:00Z", "value": 45 },
+        { "ts": "2026-04-02T09:00:00Z", "value": 44 }
+      ] }
+    }
+  },
+  "deploys": [
+    { "id": "dep-201", "service": "report-worker", "version": "v1.8.3", "previous_version": "v1.8.2", "author": "eng-07", "ts": "2026-04-02T06:30:00Z", "summary": "Fix CSV header typo in daily export" }
+  ],
+  "robots": [
+    { "id": "AMR-003", "zone": "A", "state": "moving", "battery_pct": 83, "error_codes": [], "position": { "x": 5, "y": 11 }, "current_task": "T-40211" },
+    { "id": "AMR-011", "zone": "B", "state": "moving", "battery_pct": 71, "error_codes": [], "position": { "x": 14, "y": 3 }, "current_task": "T-40235" },
+    { "id": "AMR-019", "zone": "C", "state": "charging", "battery_pct": 35, "error_codes": [], "position": { "x": 27, "y": 0 }, "current_task": null }
+  ],
+  "runbooks": {
+    "high-latency": "# High latency\n1. Check request_rate: did traffic change?\n2. Check dependencies: db_connections on fleet-db and upstream latency.\n3. Check deploys to the service in the last two hours.",
+    "db-connections": "# Database connection pressure\n1. Compare db_connections on fleet-db with max_connections (200).\n2. Look for 'too many clients' errors in fleet-db and pool timeouts in callers.\n3. Scaling callers up makes it worse. Prefer restarting the service that holds the most connections, with human approval."
+  },
+  "expected": {
+    "root_cause": "db_connection_exhaustion",
+    "culprit": { "kind": "service", "id": "fleet-db" },
+    "key_evidence": ["log-006", "log-007"],
+    "explanation": "Traffic rises with the shift change and fleet-db reaches max_connections (200) at 08:40. inventory-api times out waiting for a pooled connection. fleet-db CPU stays low, and the only deploy (dep-201) is two hours earlier and unrelated."
+  }
+}

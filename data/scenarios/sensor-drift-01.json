@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "id": "sensor-drift-01",
+  "title": "AMR-008 localization drifts until a near-miss",
+  "now": "2026-07-21T20:00:00Z",
+  "alert": {
+    "incident_id": "INC-1005",
+    "title": "AMR-008 localization error above 10cm",
+    "severity": "high",
+    "fired_at": "2026-07-21T19:46:00Z",
+    "target": "AMR-008",
+    "metric": "localization_error",
+    "threshold": 10,
+    "observed": 14.2,
+    "description": "AMR-008 localization error is above 10cm. The robot made an emergency stop near a rack."
+  },
+  "services": [
+    { "name": "robot-telemetry", "description": "Ingests robot telemetry and safety events", "depends_on": ["fleet-db"] },
+    { "name": "route-planner", "description": "Computes paths on the warehouse grid and serves the map", "depends_on": [] },
+    { "name": "task-dispatcher", "description": "Assigns pick tasks to robots", "depends_on": ["fleet-db", "route-planner"] },
+    { "name": "fleet-db", "description": "PostgreSQL database for tasks and robot state", "depends_on": [] }
+  ],
+  "logs": [
+    { "id": "log-001", "ts": "2026-07-21T18:12:33Z", "service": "robot-telemetry", "level": "info", "message": "Telemetry ingest healthy: 36 robots reporting" },
+    { "id": "log-002", "ts": "2026-07-21T18:40:05Z", "service": "route-planner", "level": "info", "message": "Loaded map v3.4.0: zone D rack layout updated" },
+    { "id": "log-003", "ts": "2026-07-21T19:02:47Z", "service": "robot-telemetry", "level": "warn", "message": "AMR-008 lidar scan-match score 0.71 (min 0.75)" },
+    { "id": "log-004", "ts": "2026-07-21T19:21:10Z", "service": "robot-telemetry", "level": "warn", "message": "AMR-008 W-LOC-112 localization degraded: pose correction 7cm" },
+    { "id": "log-005", "ts": "2026-07-21T19:33:58Z", "service": "robot-telemetry", "level": "info", "message": "AMR-012 lidar self-test passed" },
+    { "id": "log-006", "ts": "2026-07-21T19:38:26Z", "service": "robot-telemetry", "level": "error", "message": "AMR-008 near-miss: emergency stop 6cm from rack B-14" },
+    { "id": "log-007", "ts": "2026-07-21T19:44:51Z", "service": "robot-telemetry", "level": "warn", "message": "AMR-008 lidar scan-match score 0.58 (min 0.75)" },
+    { "id": "log-008", "ts": "2026-07-21T19:55:12Z", "service": "task-dispatcher", "level": "info", "message": "AMR-008 resumed task T-66218 after emergency stop" }
+  ],
+  "metrics": {
+    "AMR-008": {
+      "localization_error": { "unit": "cm", "points": [
+        { "ts": "2026-07-21T18:00:00Z", "value": 2.1 }, { "ts": "2026-07-21T18:10:00Z", "value": 2.3 },
+        { "ts": "2026-07-21T18:20:00Z", "value": 2.6 }, { "ts": "2026-07-21T18:30:00Z", "value": 3.0 },
+        { "ts": "2026-07-21T18:40:00Z", "value": 3.6 }, { "ts": "2026-07-21T18:50:00Z", "value": 4.3 },
+        { "ts": "2026-07-21T19:00:00Z", "value": 5.1 }, { "ts": "2026-07-21T19:10:00Z", "value": 6.2 },
+        { "ts": "2026-07-21T19:20:00Z", "value": 7.4 }, { "ts": "2026-07-21T19:30:00Z", "value": 8.8 },
+        { "ts": "2026-07-21T19:40:00Z", "value": 10.3 }, { "ts": "2026-07-21T19:50:00Z", "value": 12.1 },
+        { "ts": "2026-07-21T20:00:00Z", "value": 14.2 }
+      ] },
+      "motor_current": { "unit": "amps", "points": [
+        { "ts": "2026-07-21T18:00:00Z", "value": 3.9 }, { "ts": "2026-07-21T18:10:00Z", "value": 4.0 },
+        { "ts": "2026-07-21T18:20:00Z", "value": 4.1 }, { "ts": "2026-07-21T18:30:00Z", "value": 3.9 },
+        { "ts": "2026-07-21T18:40:00Z", "value": 4.0 }, { "ts": "2026-07-21T18:50:00Z", "value": 4.0 },
+        { "ts": "2026-07-21T19:00:00Z", "value": 4.1 }, { "ts": "2026-07-21T19:10:00Z", "value": 3.9 },
+        { "ts": "2026-07-21T19:20:00Z", "value": 4.0 }, { "ts": "2026-07-21T19:30:00Z", "value": 4.1 },
+        { "ts": "2026-07-21T19:40:00Z", "value": 4.0 }, { "ts": "2026-07-21T19:50:00Z", "value": 3.9 },
+        { "ts": "2026-07-21T20:00:00Z", "value": 4.0 }
+      ] }
+    },
+    "AMR-012": {
+      "localization_error": { "unit": "cm", "points": [
+        { "ts": "2026-07-21T18:00:00Z", "value": 2.0 }, { "ts": "2026-07-21T18:10:00Z", "value": 2.2 },
+        { "ts": "2026-07-21T18:20:00Z", "value": 1.9 }, { "ts": "2026-07-21T18:30:00Z", "value": 2.1 },
+        { "ts": "2026-07-21T18:40:00Z", "value": 2.3 }, { "ts": "2026-07-21T18:50:00Z", "value": 2.0 },
+        { "ts": "2026-07-21T19:00:00Z", "value": 2.2 }, { "ts": "2026-07-21T19:10:00Z", "value": 2.1 },
+        { "ts": "2026-07-21T19:20:00Z", "value": 1.9 }, { "ts": "2026-07-21T19:30:00Z", "value": 2.2 },
+        { "ts": "2026-07-21T19:40:00Z", "value": 2.0 }, { "ts": "2026-07-21T19:50:00Z", "value": 2.1 },
+        { "ts": "2026-07-21T20:00:00Z", "value": 2.3 }
+      ] }
+    },
+    "AMR-015": {
+      "localization_error": { "unit": "cm", "points": [
+        { "ts": "2026-07-21T18:00:00Z", "value": 2.4 }, { "ts": "2026-07-21T18:10:00Z", "value": 2.2 },
+        { "ts": "2026-07-21T18:20:00Z", "value": 2.5 }, { "ts": "2026-07-21T18:30:00Z", "value": 2.3 },
+        { "ts": "2026-07-21T18:40:00Z", "value": 2.1 }, { "ts": "2026-07-21T18:50:00Z", "value": 2.4 },
+        { "ts": "2026-07-21T19:00:00Z", "value": 2.6 }, { "ts": "2026-07-21T19:10:00Z", "value": 2.2 },
+        { "ts": "2026-07-21T19:20:00Z", "value": 2.3 }, { "ts": "2026-07-21T19:30:00Z", "value": 2.5 },
+        { "ts": "2026-07-21T19:40:00Z", "value": 2.4 }, { "ts": "2026-07-21T19:50:00Z", "value": 2.2 },
+        { "ts": "2026-07-21T20:00:00Z", "value": 2.3 }
+      ] }
+    }
+  },
+  "deploys": [
+    { "id": "dep-501", "service": "route-planner", "version": "v3.4.0", "previous_version": "v3.3.2", "author": "eng-05", "ts": "2026-07-21T18:40:00Z", "summary": "Update warehouse map: new rack layout in zone D" }
+  ],
+  "robots": [
+    { "id": "AMR-008", "zone": "B", "state": "moving", "battery_pct": 67, "error_codes": ["W-LOC-112"], "position": { "x": 18, "y": 6 }, "current_task": "T-66218" },
+    { "id": "AMR-012", "zone": "B", "state": "moving", "battery_pct": 72, "error_codes": [], "position": { "x": 11, "y": 8 }, "current_task": "T-66230" },
+    { "id": "AMR-015", "zone": "D", "state": "idle", "battery_pct": 90, "error_codes": [], "position": { "x": 41, "y": 3 }, "current_task": null }
+  ],
+  "runbooks": {
+    "robot-localization": "# Robot localization error\n1. Compare the robot's localization_error with other robots, including robots in the same zone.\n2. If only one robot drifts, suspect its sensor calibration (lidar).\n3. If every robot drifts right after a map change, suspect the map.\n4. A drifting robot near racks is a safety risk: pause it and dispatch a technician to recalibrate. Pausing needs human approval.",
+    "map-update": "# Map update\nA map update changes rack positions for one zone. Robots outside that zone are not affected."
+  },
+  "expected": {
+    "root_cause": "sensor_calibration_drift",
+    "culprit": { "kind": "robot", "id": "AMR-008" },
+    "key_evidence": ["log-004", "log-006"],
+    "explanation": "Only AMR-008 drifts: its localization error grows steadily from 2cm to 14cm while AMR-012 in the same zone stays near 2cm. Its lidar scan-match score falls and it raises W-LOC-112. The map update (dep-501) only changes zone D, and AMR-008 is in zone B. Motor current is normal."
+  }
+}
