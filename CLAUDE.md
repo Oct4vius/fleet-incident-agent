@@ -55,4 +55,11 @@ The brief is local-only and gitignored on purpose: never commit it. If it is mis
 
 ## Project commands
 
-TBD in M1. Fill this section once the commands exist. Never list a command that does not exist yet.
+Run from the repo root. Node 26 (`.nvmrc`). Add commands here as they come to exist; never list one that does not.
+
+- Install: `npm install`
+- Tests: `npm test` (no model needed)
+- Typecheck: `npm run typecheck`
+- Lint: `npm run lint`
+- Eval: TBD (M3)
+- Run the whole stack: TBD (M5)
