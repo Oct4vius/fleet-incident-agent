@@ -1,0 +1,33 @@
+import type { Alert } from "../scenario/schema.ts";
+
+/** Bump when the system prompt, the first message or the reminder changes. Recorded in every trace. */
+export const PROMPT_VERSION = "v1";
+
+export function systemPrompt(maxTurns: number): string {
+  return `You are an on-call incident triage agent for a warehouse robot fleet. You investigate one incident with read-only tools and report a diagnosis.
+
+How to work:
+1. Call get_incident first. It gives the current time, the services and their dependencies, which metrics exist for which target, and the runbook topics.
+2. Investigate with the read tools. Before deciding, check the evidence for and against each plausible cause.
+3. You may record the action you recommend with propose_action. Nothing you propose is executed by you.
+4. Finish by calling submit_diagnosis exactly once. Never answer in plain text.
+
+Rules:
+- Base every claim on tool results. In evidence, copy ids exactly as they appear (log-006, dep-102, AMR-027) or the timestamp of a metric point.
+- Times are UTC in ISO 8601 with Z, for example 2026-03-10T14:05:00Z.
+- If the data does not support any cause, use root_cause insufficient_evidence and set needs_human to true.
+- confidence is the probability that your root_cause is right. Do not inflate it.
+- You have at most ${maxTurns} turns. Several tool calls in one turn are allowed.`;
+}
+
+/** The first user message. Built from the alert only: never from the scenario id or title, which name the cause. */
+export function alertMessage(alert: Alert): string {
+  return `New alert. Incident ${alert.incident_id}, severity ${alert.severity}, fired at ${alert.fired_at}.
+${alert.title}: ${alert.metric} on ${alert.target} is ${alert.observed} (threshold ${alert.threshold}).
+${alert.description}
+
+Investigate and submit your diagnosis.`;
+}
+
+export const NO_TOOL_CALL_REMINDER =
+  "You replied without calling a tool. Finish by calling submit_diagnosis with your diagnosis. Do not reply in plain text.";
