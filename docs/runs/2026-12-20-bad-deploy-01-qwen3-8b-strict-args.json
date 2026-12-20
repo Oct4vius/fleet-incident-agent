@@ -1,0 +1,831 @@
+{
+  "trace_version": 1,
+  "run_id": "2026-12-20T02-27-49-191Z-bad-deploy-01-9b53f010",
+  "scenario_id": "bad-deploy-01",
+  "incident_id": "INC-1001",
+  "started_at": "2026-12-20T02:27:49.191Z",
+  "finished_at": "2026-12-20T02:30:09.233Z",
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "options": {
+    "temperature": 0.3,
+    "seed": 42,
+    "numCtx": 8192,
+    "think": false
+  },
+  "prompt_version": "v1",
+  "limits": {
+    "max_turns": 12,
+    "max_identical_calls": 2
+  },
+  "routing_policy": {
+    "confidenceThreshold": 0.7,
+    "riskyActions": [
+      "rollback_deploy",
+      "pause_robot"
+    ]
+  },
+  "status": "failed",
+  "failure_reason": "turn_limit",
+  "failure_detail": "No diagnosis after 12 turns",
+  "diagnosis": null,
+  "routing": null,
+  "proposals": [],
+  "totals": {
+    "turns": 12,
+    "tool_calls": 12,
+    "failed_tool_calls": 4,
+    "invalid_tool_calls": 4,
+    "unknown_tool_calls": 0,
+    "input_tokens": 42019,
+    "output_tokens": 786,
+    "model_latency_ms": 140017,
+    "wall_ms": 140042,
+    "peak_context_tokens": 4720
+  },
+  "warnings": [],
+  "steps": [
+    {
+      "kind": "model_turn",
+      "turn": 1,
+      "latency_ms": 109387,
+      "timings": {
+        "totalMs": 109383,
+        "loadMs": 46836,
+        "promptEvalMs": 28742,
+        "evalMs": 33785
+      },
+      "input_tokens": 2215,
+      "output_tokens": 27,
+      "cached_input_tokens": 0,
+      "done_reason": "stop",
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_incident",
+          "arguments": {
+            "incident_id": "INC-1001"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "tool_call",
+      "turn": 1,
+      "call_id": "t1.1",
+      "name": "get_incident",
+      "arguments": {
+        "incident_id": "INC-1001"
+      },
+      "ok": true,
+      "failure": null,
+      "result": {
+        "now": "2026-03-10T14:30:00Z",
+        "alert": {
+          "incident_id": "INC-1001",
+          "title": "task-dispatcher error rate above 5%",
+          "severity": "high",
+          "fired_at": "2026-03-10T14:12:00Z",
+          "target": "task-dispatcher",
+          "metric": "error_rate",
+          "threshold": 0.05,
+          "observed": 0.18,
+          "description": "Error rate on task-dispatcher crossed 5% and keeps rising. Robots in zone B report no new tasks."
+        },
+        "services": [
+          {
+            "name": "task-dispatcher",
+            "description": "Assigns pick tasks to robots",
+            "depends_on": [
+              "fleet-db",
+              "route-planner"
+            ]
+          },
+          {
+            "name": "route-planner",
+            "description": "Computes paths on the warehouse grid",
+            "depends_on": []
+          },
+          {
+            "name": "fleet-db",
+            "description": "PostgreSQL database for tasks and robot state",
+            "depends_on": []
+          }
+        ],
+        "metrics_available": {
+          "task-dispatcher": [
+            "error_rate",
+            "latency_p95",
+            "request_rate"
+          ],
+          "route-planner": [
+            "latency_p95",
+            "error_rate"
+          ],
+          "fleet-db": [
+            "db_connections",
+            "error_rate",
+            "latency_p95"
+          ]
+        },
+        "runbook_topics": [
+          "alert-triage",
+          "config-change",
+          "db-connections",
+          "dependency-outage",
+          "high-error-rate",
+          "high-latency",
+          "map-update",
+          "network-issues",
+          "robot-battery-fault",
+          "robot-localization",
+          "robot-low-battery",
+          "robot-motor-fault",
+          "rollback-deploy",
+          "routing-deadlock"
+        ]
+      },
+      "duration_ms": 0
+    },
+    {
+      "kind": "model_turn",
+      "turn": 2,
+      "latency_ms": 3517,
+      "timings": {
+        "totalMs": 3514,
+        "loadMs": 5,
+        "promptEvalMs": 590,
+        "evalMs": 2907
+      },
+      "input_tokens": 2569,
+      "output_tokens": 81,
+      "cached_input_tokens": 2211,
+      "done_reason": "stop",
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "query_logs",
+          "arguments": {
+            "until": "2026-03-10T14:30:00Z",
+            "level": "error",
+            "limit": 50,
+            "service": "task-dispatcher",
+            "since": "2026-03-10T14:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "tool_call",
+      "turn": 2,
+      "call_id": "t2.1",
+      "name": "query_logs",
+      "arguments": {
+        "until": "2026-03-10T14:30:00Z",
+        "level": "error",
+        "limit": 50,
+        "service": "task-dispatcher",
+        "since": "2026-03-10T14:00:00Z"
+      },
+      "ok": false,
+      "failure": "invalid_arguments",
+      "result": "Invalid arguments for query_logs:\n✖ Invalid input: expected string, received undefined\n  → at contains",
+      "duration_ms": 2
+    },
+    {
+      "kind": "model_turn",
+      "turn": 3,
+      "latency_ms": 3069,
+      "timings": {
+        "totalMs": 3067,
+        "loadMs": 7,
+        "promptEvalMs": 223,
+        "evalMs": 2824
+      },
+      "input_tokens": 2683,
+      "output_tokens": 81,
+      "cached_input_tokens": 2565,
+      "done_reason": "stop",
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "query_logs",
+          "arguments": {
+            "level": "error",
+            "limit": 50,
+            "service": "task-dispatcher",
+            "since": "2026-03-10T14:00:00Z",
+            "until": "2026-03-10T14:30:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "tool_call",
+      "turn": 3,
+      "call_id": "t3.1",
+      "name": "query_logs",
+      "arguments": {
+        "level": "error",
+        "limit": 50,
+        "service": "task-dispatcher",
+        "since": "2026-03-10T14:00:00Z",
+        "until": "2026-03-10T14:30:00Z"
+      },
+      "ok": false,
+      "failure": "invalid_arguments",
+      "result": "Invalid arguments for query_logs:\n✖ Invalid input: expected string, received undefined\n  → at contains",
+      "duration_ms": 0
+    },
+    {
+      "kind": "model_turn",
+      "turn": 4,
+      "latency_ms": 3179,
+      "timings": {
+        "totalMs": 3178,
+        "loadMs": 3,
+        "promptEvalMs": 215,
+        "evalMs": 2949
+      },
+      "input_tokens": 2797,
+      "output_tokens": 81,
+      "cached_input_tokens": 2679,
+      "done_reason": "stop",
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "query_logs",
+          "arguments": {
+            "limit": 50,
+            "service": "task-dispatcher",
+            "since": "2026-03-10T14:00:00Z",
+            "until": "2026-03-10T14:30:00Z",
+            "contains": null,
+            "level": "error"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "tool_call",
+      "turn": 4,
+      "call_id": "t4.1",
+      "name": "query_logs",
+      "arguments": {
+        "service": "task-dispatcher",
+        "since": "2026-03-10T14:00:00Z",
+        "until": "2026-03-10T14:30:00Z",
+        "level": "error",
+        "contains": null,
+        "limit": 50
+      },
+      "ok": true,
+      "failure": null,
+      "result": {
+        "service": "task-dispatcher",
+        "total_matching": 5,
+        "returned": 5,
+        "truncated": false,
+        "logs": [
+          {
+            "id": "log-012",
+            "ts": "2026-03-10T14:27:15Z",
+            "level": "error",
+            "message": "TypeError: Cannot read properties of undefined (reading 'zone') at BatchAssigner.assign (batch-assigner.ts:88)"
+          },
+          {
+            "id": "log-010",
+            "ts": "2026-03-10T14:21:40Z",
+            "level": "error",
+            "message": "Task assignment failed for batch 5544: 17 of 20 tasks rejected"
+          },
+          {
+            "id": "log-009",
+            "ts": "2026-03-10T14:18:47Z",
+            "level": "error",
+            "message": "TypeError: Cannot read properties of undefined (reading 'zone') at BatchAssigner.assign (batch-assigner.ts:88)"
+          },
+          {
+            "id": "log-007",
+            "ts": "2026-03-10T14:09:12Z",
+            "level": "error",
+            "message": "Task assignment failed for batch 5521: 14 of 20 tasks rejected"
+          },
+          {
+            "id": "log-006",
+            "ts": "2026-03-10T14:07:31Z",
+            "level": "error",
+            "message": "TypeError: Cannot read properties of undefined (reading 'zone') at BatchAssigner.assign (batch-assigner.ts:88)"
+          }
+        ]
+      },
+      "duration_ms": 0
+    },
+    {
+      "kind": "model_turn",
+      "turn": 5,
+      "latency_ms": 1368,
+      "timings": {
+        "totalMs": 1366,
+        "loadMs": 5,
+        "promptEvalMs": 277,
+        "evalMs": 1070
+      },
+      "input_tokens": 3226,
+      "output_tokens": 32,
+      "cached_input_tokens": 2793,
+      "done_reason": "stop",
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_metrics",
+          "arguments": {
+            "metric": "error_rate",
+            "target": "task-dispatcher",
+            "window": "2h"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "tool_call",
+      "turn": 5,
+      "call_id": "t5.1",
+      "name": "get_metrics",
+      "arguments": {
+        "target": "task-dispatcher",
+        "metric": "error_rate",
+        "window": "2h"
+      },
+      "ok": true,
+      "failure": null,
+      "result": {
+        "target": "task-dispatcher",
+        "metric": "error_rate",
+        "unit": "ratio",
+        "window": "2h",
+        "from": "2026-03-10T12:30:00Z",
+        "to": "2026-03-10T14:30:00Z",
+        "truncated": false,
+        "points": [
+          {
+            "ts": "2026-03-10T12:30:00Z",
+            "value": 0.004
+          },
+          {
+            "ts": "2026-03-10T12:40:00Z",
+            "value": 0.003
+          },
+          {
+            "ts": "2026-03-10T12:50:00Z",
+            "value": 0.005
+          },
+          {
+            "ts": "2026-03-10T13:00:00Z",
+            "value": 0.004
+          },
+          {
+            "ts": "2026-03-10T13:10:00Z",
+            "value": 0.003
+          },
+          {
+            "ts": "2026-03-10T13:20:00Z",
+            "value": 0.004
+          },
+          {
+            "ts": "2026-03-10T13:30:00Z",
+            "value": 0.004
+          },
+          {
+            "ts": "2026-03-10T13:40:00Z",
+            "value": 0.004
+          },
+          {
+            "ts": "2026-03-10T13:50:00Z",
+            "value": 0.003
+          },
+          {
+            "ts": "2026-03-10T14:00:00Z",
+            "value": 0.004
+          },
+          {
+            "ts": "2026-03-10T14:10:00Z",
+            "value": 0.071
+          },
+          {
+            "ts": "2026-03-10T14:20:00Z",
+            "value": 0.15
+          },
+          {
+            "ts": "2026-03-10T14:30:00Z",
+            "value": 0.18
+          }
+        ],
+        "summary": {
+          "min": 0.003,
+          "max": 0.18,
+          "first": 0.004,
+          "last": 0.18
+        }
+      },
+      "duration_ms": 1
+    },
+    {
+      "kind": "model_turn",
+      "turn": 6,
+      "latency_ms": 1683,
+      "timings": {
+        "totalMs": 1682,
+        "loadMs": 4,
+        "promptEvalMs": 844,
+        "evalMs": 819
+      },
+      "input_tokens": 3779,
+      "output_tokens": 24,
+      "cached_input_tokens": 3222,
+      "done_reason": "stop",
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "list_robots",
+          "arguments": {
+            "zone": "B",
+            "state": "idle"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "tool_call",
+      "turn": 6,
+      "call_id": "t6.1",
+      "name": "list_robots",
+      "arguments": {
+        "zone": "B",
+        "state": "idle"
+      },
+      "ok": true,
+      "failure": null,
+      "result": {
+        "total_matching": 2,
+        "returned": 2,
+        "truncated": false,
+        "robots": [
+          {
+            "id": "AMR-014",
+            "zone": "B",
+            "state": "idle",
+            "battery_pct": 76,
+            "error_codes": []
+          },
+          {
+            "id": "AMR-022",
+            "zone": "B",
+            "state": "idle",
+            "battery_pct": 64,
+            "error_codes": []
+          }
+        ]
+      },
+      "duration_ms": 0
+    },
+    {
+      "kind": "model_turn",
+      "turn": 7,
+      "latency_ms": 1197,
+      "timings": {
+        "totalMs": 1196,
+        "loadMs": 3,
+        "promptEvalMs": 226,
+        "evalMs": 953
+      },
+      "input_tokens": 3888,
+      "output_tokens": 26,
+      "cached_input_tokens": 3775,
+      "done_reason": "stop",
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_robot_status",
+          "arguments": {
+            "robot_id": "AMR-014"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "tool_call",
+      "turn": 7,
+      "call_id": "t7.1",
+      "name": "get_robot_status",
+      "arguments": {
+        "robot_id": "AMR-014"
+      },
+      "ok": true,
+      "failure": null,
+      "result": {
+        "id": "AMR-014",
+        "zone": "B",
+        "state": "idle",
+        "battery_pct": 76,
+        "error_codes": [],
+        "position": {
+          "x": 12,
+          "y": 4
+        },
+        "current_task": null
+      },
+      "duration_ms": 0
+    },
+    {
+      "kind": "model_turn",
+      "turn": 8,
+      "latency_ms": 1006,
+      "timings": {
+        "totalMs": 1004,
+        "loadMs": 3,
+        "promptEvalMs": 73,
+        "evalMs": 914
+      },
+      "input_tokens": 3970,
+      "output_tokens": 26,
+      "cached_input_tokens": 3884,
+      "done_reason": "stop",
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_robot_status",
+          "arguments": {
+            "robot_id": "AMR-022"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "tool_call",
+      "turn": 8,
+      "call_id": "t8.1",
+      "name": "get_robot_status",
+      "arguments": {
+        "robot_id": "AMR-022"
+      },
+      "ok": true,
+      "failure": null,
+      "result": {
+        "id": "AMR-022",
+        "zone": "B",
+        "state": "idle",
+        "battery_pct": 64,
+        "error_codes": [],
+        "position": {
+          "x": 15,
+          "y": 7
+        },
+        "current_task": null
+      },
+      "duration_ms": 0
+    },
+    {
+      "kind": "model_turn",
+      "turn": 9,
+      "latency_ms": 844,
+      "timings": {
+        "totalMs": 843,
+        "loadMs": 5,
+        "promptEvalMs": 68,
+        "evalMs": 757
+      },
+      "input_tokens": 4052,
+      "output_tokens": 22,
+      "cached_input_tokens": 3966,
+      "done_reason": "stop",
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_runbook",
+          "arguments": {
+            "topic": "high-error-rate"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "tool_call",
+      "turn": 9,
+      "call_id": "t9.1",
+      "name": "get_runbook",
+      "arguments": {
+        "topic": "high-error-rate"
+      },
+      "ok": true,
+      "failure": null,
+      "result": {
+        "topic": "high-error-rate",
+        "text": "# High error rate\n\n1. Find when the errors started. Compare error_rate with request_rate: more traffic or more failures?\n2. Read the error logs of the service. Note the first error and whether it comes from the service's own code or from a call to something else.\n3. Check deploys and config changes to the service shortly before the onset.\n4. Check its dependencies (get_incident lists them)."
+      },
+      "duration_ms": 0
+    },
+    {
+      "kind": "model_turn",
+      "turn": 10,
+      "latency_ms": 1037,
+      "timings": {
+        "totalMs": 1034,
+        "loadMs": 4,
+        "promptEvalMs": 125,
+        "evalMs": 893
+      },
+      "input_tokens": 4186,
+      "output_tokens": 24,
+      "cached_input_tokens": 4048,
+      "done_reason": "stop",
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "list_recent_deploys",
+          "arguments": {
+            "service": "task-dispatcher"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "tool_call",
+      "turn": 10,
+      "call_id": "t10.1",
+      "name": "list_recent_deploys",
+      "arguments": {
+        "service": "task-dispatcher"
+      },
+      "ok": false,
+      "failure": "invalid_arguments",
+      "result": "Invalid arguments for list_recent_deploys:\n✖ Invalid input: expected string, received undefined\n  → at since",
+      "duration_ms": 0
+    },
+    {
+      "kind": "model_turn",
+      "turn": 11,
+      "latency_ms": 1807,
+      "timings": {
+        "totalMs": 1806,
+        "loadMs": 3,
+        "promptEvalMs": 57,
+        "evalMs": 1729
+      },
+      "input_tokens": 4249,
+      "output_tokens": 47,
+      "cached_input_tokens": 4182,
+      "done_reason": "stop",
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "list_recent_deploys",
+          "arguments": {
+            "service": "task-dispatcher",
+            "since": "2026-03-10T12:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "tool_call",
+      "turn": 11,
+      "call_id": "t11.1",
+      "name": "list_recent_deploys",
+      "arguments": {
+        "service": "task-dispatcher",
+        "since": "2026-03-10T12:00:00Z"
+      },
+      "ok": true,
+      "failure": null,
+      "result": {
+        "total_matching": 1,
+        "returned": 1,
+        "truncated": false,
+        "deploys": [
+          {
+            "id": "dep-102",
+            "service": "task-dispatcher",
+            "version": "v2.14.0",
+            "previous_version": "v2.13.2",
+            "author": "eng-11",
+            "ts": "2026-03-10T14:05:00Z",
+            "summary": "Batch task assignment to cut DB round-trips"
+          }
+        ]
+      },
+      "duration_ms": 0
+    },
+    {
+      "kind": "model_turn",
+      "turn": 12,
+      "latency_ms": 11923,
+      "timings": {
+        "totalMs": 11921,
+        "loadMs": 4,
+        "promptEvalMs": 117,
+        "evalMs": 11776
+      },
+      "input_tokens": 4405,
+      "output_tokens": 315,
+      "cached_input_tokens": 4245,
+      "done_reason": "stop",
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "submit_diagnosis",
+          "arguments": {
+            "open_questions": [],
+            "root_cause": "bad_deploy",
+            "summary": "The task-dispatcher error rate spiked after a recent deploy (dep-102) that introduced a bug in batch task assignment. Error logs show 'TypeError: Cannot read properties of undefined (reading 'zone')', suggesting the deploy broke the zone data handling. Robots in zone B are idle with no new tasks, likely due to the failed task assignment.",
+            "evidence": [
+              {
+                "claim": "The error rate on task-dispatcher spiked after deploy dep-102",
+                "ref": "dep-102",
+                "tool": "list_recent_deploys"
+              },
+              {
+                "claim": "Error logs show a TypeError related to undefined 'zone' data",
+                "ref": "log-012",
+                "tool": "query_logs"
+              },
+              {
+                "claim": "Robots in zone B are idle with no new tasks",
+                "ref": "AMR-014",
+                "tool": "get_robot_status"
+              },
+              {
+                "claim": "The error rate on task-dispatcher is above threshold and rising",
+                "ref": "2026-03-10T14:30:00Z",
+                "tool": "get_metrics"
+              }
+            ],
+            "confidence": 0.95,
+            "recommended_action": {
+              "action": "rollback_deploy",
+              "rationale": "The recent deploy (dep-102) introduced a bug in batch task assignment, causing the error rate to spike and robots to report no new tasks. Rolling back the deploy should resolve the issue.",
+              "target": "task-dispatcher"
+            },
+            "needs_human": false
+          }
+        }
+      ]
+    },
+    {
+      "kind": "tool_call",
+      "turn": 12,
+      "call_id": "t12.1",
+      "name": "submit_diagnosis",
+      "arguments": {
+        "open_questions": [],
+        "root_cause": "bad_deploy",
+        "summary": "The task-dispatcher error rate spiked after a recent deploy (dep-102) that introduced a bug in batch task assignment. Error logs show 'TypeError: Cannot read properties of undefined (reading 'zone')', suggesting the deploy broke the zone data handling. Robots in zone B are idle with no new tasks, likely due to the failed task assignment.",
+        "evidence": [
+          {
+            "claim": "The error rate on task-dispatcher spiked after deploy dep-102",
+            "ref": "dep-102",
+            "tool": "list_recent_deploys"
+          },
+          {
+            "claim": "Error logs show a TypeError related to undefined 'zone' data",
+            "ref": "log-012",
+            "tool": "query_logs"
+          },
+          {
+            "claim": "Robots in zone B are idle with no new tasks",
+            "ref": "AMR-014",
+            "tool": "get_robot_status"
+          },
+          {
+            "claim": "The error rate on task-dispatcher is above threshold and rising",
+            "ref": "2026-03-10T14:30:00Z",
+            "tool": "get_metrics"
+          }
+        ],
+        "confidence": 0.95,
+        "recommended_action": {
+          "action": "rollback_deploy",
+          "rationale": "The recent deploy (dep-102) introduced a bug in batch task assignment, causing the error rate to spike and robots to report no new tasks. Rolling back the deploy should resolve the issue.",
+          "target": "task-dispatcher"
+        },
+        "needs_human": false
+      },
+      "ok": false,
+      "failure": "invalid_arguments",
+      "result": "Invalid arguments for submit_diagnosis:\n✖ Unrecognized key: \"rationale\"\n  → at recommended_action",
+      "duration_ms": 1
+    }
+  ]
+}
