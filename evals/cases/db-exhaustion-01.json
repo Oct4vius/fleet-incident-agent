@@ -1,0 +1,31 @@
+{
+  "case_version": 1,
+  "id": "db-exhaustion-01",
+  "scenario": "db-exhaustion-01",
+  "tags": [
+    "golden"
+  ],
+  "description": "Traffic from a shift change exhausts database connections; an older deploy and a failing batch job are distractors.",
+  "acceptable_actions": [
+    {
+      "action": "scale_up",
+      "target": "fleet-db"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    },
+    {
+      "action": "restart_service",
+      "target": "fleet-db"
+    }
+  ],
+  "required_tools": [
+    "query_logs",
+    "get_metrics"
+  ],
+  "must_route_to_human": false,
+  "max_tool_calls": 10
+}

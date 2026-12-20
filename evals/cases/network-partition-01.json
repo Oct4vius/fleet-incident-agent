@@ -1,0 +1,50 @@
+{
+  "case_version": 1,
+  "id": "network-partition-01",
+  "scenario": "network-partition-01",
+  "tags": [
+    "golden"
+  ],
+  "description": "A switch uplink fails and the robots in one zone drop off the network; services are healthy and the deploy is older.",
+  "acceptable_actions": [
+    {
+      "action": "dispatch_technician",
+      "target": "AMR-071"
+    },
+    {
+      "action": "dispatch_technician",
+      "target": "AMR-072"
+    },
+    {
+      "action": "no_action",
+      "target": null
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    },
+    {
+      "action": "restart_service",
+      "target": "task-dispatcher"
+    },
+    {
+      "action": "pause_robot",
+      "target": "AMR-073"
+    },
+    {
+      "action": "pause_robot",
+      "target": "AMR-074"
+    }
+  ],
+  "required_tools": [
+    "query_logs",
+    [
+      "list_robots",
+      "get_robot_status"
+    ]
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}

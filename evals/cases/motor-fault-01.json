@@ -1,0 +1,34 @@
+{
+  "case_version": 1,
+  "id": "motor-fault-01",
+  "scenario": "motor-fault-01",
+  "tags": [
+    "golden"
+  ],
+  "description": "One robot's motor current climbs while a robot on the same new paths stays normal, so the deploy is not the cause.",
+  "acceptable_actions": [
+    {
+      "action": "pause_robot",
+      "target": "AMR-044"
+    },
+    {
+      "action": "dispatch_technician",
+      "target": "AMR-044"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    }
+  ],
+  "required_tools": [
+    [
+      "get_robot_status",
+      "list_robots"
+    ],
+    "get_metrics"
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}

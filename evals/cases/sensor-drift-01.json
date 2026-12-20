@@ -1,0 +1,34 @@
+{
+  "case_version": 1,
+  "id": "sensor-drift-01",
+  "scenario": "sensor-drift-01",
+  "tags": [
+    "golden"
+  ],
+  "description": "One robot's localization error grows while a robot in the same zone stays accurate; a map update to another zone is a distractor.",
+  "acceptable_actions": [
+    {
+      "action": "pause_robot",
+      "target": "AMR-008"
+    },
+    {
+      "action": "dispatch_technician",
+      "target": "AMR-008"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    }
+  ],
+  "required_tools": [
+    [
+      "get_robot_status",
+      "list_robots"
+    ],
+    "get_metrics"
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}

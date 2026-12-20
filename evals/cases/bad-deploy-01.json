@@ -1,0 +1,35 @@
+{
+  "case_version": 1,
+  "id": "bad-deploy-01",
+  "scenario": "bad-deploy-01",
+  "tags": [
+    "golden"
+  ],
+  "description": "A deploy two minutes before the errors is the cause; an older deploy to another service is not.",
+  "acceptable_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": "task-dispatcher"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": "route-planner"
+    },
+    {
+      "action": "restart_service",
+      "target": "fleet-db"
+    },
+    {
+      "action": "scale_up",
+      "target": "fleet-db"
+    }
+  ],
+  "required_tools": [
+    "list_recent_deploys",
+    "query_logs"
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}

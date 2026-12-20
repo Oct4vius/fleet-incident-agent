@@ -1,0 +1,38 @@
+{
+  "case_version": 1,
+  "id": "battery-fault-01",
+  "scenario": "battery-fault-01",
+  "tags": [
+    "golden"
+  ],
+  "description": "One robot drains several times faster than the others and overheats; a low but normally draining robot is a distractor.",
+  "acceptable_actions": [
+    {
+      "action": "pause_robot",
+      "target": "AMR-027"
+    },
+    {
+      "action": "dispatch_technician",
+      "target": "AMR-027"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    },
+    {
+      "action": "pause_robot",
+      "target": "AMR-019"
+    }
+  ],
+  "required_tools": [
+    [
+      "get_robot_status",
+      "list_robots"
+    ],
+    "get_metrics"
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}

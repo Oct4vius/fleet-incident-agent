@@ -1,0 +1,34 @@
+{
+  "case_version": 1,
+  "id": "upstream-down-01",
+  "scenario": "upstream-down-01",
+  "tags": [
+    "golden"
+  ],
+  "description": "A dependency shuts down when its disk fills up; the callers fail with connection refused. A restart alone will not free the disk, so a person must step in.",
+  "acceptable_actions": [
+    {
+      "action": "restart_service",
+      "target": "map-service"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    },
+    {
+      "action": "restart_service",
+      "target": "task-dispatcher"
+    },
+    {
+      "action": "restart_service",
+      "target": "route-planner"
+    }
+  ],
+  "required_tools": [
+    "query_logs"
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}
