@@ -2,7 +2,7 @@
 
 An LLM agent, running on a local open model, that triages incidents in a simulated warehouse robot fleet, with an eval suite to measure it.
 
-**Status: work in progress.** The scenario format, five hand-written scenarios, the agent's tools and the agent loop exist and are tested. The evals and the operator console are not built yet, so there are no results to report.
+**Status: work in progress.** Ten hand-written scenarios, the agent's tools, the agent loop, ten golden eval cases, the scorers and the eval runner exist and are tested. The first baseline result is in `evals/results/`. The operator console is not built yet.
 
 All data is synthetic. Services, robots, logs and authors (`eng-04`, ...) are invented.
 
@@ -32,6 +32,13 @@ npm run incident -- --scenario bad-deploy-01 --model qwen3:8b
 
 Options: `--seed`, `--temperature`, `--num-ctx`, `--think`. The Ollama address comes from `OLLAMA_HOST` (see `.env.example`).
 
+Run the eval suite against the local model. It checks that Ollama is up and the model is pulled, prints progress per case, and writes `evals/results/<timestamp>-<label>.json` plus a Markdown summary. If a run is interrupted, the same command resumes it.
+
+```bash
+npm run eval -- --cases all --model qwen3:8b --seed 42 --label baseline
+npm run eval -- --cases bad-deploy-01,false-alarm-01 --label quick
+```
+
 ## Layout
 
 ```
@@ -40,9 +47,12 @@ agent/src/fleet/     FleetData: the read interface the tools use; fixture-backed
 agent/src/tools/     Tool definitions, registry, JSON Schema generation, call validation
 agent/src/llm/       LlmProvider interface: OllamaProvider (local model) and ScriptedProvider (replays)
 agent/src/agent/     Agent loop, system prompt, human-routing policy, trace format
+agent/src/eval/      Eval case format, deterministic scorers, runner, Markdown report
 agent/src/cli/       Command-line entry points
 data/scenarios/      One JSON file per incident scenario
 data/runbooks/       Shared runbook library, one markdown file per topic, seen by every scenario
+evals/cases/         Eval cases: scoring rules for one scenario each
+evals/results/       Committed eval results (JSON and Markdown)
 ```
 
-A scenario fully determines what every tool returns for one incident, so runs are reproducible. Each file has an `expected` block with the ground truth for the eval; the loader removes it before any tool can see the data.
+A scenario fully determines what every tool returns for one incident, so the data is the same on every run. The model's answers can still differ between runs with the same seed: local GPU inference is not fully deterministic. Each file has an `expected` block with the ground truth for the eval; the loader removes it before any tool can see the data.
