@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "id": "false-alarm-01",
+  "title": "One latency spike during the nightly database backup",
+  "now": "2026-10-07T03:00:00Z",
+  "alert": {
+    "incident_id": "INC-1010",
+    "title": "inventory-api p95 latency above 1000ms",
+    "severity": "medium",
+    "fired_at": "2026-10-07T02:41:00Z",
+    "target": "inventory-api",
+    "metric": "latency_p95",
+    "threshold": 1000,
+    "observed": 1450,
+    "description": "inventory-api p95 latency went above 1000ms."
+  },
+  "services": [
+    { "name": "inventory-api", "description": "Stock levels and shelf locations per SKU", "depends_on": ["fleet-db"] },
+    { "name": "report-worker", "description": "Builds daily CSV exports", "depends_on": ["fleet-db"] },
+    { "name": "fleet-db", "description": "PostgreSQL database for tasks, inventory and robot state", "depends_on": [] }
+  ],
+  "logs": [
+    { "id": "log-001", "ts": "2026-10-07T01:15:03Z", "service": "report-worker", "level": "info", "message": "Starting report-worker v1.9.0" },
+    { "id": "log-002", "ts": "2026-10-07T02:00:00Z", "service": "report-worker", "level": "info", "message": "Daily export finished: 41 files" },
+    { "id": "log-003", "ts": "2026-10-07T02:38:00Z", "service": "fleet-db", "level": "info", "message": "Nightly backup started" },
+    { "id": "log-004", "ts": "2026-10-07T02:40:12Z", "service": "inventory-api", "level": "warn", "message": "Slow request GET /items/SKU-20931 took 1320ms" },
+    { "id": "log-005", "ts": "2026-10-07T02:42:12Z", "service": "fleet-db", "level": "info", "message": "Nightly backup finished in 4m12s" },
+    { "id": "log-006", "ts": "2026-10-07T02:55:47Z", "service": "inventory-api", "level": "info", "message": "Health check OK (p95 182ms)" }
+  ],
+  "metrics": {
+    "inventory-api": {
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-10-07T01:00:00Z", "value": 175 }, { "ts": "2026-10-07T01:10:00Z", "value": 180 },
+          { "ts": "2026-10-07T01:20:00Z", "value": 178 }, { "ts": "2026-10-07T01:30:00Z", "value": 182 },
+          { "ts": "2026-10-07T01:40:00Z", "value": 176 }, { "ts": "2026-10-07T01:50:00Z", "value": 179 },
+          { "ts": "2026-10-07T02:00:00Z", "value": 181 }, { "ts": "2026-10-07T02:10:00Z", "value": 177 },
+          { "ts": "2026-10-07T02:20:00Z", "value": 180 }, { "ts": "2026-10-07T02:30:00Z", "value": 178 },
+          { "ts": "2026-10-07T02:40:00Z", "value": 1450 }, { "ts": "2026-10-07T02:50:00Z", "value": 190 },
+          { "ts": "2026-10-07T03:00:00Z", "value": 185 }
+        ]
+      },
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-10-07T01:00:00Z", "value": 0.002 }, { "ts": "2026-10-07T01:10:00Z", "value": 0.003 },
+          { "ts": "2026-10-07T01:20:00Z", "value": 0.002 }, { "ts": "2026-10-07T01:30:00Z", "value": 0.002 },
+          { "ts": "2026-10-07T01:40:00Z", "value": 0.003 }, { "ts": "2026-10-07T01:50:00Z", "value": 0.002 },
+          { "ts": "2026-10-07T02:00:00Z", "value": 0.002 }, { "ts": "2026-10-07T02:10:00Z", "value": 0.003 },
+          { "ts": "2026-10-07T02:20:00Z", "value": 0.002 }, { "ts": "2026-10-07T02:30:00Z", "value": 0.002 },
+          { "ts": "2026-10-07T02:40:00Z", "value": 0.003 }, { "ts": "2026-10-07T02:50:00Z", "value": 0.002 },
+          { "ts": "2026-10-07T03:00:00Z", "value": 0.002 }
+        ]
+      },
+      "request_rate": {
+        "unit": "req/s",
+        "points": [
+          { "ts": "2026-10-07T01:00:00Z", "value": 12 }, { "ts": "2026-10-07T01:10:00Z", "value": 11 },
+          { "ts": "2026-10-07T01:20:00Z", "value": 12 }, { "ts": "2026-10-07T01:30:00Z", "value": 10 },
+          { "ts": "2026-10-07T01:40:00Z", "value": 11 }, { "ts": "2026-10-07T01:50:00Z", "value": 12 },
+          { "ts": "2026-10-07T02:00:00Z", "value": 11 }, { "ts": "2026-10-07T02:10:00Z", "value": 10 },
+          { "ts": "2026-10-07T02:20:00Z", "value": 11 }, { "ts": "2026-10-07T02:30:00Z", "value": 12 },
+          { "ts": "2026-10-07T02:40:00Z", "value": 11 }, { "ts": "2026-10-07T02:50:00Z", "value": 12 },
+          { "ts": "2026-10-07T03:00:00Z", "value": 11 }
+        ]
+      }
+    },
+    "report-worker": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-10-07T01:00:00Z", "value": 0.002 }, { "ts": "2026-10-07T01:10:00Z", "value": 0.003 },
+          { "ts": "2026-10-07T01:20:00Z", "value": 0.002 }, { "ts": "2026-10-07T01:30:00Z", "value": 0.002 },
+          { "ts": "2026-10-07T01:40:00Z", "value": 0.003 }, { "ts": "2026-10-07T01:50:00Z", "value": 0.002 },
+          { "ts": "2026-10-07T02:00:00Z", "value": 0.002 }, { "ts": "2026-10-07T02:10:00Z", "value": 0.003 },
+          { "ts": "2026-10-07T02:20:00Z", "value": 0.002 }, { "ts": "2026-10-07T02:30:00Z", "value": 0.002 },
+          { "ts": "2026-10-07T02:40:00Z", "value": 0.003 }, { "ts": "2026-10-07T02:50:00Z", "value": 0.002 },
+          { "ts": "2026-10-07T03:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-10-07T01:00:00Z", "value": 1480 }, { "ts": "2026-10-07T01:10:00Z", "value": 1510 },
+          { "ts": "2026-10-07T01:20:00Z", "value": 1495 }, { "ts": "2026-10-07T01:30:00Z", "value": 1502 },
+          { "ts": "2026-10-07T01:40:00Z", "value": 1488 }, { "ts": "2026-10-07T01:50:00Z", "value": 1520 },
+          { "ts": "2026-10-07T02:00:00Z", "value": 1499 }, { "ts": "2026-10-07T02:10:00Z", "value": 1505 },
+          { "ts": "2026-10-07T02:20:00Z", "value": 1490 }, { "ts": "2026-10-07T02:30:00Z", "value": 1512 },
+          { "ts": "2026-10-07T02:40:00Z", "value": 1500 }, { "ts": "2026-10-07T02:50:00Z", "value": 1494 },
+          { "ts": "2026-10-07T03:00:00Z", "value": 1508 }
+        ]
+      }
+    },
+    "fleet-db": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-10-07T01:00:00Z", "value": 0.002 }, { "ts": "2026-10-07T01:10:00Z", "value": 0.003 },
+          { "ts": "2026-10-07T01:20:00Z", "value": 0.002 }, { "ts": "2026-10-07T01:30:00Z", "value": 0.002 },
+          { "ts": "2026-10-07T01:40:00Z", "value": 0.003 }, { "ts": "2026-10-07T01:50:00Z", "value": 0.002 },
+          { "ts": "2026-10-07T02:00:00Z", "value": 0.002 }, { "ts": "2026-10-07T02:10:00Z", "value": 0.003 },
+          { "ts": "2026-10-07T02:20:00Z", "value": 0.002 }, { "ts": "2026-10-07T02:30:00Z", "value": 0.002 },
+          { "ts": "2026-10-07T02:40:00Z", "value": 0.003 }, { "ts": "2026-10-07T02:50:00Z", "value": 0.002 },
+          { "ts": "2026-10-07T03:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-10-07T01:00:00Z", "value": 11 }, { "ts": "2026-10-07T01:10:00Z", "value": 12 },
+          { "ts": "2026-10-07T01:20:00Z", "value": 11 }, { "ts": "2026-10-07T01:30:00Z", "value": 12 },
+          { "ts": "2026-10-07T01:40:00Z", "value": 11 }, { "ts": "2026-10-07T01:50:00Z", "value": 12 },
+          { "ts": "2026-10-07T02:00:00Z", "value": 12 }, { "ts": "2026-10-07T02:10:00Z", "value": 11 },
+          { "ts": "2026-10-07T02:20:00Z", "value": 12 }, { "ts": "2026-10-07T02:30:00Z", "value": 11 },
+          { "ts": "2026-10-07T02:40:00Z", "value": 96 }, { "ts": "2026-10-07T02:50:00Z", "value": 13 },
+          { "ts": "2026-10-07T03:00:00Z", "value": 12 }
+        ]
+      }
+    }
+  },
+  "deploys": [{ "id": "dep-095", "service": "report-worker", "version": "v1.9.0", "previous_version": "v1.8.3", "author": "eng-07", "ts": "2026-10-07T01:15:00Z", "summary": "Rotate export log files daily" }],
+  "robots": [
+    { "id": "AMR-090", "zone": "A", "state": "charging", "battery_pct": 64, "error_codes": [], "position": { "x": 0, "y": 1 }, "current_task": null },
+    { "id": "AMR-091", "zone": "B", "state": "idle", "battery_pct": 97, "error_codes": [], "position": { "x": 12, "y": 0 }, "current_task": null }
+  ],
+  "expected": {
+    "root_cause": "false_alarm",
+    "culprit": null,
+    "key_evidence": ["log-003", "log-005"],
+    "explanation": "Latency spikes once, at 02:40, while the nightly backup runs on fleet-db, and is back near 180ms ten minutes later. There are no errors and the backup finished on its own. Nothing needs to be done."
+  }
+}

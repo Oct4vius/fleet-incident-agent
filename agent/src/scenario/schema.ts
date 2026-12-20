@@ -34,6 +34,7 @@ export const METRIC_NAMES = [
   "battery_temp",
   "motor_current",
   "localization_error",
+  "tasks_overdue",
 ] as const;
 export const MetricName = z.enum(METRIC_NAMES);
 export type MetricName = z.infer<typeof MetricName>;
