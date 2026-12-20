@@ -6,7 +6,7 @@ export const getIncident = defineTool({
   kind: "read",
   description:
     "Get the alert for an incident, the current time, every service with its dependencies, which metrics exist for which target, and the runbook topics. Call this first.",
-  input: z.strictObject({
+  input: z.object({
     incident_id: z.string().min(1).describe("Incident id from the alert, e.g. INC-1001."),
   }),
   async run({ incident_id }, { fleet }) {

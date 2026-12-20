@@ -12,7 +12,7 @@ export const getMetrics = defineTool({
   kind: "read",
   description:
     "Get a metric time series for a service or a robot over a window that ends now. Returns the points (timestamp and value), the unit, and min/max/first/last. get_incident lists which metrics each target has.",
-  input: z.strictObject({
+  input: z.object({
     target: z.string().min(1).describe("Service name or robot id, e.g. task-dispatcher or AMR-027."),
     metric: MetricName.describe("Metric name."),
     window: z.enum(WINDOW_NAMES).describe("How far back from now."),

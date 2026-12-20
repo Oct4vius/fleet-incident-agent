@@ -77,6 +77,11 @@ describe("executeToolCall", () => {
     expect(errorOf(call)).toMatch(/^Invalid arguments for get_robot_status/);
   });
 
+  it("reports nothing to normalize when the arguments are exactly right", async () => {
+    const call = await executeToolCall("list_robots", { zone: null, state: null }, ctx);
+    expect(call.normalized).toEqual([]);
+  });
+
   it("accepts arguments sent as a JSON string", async () => {
     const call = await executeToolCall("get_robot_status", '{"robot_id":"AMR-001"}', ctx);
     expect(call.failure).toBeNull();

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { callFail, callOk } from "../test-support/tool-context.ts";
+import { callFail, callOk, contextFor } from "../test-support/tool-context.ts";
+import { executeToolCall } from "./registry.ts";
 
 const valid = {
   root_cause: "bad_deploy",
@@ -46,8 +47,26 @@ describe("submit_diagnosis", () => {
     expect(error).toMatch(/^recommended_action: pause_robot needs a robot id/);
   });
 
-  it("rejects extra fields", async () => {
-    const { failure } = await callFail("submit_diagnosis", { ...valid, severity: "high" });
-    expect(failure).toBe("invalid_arguments");
+  it("drops unknown keys at any depth and reports them", async () => {
+    const call = await executeToolCall(
+      "submit_diagnosis",
+      { ...valid, severity: "high", recommended_action: { ...valid.recommended_action, rationale: "why" } },
+      contextFor(),
+    );
+    expect(call.failure).toBeNull();
+    expect(call.normalized).toEqual(["dropped unknown key recommended_action.rationale", "dropped unknown key severity"]);
+    expect(call.args).not.toHaveProperty("severity");
+  });
+
+  it("reports unknown keys inside array items with their index", async () => {
+    const evidence = [{ ...valid.evidence[0], weight: 1 }, valid.evidence[1]];
+    const call = await executeToolCall("submit_diagnosis", { ...valid, evidence }, contextFor());
+    expect(call.normalized).toEqual(["dropped unknown key evidence[0].weight"]);
+  });
+
+  it("still rejects a missing required field", async () => {
+    const withoutSummary: Record<string, unknown> = { ...valid };
+    delete withoutSummary.summary;
+    expect((await callFail("submit_diagnosis", withoutSummary)).failure).toBe("invalid_arguments");
   });
 });

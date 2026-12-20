@@ -9,7 +9,7 @@ export const getRobotStatus = defineTool({
   kind: "read",
   description:
     "Get one robot's full status: zone, state, battery, error codes, grid position and current task.",
-  input: z.strictObject({
+  input: z.object({
     robot_id: z.string().min(1).describe("Robot id, e.g. AMR-027."),
   }),
   async run({ robot_id }, { fleet }) {
@@ -23,9 +23,9 @@ export const listRobots = defineTool({
   name: "list_robots",
   kind: "read",
   description: `List robots, optionally filtered by zone and state, at most ${MAX_ROBOTS}. Returns id, zone, state, battery and error codes for each.`,
-  input: z.strictObject({
-    zone: z.string().regex(/^[A-Z]$/).nullable().describe("Zone letter, e.g. B, or null for all zones."),
-    state: RobotState.nullable().describe("Only robots in this state, or null for any state."),
+  input: z.object({
+    zone: z.string().regex(/^[A-Z]$/).nullable().default(null).describe("Zone letter, e.g. B, or null for all zones."),
+    state: RobotState.nullable().default(null).describe("Only robots in this state, or null for any state."),
   }),
   async run({ zone, state }, { fleet }) {
     const matches = await fleet.listRobots({ zone, state });

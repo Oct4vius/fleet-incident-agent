@@ -67,6 +67,11 @@ export interface ExecutedToolCall {
   result: ToolResult;
   /** null when the call succeeded. The agent loop counts these in the trace. */
   failure: CallFailure | null;
+  /**
+   * What validation fixed instead of rejecting: omitted nullable fields filled with null,
+   * unknown keys dropped. Empty when the model's arguments were exactly right.
+   */
+  normalized: string[];
 }
 
 /**
@@ -82,23 +87,44 @@ export async function executeToolCall(
   const tool = tools.find((t) => t.name === name);
   if (!tool) {
     const error = `Unknown tool "${name}". Available tools: ${tools.map((t) => t.name).join(", ")}.`;
-    return { name, kind: null, args: rawArgs, result: { ok: false, error }, failure: "unknown_tool" };
+    return { name, kind: null, args: rawArgs, result: { ok: false, error }, failure: "unknown_tool", normalized: [] };
   }
 
   const args = typeof rawArgs === "string" ? parseJsonOrKeep(rawArgs) : rawArgs;
   const parsed = tool.input.safeParse(args);
   if (!parsed.success) {
     const error = `Invalid arguments for ${name}:\n${z.prettifyError(parsed.error)}`;
-    return { name, kind: tool.kind, args, result: { ok: false, error }, failure: "invalid_arguments" };
+    return { name, kind: tool.kind, args, result: { ok: false, error }, failure: "invalid_arguments", normalized: [] };
   }
 
+  const normalized = describeNormalization(args, parsed.data);
   try {
     const result = await tool.run(parsed.data, ctx);
-    return { name, kind: tool.kind, args: parsed.data, result, failure: result.ok ? null : "tool_error" };
+    return { name, kind: tool.kind, args: parsed.data, result, failure: result.ok ? null : "tool_error", normalized };
   } catch (err) {
     const error = `Tool ${name} failed: ${err instanceof Error ? err.message : String(err)}`;
-    return { name, kind: tool.kind, args: parsed.data, result: { ok: false, error }, failure: "tool_crashed" };
+    return { name, kind: tool.kind, args: parsed.data, result: { ok: false, error }, failure: "tool_crashed", normalized };
   }
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === "object" && !Array.isArray(v);
+
+/** Compare what the model sent with what validation produced. */
+export function describeNormalization(raw: unknown, parsed: unknown, path = ""): string[] {
+  if (Array.isArray(raw) && Array.isArray(parsed)) {
+    return raw.flatMap((item, i) => describeNormalization(item, parsed[i], `${path}[${i}]`));
+  }
+  if (!isRecord(raw) || !isRecord(parsed)) return [];
+  const at = (key: string) => (path ? `${path}.${key}` : key);
+  const out: string[] = [];
+  for (const [key, value] of Object.entries(raw)) {
+    if (!(key in parsed)) out.push(`dropped unknown key ${at(key)}`);
+    else out.push(...describeNormalization(value, parsed[key], at(key)));
+  }
+  for (const key of Object.keys(parsed)) {
+    if (!(key in raw)) out.push(`filled missing ${at(key)} with ${JSON.stringify(parsed[key])}`);
+  }
+  return out;
 }
 
 /** Some models send arguments as a JSON string instead of an object. Accept both. */

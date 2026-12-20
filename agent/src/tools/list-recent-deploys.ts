@@ -8,8 +8,8 @@ export const listRecentDeploys = defineTool({
   name: "list_recent_deploys",
   kind: "read",
   description: `List deploys since a time, newest first, at most ${MAX_DEPLOYS}. Each deploy has an id (e.g. dep-102), the service, versions, author, time and a change summary.`,
-  input: z.strictObject({
-    service: z.string().min(1).nullable().describe("Only deploys of this service, or null for all services."),
+  input: z.object({
+    service: z.string().min(1).nullable().default(null).describe("Only deploys of this service, or null for all services."),
     since: TimestampArg("Earliest deploy time, inclusive"),
   }),
   async run({ service, since }, { fleet }) {

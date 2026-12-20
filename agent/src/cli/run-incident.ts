@@ -45,6 +45,7 @@ function printStep(step: TraceStep) {
     }
     case "tool_call":
       console.log(`    ${step.ok ? "✓" : "✗"} ${step.call_id} ${step.name}${step.ok ? "" : ` (${step.failure})`}`);
+      for (const n of step.normalized) console.log(`      ~ ${n}`);
       if (!step.ok) console.log(`      ${String(step.result).split("\n").join("\n      ")}`);
       break;
     case "skipped_call":
@@ -109,7 +110,7 @@ if (trace.routing?.needsHuman) console.log(`  needs human: ${trace.routing.reaso
 const t = trace.totals;
 console.log(
   `  totals: ${t.turns} turns, ${t.tool_calls} tool calls (${t.failed_tool_calls} failed), ` +
-    `${t.input_tokens} in / ${t.output_tokens} out tokens, peak context ${t.peak_context_tokens}, ` +
+    `${t.normalized_tool_calls} normalized, ${t.input_tokens} in / ${t.output_tokens} out tokens, peak context ${t.peak_context_tokens}, ` +
     `model time ${secs(t.model_latency_ms)}, wall ${secs(t.wall_ms)}`,
 );
 for (const w of trace.warnings) console.log(`  warning: ${w}`);

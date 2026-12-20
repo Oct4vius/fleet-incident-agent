@@ -163,6 +163,7 @@ export async function runIncident(config: RunConfig): Promise<Trace> {
         ok: executed.result.ok,
         failure: executed.failure,
         result: executed.result.ok ? executed.result.data : executed.result.error,
+        normalized: executed.normalized,
         duration_ms: durationMs,
       });
 
@@ -213,6 +214,7 @@ export async function runIncident(config: RunConfig): Promise<Trace> {
       failed_tool_calls: toolCalls.filter((s) => !s.ok).length,
       invalid_tool_calls: toolCalls.filter((s) => s.failure === "invalid_arguments").length,
       unknown_tool_calls: toolCalls.filter((s) => s.failure === "unknown_tool").length,
+      normalized_tool_calls: toolCalls.filter((s) => s.normalized.length > 0).length,
       input_tokens: modelTurns.reduce((n, s) => n + s.input_tokens, 0),
       output_tokens: modelTurns.reduce((n, s) => n + s.output_tokens, 0),
       model_latency_ms: modelTurns.reduce((n, s) => n + s.latency_ms, 0),

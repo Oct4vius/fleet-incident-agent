@@ -3,7 +3,7 @@ import { Action, RootCause } from "../scenario/schema.ts";
 import { checkActionTarget, READ_TOOL_NAMES } from "./common.ts";
 import { defineTool, fail, ok } from "./tool.ts";
 
-export const Evidence = z.strictObject({
+export const Evidence = z.object({
   tool: z.enum(READ_TOOL_NAMES).describe("The tool whose result contains this evidence."),
   ref: z
     .string()
@@ -14,7 +14,7 @@ export const Evidence = z.strictObject({
   claim: z.string().min(1).max(300).describe("What this evidence shows."),
 });
 
-export const Diagnosis = z.strictObject({
+export const Diagnosis = z.object({
   root_cause: RootCause.describe(
     "Most likely root cause. Use insufficient_evidence when the data does not support any cause.",
   ),
@@ -22,7 +22,7 @@ export const Diagnosis = z.strictObject({
   evidence: z.array(Evidence).min(1).max(8).describe("1 to 8 items that support the root cause."),
   confidence: z.number().min(0).max(1).describe("Probability, from 0 to 1, that root_cause is right."),
   recommended_action: z
-    .strictObject({
+    .object({
       action: Action,
       target: z.string().min(1).describe("Service name or robot id; anything (e.g. none) for no_action."),
     })

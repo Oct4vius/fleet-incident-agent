@@ -10,14 +10,14 @@ export const queryLogs = defineTool({
   name: "query_logs",
   kind: "read",
   description: `Search the log lines of one service in a time range. Newest lines come first, at most ${MAX_LOG_LINES}. Each line has an id (e.g. log-006) you can cite as evidence.`,
-  input: z.strictObject({
+  input: z.object({
     service: z.string().min(1).describe("Service name, as listed by get_incident."),
     since: TimestampArg("Start of the range, inclusive"),
     until: TimestampArg("End of the range, inclusive"),
-    level: LogLevel.nullable().describe(
+    level: LogLevel.nullable().default(null).describe(
       "Minimum level: 'warn' returns warn and error lines. null returns every level.",
     ),
-    contains: z.string().min(1).nullable().describe("Case-insensitive text the message must contain, or null."),
+    contains: z.string().min(1).nullable().default(null).describe("Case-insensitive text the message must contain, or null."),
     limit: z.int().min(1).max(MAX_LOG_LINES).describe(`How many lines to return, 1 to ${MAX_LOG_LINES}.`),
   }),
   async run(args, { fleet }) {

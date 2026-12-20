@@ -8,7 +8,7 @@ export const proposeAction = defineTool({
   kind: "proposal",
   description:
     "Record an action you recommend. This executes nothing: a human reviews proposals. Targets: a service name for restart_service, rollback_deploy and scale_up; a robot id for pause_robot and dispatch_technician; anything (e.g. none) for no_action.",
-  input: z.strictObject({
+  input: z.object({
     action: Action.describe("The action to propose."),
     target: z.string().min(1).describe("Service name or robot id the action applies to."),
     rationale: z.string().min(1).max(500).describe("Why, in one or two sentences, citing evidence ids."),

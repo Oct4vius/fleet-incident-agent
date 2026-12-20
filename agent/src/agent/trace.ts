@@ -42,6 +42,8 @@ export type TraceStep =
       failure: CallFailure | null;
       /** The tool's data when ok, otherwise the error message the model saw. */
       result: unknown;
+      /** Fixes validation made instead of rejecting the call (see executeToolCall). */
+      normalized: string[];
       duration_ms: number;
     }
   | { kind: "skipped_call"; turn: number; call_id: string; name: string; reason: string }
@@ -74,6 +76,8 @@ export interface Trace {
     failed_tool_calls: number;
     invalid_tool_calls: number;
     unknown_tool_calls: number;
+    /** Calls accepted only after filling omitted nullable fields or dropping unknown keys. */
+    normalized_tool_calls: number;
     input_tokens: number;
     output_tokens: number;
     /** Sum of model latency. Tool time is tiny with fixtures and is in each step. */

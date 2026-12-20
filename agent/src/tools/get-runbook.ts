@@ -8,7 +8,7 @@ export const getRunbook = defineTool({
   name: "get_runbook",
   kind: "read",
   description: "Read a short runbook. get_incident lists the topics.",
-  input: z.strictObject({
+  input: z.object({
     topic: z.string().min(1).describe("Runbook topic, e.g. high-error-rate."),
   }),
   async run({ topic }, { fleet }) {

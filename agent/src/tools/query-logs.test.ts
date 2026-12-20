@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { minimalScenario } from "../test-support/minimal-scenario.ts";
 import { callFail, callOk, contextFor } from "../test-support/tool-context.ts";
+import { executeToolCall } from "./registry.ts";
 import { MAX_LOG_LINES, MAX_LOG_MESSAGE_CHARS } from "./query-logs.ts";
 
 const base = {
@@ -61,11 +62,12 @@ describe("query_logs", () => {
     expect(error).toMatch(/limit/);
   });
 
-  it("rejects a missing nullable field: every field is required", async () => {
+  it("fills an omitted nullable field with null and reports it", async () => {
     const withoutLevel: Record<string, unknown> = { ...base };
     delete withoutLevel.level;
-    const { failure } = await callFail("query_logs", withoutLevel);
-    expect(failure).toBe("invalid_arguments");
+    const call = await executeToolCall("query_logs", withoutLevel, contextFor());
+    expect(call.failure).toBeNull();
+    expect(call.normalized).toEqual(["filled missing level with null"]);
   });
 
   it("explains an unknown service and lists the real ones", async () => {
