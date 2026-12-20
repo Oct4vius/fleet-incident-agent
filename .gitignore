@@ -12,3 +12,6 @@ coverage/
 
 # Agent run traces (generated)
 traces/
+
+# Interrupted eval runs (resumable, never committed)
+evals/results/*.partial.json

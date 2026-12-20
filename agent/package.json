@@ -6,7 +6,8 @@
   "scripts": {
     "test": "vitest run",
     "incident": "node --env-file-if-exists=../.env src/cli/run-incident.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "eval": "node --env-file-if-exists=../.env src/cli/run-eval.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

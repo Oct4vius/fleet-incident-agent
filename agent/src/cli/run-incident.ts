@@ -10,8 +10,7 @@ import { DEFAULT_OLLAMA_HOST, OllamaProvider } from "../llm/ollama-provider.ts";
 import type { LlmProvider } from "../llm/provider.ts";
 import { ScriptedProvider } from "../llm/scripted-provider.ts";
 import { loadScenarioById } from "../scenario/load.ts";
-
-export const DEFAULT_MODEL = "qwen3:8b";
+import { DEFAULT_MODEL } from "./defaults.ts";
 
 const { values } = parseArgs({
   options: {
