@@ -15,7 +15,8 @@
     "lint": "eslint .",
     "incident": "npm run incident -w @fleet/agent --",
     "eval": "npm run eval -w @fleet/agent --",
-    "eval:compare": "npm run eval:compare -w @fleet/agent --"
+    "eval:compare": "npm run eval:compare -w @fleet/agent --",
+    "scenario:variant": "npm run scenario:variant -w @fleet/agent --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

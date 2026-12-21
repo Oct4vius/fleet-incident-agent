@@ -8,7 +8,8 @@
     "incident": "node --env-file-if-exists=../.env src/cli/run-incident.ts",
     "typecheck": "tsc --noEmit",
     "eval": "node --env-file-if-exists=../.env src/cli/run-eval.ts",
-    "eval:compare": "node src/cli/compare-evals.ts"
+    "eval:compare": "node src/cli/compare-evals.ts",
+    "scenario:variant": "node src/cli/make-variant.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
