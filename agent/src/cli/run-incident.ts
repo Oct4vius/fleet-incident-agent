@@ -51,7 +51,7 @@ function printStep(step: TraceStep) {
       console.log(`    - ${step.call_id} ${step.name} skipped: ${step.reason}`);
       break;
     case "reminder":
-      console.log(`    ↺ ${step.content}`);
+      console.log("    ↺ reminder sent: finish with submit_diagnosis");
       break;
   }
 }

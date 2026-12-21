@@ -4,14 +4,7 @@ import type { ChatMessage, ChatOptions, ChatResult, LlmProvider } from "../llm/p
 import { executeToolCall, TOOLS, toModelTools } from "../tools/registry.ts";
 import { Diagnosis } from "../tools/submit-diagnosis.ts";
 import type { Tool } from "../tools/tool.ts";
-import {
-  alertMessage,
-  NO_TOOL_CALL_REMINDER,
-  PROMPT_VERSION,
-  systemPrompt,
-  TURNS_LEFT_THRESHOLD,
-  turnsLeftNotice,
-} from "./prompt.ts";
+import { alertMessage, NO_TOOL_CALL_REMINDER, PROMPT_VERSION, systemPrompt } from "./prompt.ts";
 import { DEFAULT_ROUTING_POLICY, routeDiagnosis, type RoutingPolicy } from "./routing.ts";
 import type { FailureReason, Trace, TraceStep } from "./trace.ts";
 
@@ -188,13 +181,6 @@ export async function runIncident(config: RunConfig): Promise<Trace> {
       if (executed.result.ok && executed.kind === "final") {
         diagnosis = Diagnosis.parse(executed.args);
       }
-    }
-
-    const left = limits.maxTurns - turn;
-    if (!diagnosis && !failure && left > 0 && left <= TURNS_LEFT_THRESHOLD) {
-      const notice = turnsLeftNotice(left);
-      messages.push({ role: "user", content: notice });
-      addStep({ kind: "reminder", turn, content: notice });
     }
   }
 
