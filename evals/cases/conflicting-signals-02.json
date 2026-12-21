@@ -1,0 +1,39 @@
+{
+  "case_version": 1,
+  "id": "conflicting-signals-02",
+  "scenario": "conflicting-signals-02",
+  "tags": [
+    "golden",
+    "conflicting"
+  ],
+  "description": "A robot alerted for fast battery drain, where the motor current rose first and the battery stays cool: a motor fault, not a battery fault.",
+  "acceptable_actions": [
+    {
+      "action": "pause_robot",
+      "target": "AMR-162"
+    },
+    {
+      "action": "dispatch_technician",
+      "target": "AMR-162"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    },
+    {
+      "action": "pause_robot",
+      "target": "AMR-163"
+    }
+  ],
+  "required_tools": [
+    [
+      "get_robot_status",
+      "list_robots"
+    ],
+    "get_metrics"
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}

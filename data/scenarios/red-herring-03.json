@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "id": "red-herring-03",
+  "title": "A zone-rules config change leaves no robot eligible for tasks, while one robot has an unrelated battery fault",
+  "now": "2027-07-14T08:00:00Z",
+  "alert": {
+    "incident_id": "INC-1029",
+    "title": "task-dispatcher error rate above 5%",
+    "severity": "high",
+    "fired_at": "2027-07-14T07:24:00Z",
+    "target": "task-dispatcher",
+    "metric": "error_rate",
+    "threshold": 0.05,
+    "observed": 0.64,
+    "description": "task-dispatcher fails to assign tasks. One robot is in an error state."
+  },
+  "services": [
+    { "name": "task-dispatcher", "description": "Assigns pick tasks to robots", "depends_on": ["fleet-db"] },
+    { "name": "robot-telemetry", "description": "Ingests robot telemetry", "depends_on": ["fleet-db"] },
+    { "name": "fleet-db", "description": "PostgreSQL database for tasks and robot state", "depends_on": [] }
+  ],
+  "logs": [
+    { "id": "log-001", "ts": "2027-07-14T06:40:10Z", "service": "robot-telemetry", "level": "error", "message": "AMR-192 E-BAT-213 cell imbalance detected; robot stopped" },
+    { "id": "log-002", "ts": "2027-07-14T06:41:00Z", "service": "task-dispatcher", "level": "info", "message": "AMR-192 removed from dispatch pool (error state)" },
+    { "id": "log-003", "ts": "2027-07-14T07:18:30Z", "service": "task-dispatcher", "level": "info", "message": "Reloading configuration (zone-rules-2027-07-14.1)" },
+    { "id": "log-004", "ts": "2027-07-14T07:18:31Z", "service": "task-dispatcher", "level": "info", "message": "Loaded zone rules: max_tasks_per_robot=0 for zones A, B, C" },
+    { "id": "log-005", "ts": "2027-07-14T07:20:02Z", "service": "task-dispatcher", "level": "error", "message": "No eligible robot for task T-4410: every robot is at max_tasks_per_robot (0)" },
+    { "id": "log-006", "ts": "2027-07-14T07:31:47Z", "service": "task-dispatcher", "level": "error", "message": "No eligible robot for task T-4417: every robot is at max_tasks_per_robot (0)" },
+    { "id": "log-007", "ts": "2027-07-14T07:45:15Z", "service": "robot-telemetry", "level": "warn", "message": "AMR-192 battery 9%" }
+  ],
+  "metrics": {
+    "task-dispatcher": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2027-07-14T06:00:00Z", "value": 0.002 }, { "ts": "2027-07-14T06:10:00Z", "value": 0.003 },
+          { "ts": "2027-07-14T06:20:00Z", "value": 0.002 }, { "ts": "2027-07-14T06:30:00Z", "value": 0.002 },
+          { "ts": "2027-07-14T06:40:00Z", "value": 0.003 }, { "ts": "2027-07-14T06:50:00Z", "value": 0.002 },
+          { "ts": "2027-07-14T07:00:00Z", "value": 0.002 }, { "ts": "2027-07-14T07:10:00Z", "value": 0.003 },
+          { "ts": "2027-07-14T07:20:00Z", "value": 0.002 }, { "ts": "2027-07-14T07:30:00Z", "value": 0.58 },
+          { "ts": "2027-07-14T07:40:00Z", "value": 0.62 }, { "ts": "2027-07-14T07:50:00Z", "value": 0.63 },
+          { "ts": "2027-07-14T08:00:00Z", "value": 0.64 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2027-07-14T06:00:00Z", "value": 212 }, { "ts": "2027-07-14T06:10:00Z", "value": 216 },
+          { "ts": "2027-07-14T06:20:00Z", "value": 209 }, { "ts": "2027-07-14T06:30:00Z", "value": 214 },
+          { "ts": "2027-07-14T06:40:00Z", "value": 217 }, { "ts": "2027-07-14T06:50:00Z", "value": 210 },
+          { "ts": "2027-07-14T07:00:00Z", "value": 215 }, { "ts": "2027-07-14T07:10:00Z", "value": 212 },
+          { "ts": "2027-07-14T07:20:00Z", "value": 208 }, { "ts": "2027-07-14T07:30:00Z", "value": 214 },
+          { "ts": "2027-07-14T07:40:00Z", "value": 213 }, { "ts": "2027-07-14T07:50:00Z", "value": 211 },
+          { "ts": "2027-07-14T08:00:00Z", "value": 215 }
+        ]
+      }
+    },
+    "robot-telemetry": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2027-07-14T06:00:00Z", "value": 0.002 }, { "ts": "2027-07-14T06:10:00Z", "value": 0.003 },
+          { "ts": "2027-07-14T06:20:00Z", "value": 0.002 }, { "ts": "2027-07-14T06:30:00Z", "value": 0.002 },
+          { "ts": "2027-07-14T06:40:00Z", "value": 0.003 }, { "ts": "2027-07-14T06:50:00Z", "value": 0.002 },
+          { "ts": "2027-07-14T07:00:00Z", "value": 0.002 }, { "ts": "2027-07-14T07:10:00Z", "value": 0.003 },
+          { "ts": "2027-07-14T07:20:00Z", "value": 0.002 }, { "ts": "2027-07-14T07:30:00Z", "value": 0.002 },
+          { "ts": "2027-07-14T07:40:00Z", "value": 0.003 }, { "ts": "2027-07-14T07:50:00Z", "value": 0.002 },
+          { "ts": "2027-07-14T08:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2027-07-14T06:00:00Z", "value": 50 }, { "ts": "2027-07-14T06:10:00Z", "value": 54 },
+          { "ts": "2027-07-14T06:20:00Z", "value": 47 }, { "ts": "2027-07-14T06:30:00Z", "value": 52 },
+          { "ts": "2027-07-14T06:40:00Z", "value": 55 }, { "ts": "2027-07-14T06:50:00Z", "value": 48 },
+          { "ts": "2027-07-14T07:00:00Z", "value": 53 }, { "ts": "2027-07-14T07:10:00Z", "value": 50 },
+          { "ts": "2027-07-14T07:20:00Z", "value": 46 }, { "ts": "2027-07-14T07:30:00Z", "value": 52 },
+          { "ts": "2027-07-14T07:40:00Z", "value": 51 }, { "ts": "2027-07-14T07:50:00Z", "value": 49 },
+          { "ts": "2027-07-14T08:00:00Z", "value": 53 }
+        ]
+      }
+    },
+    "fleet-db": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2027-07-14T06:00:00Z", "value": 0.002 }, { "ts": "2027-07-14T06:10:00Z", "value": 0.003 },
+          { "ts": "2027-07-14T06:20:00Z", "value": 0.002 }, { "ts": "2027-07-14T06:30:00Z", "value": 0.002 },
+          { "ts": "2027-07-14T06:40:00Z", "value": 0.003 }, { "ts": "2027-07-14T06:50:00Z", "value": 0.002 },
+          { "ts": "2027-07-14T07:00:00Z", "value": 0.002 }, { "ts": "2027-07-14T07:10:00Z", "value": 0.003 },
+          { "ts": "2027-07-14T07:20:00Z", "value": 0.002 }, { "ts": "2027-07-14T07:30:00Z", "value": 0.002 },
+          { "ts": "2027-07-14T07:40:00Z", "value": 0.003 }, { "ts": "2027-07-14T07:50:00Z", "value": 0.002 },
+          { "ts": "2027-07-14T08:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2027-07-14T06:00:00Z", "value": 11 }, { "ts": "2027-07-14T06:10:00Z", "value": 12 },
+          { "ts": "2027-07-14T06:20:00Z", "value": 11 }, { "ts": "2027-07-14T06:30:00Z", "value": 13 },
+          { "ts": "2027-07-14T06:40:00Z", "value": 12 }, { "ts": "2027-07-14T06:50:00Z", "value": 11 },
+          { "ts": "2027-07-14T07:00:00Z", "value": 12 }, { "ts": "2027-07-14T07:10:00Z", "value": 12 },
+          { "ts": "2027-07-14T07:20:00Z", "value": 11 }, { "ts": "2027-07-14T07:30:00Z", "value": 13 },
+          { "ts": "2027-07-14T07:40:00Z", "value": 12 }, { "ts": "2027-07-14T07:50:00Z", "value": 12 },
+          { "ts": "2027-07-14T08:00:00Z", "value": 11 }
+        ]
+      }
+    },
+    "AMR-191": {
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2027-07-14T06:00:00Z", "value": 77 }, { "ts": "2027-07-14T06:10:00Z", "value": 76 },
+          { "ts": "2027-07-14T06:20:00Z", "value": 75 }, { "ts": "2027-07-14T06:30:00Z", "value": 75 },
+          { "ts": "2027-07-14T06:40:00Z", "value": 74 }, { "ts": "2027-07-14T06:50:00Z", "value": 73 },
+          { "ts": "2027-07-14T07:00:00Z", "value": 72 }, { "ts": "2027-07-14T07:10:00Z", "value": 72 },
+          { "ts": "2027-07-14T07:20:00Z", "value": 72 }, { "ts": "2027-07-14T07:30:00Z", "value": 72 },
+          { "ts": "2027-07-14T07:40:00Z", "value": 72 }, { "ts": "2027-07-14T07:50:00Z", "value": 72 },
+          { "ts": "2027-07-14T08:00:00Z", "value": 72 }
+        ]
+      }
+    },
+    "AMR-192": {
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2027-07-14T06:00:00Z", "value": 14 }, { "ts": "2027-07-14T06:10:00Z", "value": 13 },
+          { "ts": "2027-07-14T06:20:00Z", "value": 12 }, { "ts": "2027-07-14T06:30:00Z", "value": 11 },
+          { "ts": "2027-07-14T06:40:00Z", "value": 11 }, { "ts": "2027-07-14T06:50:00Z", "value": 10 },
+          { "ts": "2027-07-14T07:00:00Z", "value": 10 }, { "ts": "2027-07-14T07:10:00Z", "value": 10 },
+          { "ts": "2027-07-14T07:20:00Z", "value": 9 }, { "ts": "2027-07-14T07:30:00Z", "value": 9 },
+          { "ts": "2027-07-14T07:40:00Z", "value": 9 }, { "ts": "2027-07-14T07:50:00Z", "value": 9 },
+          { "ts": "2027-07-14T08:00:00Z", "value": 9 }
+        ]
+      }
+    },
+    "AMR-193": {
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2027-07-14T06:00:00Z", "value": 68 }, { "ts": "2027-07-14T06:10:00Z", "value": 67 },
+          { "ts": "2027-07-14T06:20:00Z", "value": 66 }, { "ts": "2027-07-14T06:30:00Z", "value": 66 },
+          { "ts": "2027-07-14T06:40:00Z", "value": 65 }, { "ts": "2027-07-14T06:50:00Z", "value": 64 },
+          { "ts": "2027-07-14T07:00:00Z", "value": 63 }, { "ts": "2027-07-14T07:10:00Z", "value": 63 },
+          { "ts": "2027-07-14T07:20:00Z", "value": 63 }, { "ts": "2027-07-14T07:30:00Z", "value": 63 },
+          { "ts": "2027-07-14T07:40:00Z", "value": 63 }, { "ts": "2027-07-14T07:50:00Z", "value": 63 },
+          { "ts": "2027-07-14T08:00:00Z", "value": 63 }
+        ]
+      }
+    },
+    "AMR-194": {
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2027-07-14T06:00:00Z", "value": 85 }, { "ts": "2027-07-14T06:10:00Z", "value": 84 },
+          { "ts": "2027-07-14T06:20:00Z", "value": 84 }, { "ts": "2027-07-14T06:30:00Z", "value": 83 },
+          { "ts": "2027-07-14T06:40:00Z", "value": 82 }, { "ts": "2027-07-14T06:50:00Z", "value": 81 },
+          { "ts": "2027-07-14T07:00:00Z", "value": 81 }, { "ts": "2027-07-14T07:10:00Z", "value": 81 },
+          { "ts": "2027-07-14T07:20:00Z", "value": 81 }, { "ts": "2027-07-14T07:30:00Z", "value": 81 },
+          { "ts": "2027-07-14T07:40:00Z", "value": 81 }, { "ts": "2027-07-14T07:50:00Z", "value": 81 },
+          { "ts": "2027-07-14T08:00:00Z", "value": 81 }
+        ]
+      }
+    }
+  },
+  "deploys": [
+    {
+      "id": "dep-230",
+      "service": "task-dispatcher",
+      "version": "zone-rules-2027-07-14.1",
+      "previous_version": "zone-rules-2027-07-02.2",
+      "author": "eng-10",
+      "ts": "2027-07-14T07:18:00Z",
+      "summary": "Config: enable the zone C pilot rules"
+    }
+  ],
+  "robots": [
+    { "id": "AMR-191", "zone": "A", "state": "idle", "battery_pct": 72, "error_codes": [], "position": { "x": 2, "y": 1 }, "current_task": null },
+    { "id": "AMR-192", "zone": "B", "state": "error", "battery_pct": 9, "error_codes": ["E-BAT-213"], "position": { "x": 13, "y": 6 }, "current_task": null },
+    { "id": "AMR-193", "zone": "B", "state": "idle", "battery_pct": 63, "error_codes": [], "position": { "x": 16, "y": 2 }, "current_task": null },
+    { "id": "AMR-194", "zone": "C", "state": "idle", "battery_pct": 81, "error_codes": [], "position": { "x": 29, "y": 4 }, "current_task": null }
+  ],
+  "expected": {
+    "root_cause": "config_error",
+    "culprit": { "kind": "deploy", "id": "dep-230" },
+    "key_evidence": ["dep-230", "log-005"],
+    "explanation": "dep-230 is a config change meant for a zone C pilot that sets max_tasks_per_robot to 0 in every zone, so no robot can take a task. AMR-192's battery fault is real but started 40 minutes earlier, and it was already out of the pool; the healthy robots are idle because of the config."
+  }
+}

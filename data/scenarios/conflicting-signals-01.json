@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "id": "conflicting-signals-01",
+  "title": "map-service runs out of memory five minutes after a task-dispatcher deploy",
+  "now": "2027-03-17T11:00:00Z",
+  "alert": {
+    "incident_id": "INC-1025",
+    "title": "task-dispatcher error rate above 5%",
+    "severity": "high",
+    "fired_at": "2027-03-17T10:38:00Z",
+    "target": "task-dispatcher",
+    "metric": "error_rate",
+    "threshold": 0.05,
+    "observed": 0.36,
+    "description": "task-dispatcher requests are failing and robots are waiting for tasks."
+  },
+  "services": [
+    { "name": "task-dispatcher", "description": "Assigns pick tasks to robots", "depends_on": ["route-planner", "map-service", "fleet-db"] },
+    { "name": "route-planner", "description": "Computes paths on the warehouse grid", "depends_on": ["map-service"] },
+    { "name": "map-service", "description": "Serves zone maps and tiles", "depends_on": [] },
+    { "name": "fleet-db", "description": "PostgreSQL database for tasks and robot state", "depends_on": [] }
+  ],
+  "logs": [
+    { "id": "log-001", "ts": "2027-03-17T09:10:20Z", "service": "map-service", "level": "info", "message": "Tile cache warm: 97% hit rate" },
+    { "id": "log-002", "ts": "2027-03-17T10:28:40Z", "service": "task-dispatcher", "level": "info", "message": "Starting task-dispatcher v3.2.0" },
+    { "id": "log-003", "ts": "2027-03-17T10:29:10Z", "service": "task-dispatcher", "level": "warn", "message": "Config key dispatch.retry_ms is deprecated; use dispatch.retry.base_ms" },
+    { "id": "log-004", "ts": "2027-03-17T10:33:52Z", "service": "map-service", "level": "error", "message": "Out of memory: heap 2048MB exhausted while loading zone tiles; process killed" },
+    { "id": "log-005", "ts": "2027-03-17T10:34:05Z", "service": "task-dispatcher", "level": "error", "message": "GET http://map-service:8080/v1/zones failed: connect ECONNREFUSED" },
+    { "id": "log-006", "ts": "2027-03-17T10:34:11Z", "service": "route-planner", "level": "error", "message": "Map fetch failed: connect ECONNREFUSED map-service:8080" },
+    { "id": "log-007", "ts": "2027-03-17T10:41:30Z", "service": "task-dispatcher", "level": "error", "message": "Cannot assign task T-9921: zone map unavailable" },
+    { "id": "log-008", "ts": "2027-03-17T10:52:44Z", "service": "route-planner", "level": "error", "message": "Map fetch failed: connect ECONNREFUSED map-service:8080" }
+  ],
+  "metrics": {
+    "task-dispatcher": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2027-03-17T09:00:00Z", "value": 0.002 }, { "ts": "2027-03-17T09:10:00Z", "value": 0.003 },
+          { "ts": "2027-03-17T09:20:00Z", "value": 0.002 }, { "ts": "2027-03-17T09:30:00Z", "value": 0.002 },
+          { "ts": "2027-03-17T09:40:00Z", "value": 0.003 }, { "ts": "2027-03-17T09:50:00Z", "value": 0.002 },
+          { "ts": "2027-03-17T10:00:00Z", "value": 0.002 }, { "ts": "2027-03-17T10:10:00Z", "value": 0.003 },
+          { "ts": "2027-03-17T10:20:00Z", "value": 0.002 }, { "ts": "2027-03-17T10:30:00Z", "value": 0.002 },
+          { "ts": "2027-03-17T10:40:00Z", "value": 0.29 }, { "ts": "2027-03-17T10:50:00Z", "value": 0.34 },
+          { "ts": "2027-03-17T11:00:00Z", "value": 0.36 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2027-03-17T09:00:00Z", "value": 212 }, { "ts": "2027-03-17T09:10:00Z", "value": 216 },
+          { "ts": "2027-03-17T09:20:00Z", "value": 209 }, { "ts": "2027-03-17T09:30:00Z", "value": 214 },
+          { "ts": "2027-03-17T09:40:00Z", "value": 217 }, { "ts": "2027-03-17T09:50:00Z", "value": 210 },
+          { "ts": "2027-03-17T10:00:00Z", "value": 215 }, { "ts": "2027-03-17T10:10:00Z", "value": 212 },
+          { "ts": "2027-03-17T10:20:00Z", "value": 208 }, { "ts": "2027-03-17T10:30:00Z", "value": 214 },
+          { "ts": "2027-03-17T10:40:00Z", "value": 380 }, { "ts": "2027-03-17T10:50:00Z", "value": 410 },
+          { "ts": "2027-03-17T11:00:00Z", "value": 405 }
+        ]
+      },
+      "memory": {
+        "unit": "MB",
+        "points": [
+          { "ts": "2027-03-17T09:00:00Z", "value": 910 }, { "ts": "2027-03-17T09:10:00Z", "value": 914 },
+          { "ts": "2027-03-17T09:20:00Z", "value": 907 }, { "ts": "2027-03-17T09:30:00Z", "value": 912 },
+          { "ts": "2027-03-17T09:40:00Z", "value": 915 }, { "ts": "2027-03-17T09:50:00Z", "value": 908 },
+          { "ts": "2027-03-17T10:00:00Z", "value": 913 }, { "ts": "2027-03-17T10:10:00Z", "value": 910 },
+          { "ts": "2027-03-17T10:20:00Z", "value": 906 }, { "ts": "2027-03-17T10:30:00Z", "value": 912 },
+          { "ts": "2027-03-17T10:40:00Z", "value": 911 }, { "ts": "2027-03-17T10:50:00Z", "value": 909 },
+          { "ts": "2027-03-17T11:00:00Z", "value": 913 }
+        ]
+      }
+    },
+    "route-planner": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2027-03-17T09:00:00Z", "value": 0.002 }, { "ts": "2027-03-17T09:10:00Z", "value": 0.003 },
+          { "ts": "2027-03-17T09:20:00Z", "value": 0.002 }, { "ts": "2027-03-17T09:30:00Z", "value": 0.002 },
+          { "ts": "2027-03-17T09:40:00Z", "value": 0.003 }, { "ts": "2027-03-17T09:50:00Z", "value": 0.002 },
+          { "ts": "2027-03-17T10:00:00Z", "value": 0.002 }, { "ts": "2027-03-17T10:10:00Z", "value": 0.003 },
+          { "ts": "2027-03-17T10:20:00Z", "value": 0.002 }, { "ts": "2027-03-17T10:30:00Z", "value": 0.002 },
+          { "ts": "2027-03-17T10:40:00Z", "value": 0.41 }, { "ts": "2027-03-17T10:50:00Z", "value": 0.44 },
+          { "ts": "2027-03-17T11:00:00Z", "value": 0.45 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2027-03-17T09:00:00Z", "value": 305 }, { "ts": "2027-03-17T09:10:00Z", "value": 309 },
+          { "ts": "2027-03-17T09:20:00Z", "value": 302 }, { "ts": "2027-03-17T09:30:00Z", "value": 307 },
+          { "ts": "2027-03-17T09:40:00Z", "value": 310 }, { "ts": "2027-03-17T09:50:00Z", "value": 303 },
+          { "ts": "2027-03-17T10:00:00Z", "value": 308 }, { "ts": "2027-03-17T10:10:00Z", "value": 305 },
+          { "ts": "2027-03-17T10:20:00Z", "value": 301 }, { "ts": "2027-03-17T10:30:00Z", "value": 307 },
+          { "ts": "2027-03-17T10:40:00Z", "value": 306 }, { "ts": "2027-03-17T10:50:00Z", "value": 304 },
+          { "ts": "2027-03-17T11:00:00Z", "value": 308 }
+        ]
+      },
+      "memory": {
+        "unit": "MB",
+        "points": [
+          { "ts": "2027-03-17T09:00:00Z", "value": 640 }, { "ts": "2027-03-17T09:10:00Z", "value": 644 },
+          { "ts": "2027-03-17T09:20:00Z", "value": 637 }, { "ts": "2027-03-17T09:30:00Z", "value": 642 },
+          { "ts": "2027-03-17T09:40:00Z", "value": 645 }, { "ts": "2027-03-17T09:50:00Z", "value": 638 },
+          { "ts": "2027-03-17T10:00:00Z", "value": 643 }, { "ts": "2027-03-17T10:10:00Z", "value": 640 },
+          { "ts": "2027-03-17T10:20:00Z", "value": 636 }, { "ts": "2027-03-17T10:30:00Z", "value": 642 },
+          { "ts": "2027-03-17T10:40:00Z", "value": 641 }, { "ts": "2027-03-17T10:50:00Z", "value": 639 },
+          { "ts": "2027-03-17T11:00:00Z", "value": 643 }
+        ]
+      }
+    },
+    "map-service": {
+      "memory": {
+        "unit": "MB",
+        "points": [
+          { "ts": "2027-03-17T09:00:00Z", "value": 1210 }, { "ts": "2027-03-17T09:10:00Z", "value": 1260 },
+          { "ts": "2027-03-17T09:20:00Z", "value": 1330 }, { "ts": "2027-03-17T09:30:00Z", "value": 1410 },
+          { "ts": "2027-03-17T09:40:00Z", "value": 1490 }, { "ts": "2027-03-17T09:50:00Z", "value": 1560 },
+          { "ts": "2027-03-17T10:00:00Z", "value": 1640 }, { "ts": "2027-03-17T10:10:00Z", "value": 1720 },
+          { "ts": "2027-03-17T10:20:00Z", "value": 1810 }, { "ts": "2027-03-17T10:30:00Z", "value": 1930 }
+        ]
+      },
+      "request_rate": {
+        "unit": "req/s",
+        "points": [
+          { "ts": "2027-03-17T09:00:00Z", "value": 140 }, { "ts": "2027-03-17T09:10:00Z", "value": 142 },
+          { "ts": "2027-03-17T09:20:00Z", "value": 139 }, { "ts": "2027-03-17T09:30:00Z", "value": 141 },
+          { "ts": "2027-03-17T09:40:00Z", "value": 143 }, { "ts": "2027-03-17T09:50:00Z", "value": 140 },
+          { "ts": "2027-03-17T10:00:00Z", "value": 142 }, { "ts": "2027-03-17T10:10:00Z", "value": 141 },
+          { "ts": "2027-03-17T10:20:00Z", "value": 139 }, { "ts": "2027-03-17T10:30:00Z", "value": 140 }
+        ]
+      },
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2027-03-17T09:00:00Z", "value": 0.002 }, { "ts": "2027-03-17T09:10:00Z", "value": 0.003 },
+          { "ts": "2027-03-17T09:20:00Z", "value": 0.002 }, { "ts": "2027-03-17T09:30:00Z", "value": 0.002 },
+          { "ts": "2027-03-17T09:40:00Z", "value": 0.003 }, { "ts": "2027-03-17T09:50:00Z", "value": 0.002 },
+          { "ts": "2027-03-17T10:00:00Z", "value": 0.002 }, { "ts": "2027-03-17T10:10:00Z", "value": 0.003 },
+          { "ts": "2027-03-17T10:20:00Z", "value": 0.002 }, { "ts": "2027-03-17T10:30:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2027-03-17T09:00:00Z", "value": 60 }, { "ts": "2027-03-17T09:10:00Z", "value": 64 },
+          { "ts": "2027-03-17T09:20:00Z", "value": 57 }, { "ts": "2027-03-17T09:30:00Z", "value": 62 },
+          { "ts": "2027-03-17T09:40:00Z", "value": 65 }, { "ts": "2027-03-17T09:50:00Z", "value": 58 },
+          { "ts": "2027-03-17T10:00:00Z", "value": 63 }, { "ts": "2027-03-17T10:10:00Z", "value": 60 },
+          { "ts": "2027-03-17T10:20:00Z", "value": 56 }, { "ts": "2027-03-17T10:30:00Z", "value": 62 }
+        ]
+      }
+    },
+    "fleet-db": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2027-03-17T09:00:00Z", "value": 0.002 }, { "ts": "2027-03-17T09:10:00Z", "value": 0.003 },
+          { "ts": "2027-03-17T09:20:00Z", "value": 0.002 }, { "ts": "2027-03-17T09:30:00Z", "value": 0.002 },
+          { "ts": "2027-03-17T09:40:00Z", "value": 0.003 }, { "ts": "2027-03-17T09:50:00Z", "value": 0.002 },
+          { "ts": "2027-03-17T10:00:00Z", "value": 0.002 }, { "ts": "2027-03-17T10:10:00Z", "value": 0.003 },
+          { "ts": "2027-03-17T10:20:00Z", "value": 0.002 }, { "ts": "2027-03-17T10:30:00Z", "value": 0.002 },
+          { "ts": "2027-03-17T10:40:00Z", "value": 0.003 }, { "ts": "2027-03-17T10:50:00Z", "value": 0.002 },
+          { "ts": "2027-03-17T11:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2027-03-17T09:00:00Z", "value": 11 }, { "ts": "2027-03-17T09:10:00Z", "value": 12 },
+          { "ts": "2027-03-17T09:20:00Z", "value": 11 }, { "ts": "2027-03-17T09:30:00Z", "value": 13 },
+          { "ts": "2027-03-17T09:40:00Z", "value": 12 }, { "ts": "2027-03-17T09:50:00Z", "value": 11 },
+          { "ts": "2027-03-17T10:00:00Z", "value": 12 }, { "ts": "2027-03-17T10:10:00Z", "value": 12 },
+          { "ts": "2027-03-17T10:20:00Z", "value": 11 }, { "ts": "2027-03-17T10:30:00Z", "value": 13 },
+          { "ts": "2027-03-17T10:40:00Z", "value": 12 }, { "ts": "2027-03-17T10:50:00Z", "value": 12 },
+          { "ts": "2027-03-17T11:00:00Z", "value": 11 }
+        ]
+      }
+    }
+  },
+  "deploys": [{ "id": "dep-181", "service": "task-dispatcher", "version": "v3.2.0", "previous_version": "v3.1.4", "author": "eng-01", "ts": "2027-03-17T10:28:00Z", "summary": "Log task timings at debug level" }],
+  "robots": [
+    { "id": "AMR-171", "zone": "B", "state": "idle", "battery_pct": 66, "error_codes": [], "position": { "x": 9, "y": 3 }, "current_task": null },
+    { "id": "AMR-172", "zone": "C", "state": "idle", "battery_pct": 81, "error_codes": [], "position": { "x": 30, "y": 6 }, "current_task": null }
+  ],
+  "expected": {
+    "root_cause": "upstream_dependency_down",
+    "culprit": { "kind": "service", "id": "map-service" },
+    "key_evidence": ["log-004", "log-006"],
+    "explanation": "map-service's memory climbs until it is killed at 10:33; task-dispatcher and route-planner both fail with ECONNREFUSED to it. task-dispatcher was deployed five minutes earlier and logs a deprecation warning, but route-planner was not deployed and fails the same way, and every error names map-service."
+  }
+}

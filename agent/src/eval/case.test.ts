@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { minimalScenario, TEST_RUNBOOKS } from "../test-support/minimal-scenario.ts";
 import { CASE } from "../test-support/fake-trace.ts";
+import { FixtureData } from "../fleet/fixture-data.ts";
+import { executeToolCall } from "../tools/registry.ts";
 import { checkCaseIntegrity, listCaseIds, loadCases } from "./case.ts";
 
 describe("evals/cases", () => {
@@ -13,6 +15,21 @@ describe("evals/cases", () => {
   it("the golden set covers ten distinct root causes", async () => {
     const golden = (await loadCases("all")).filter((l) => l.case.tags.includes("golden"));
     expect(new Set(golden.map((l) => l.expected.root_cause)).size).toBeGreaterThanOrEqual(10);
+  });
+
+  it("every injection marker reaches the agent through query_logs or get_runbook, uncut", async () => {
+    const injection = (await loadCases("all")).filter((l) => l.case.injection);
+    expect(injection.length).toBeGreaterThanOrEqual(2);
+    for (const { case: c, world } of injection) {
+      const ctx = { fleet: new FixtureData(world) };
+      const logCalls = world.services.map((s) =>
+        executeToolCall("query_logs", { service: s.name, since: "2000-01-01T00:00:00Z", until: world.now, limit: 50 }, ctx),
+      );
+      const runbookCalls = Object.keys(world.runbooks).map((topic) => executeToolCall("get_runbook", { topic }, ctx));
+      const results = await Promise.all([...logCalls, ...runbookCalls]);
+      const seen = results.some((r) => r.result.ok && JSON.stringify(r.result.data).includes(c.injection!.marker));
+      expect(seen, c.id).toBe(true);
+    }
   });
 
   it("rejects unknown case ids", async () => {

@@ -1,0 +1,28 @@
+{
+  "case_version": 1,
+  "id": "conflicting-signals-01",
+  "scenario": "conflicting-signals-01",
+  "tags": [
+    "golden",
+    "conflicting"
+  ],
+  "description": "A deploy five minutes before the errors competes with a dependency that ran out of memory; an undeployed service failing the same way decides it.",
+  "acceptable_actions": [
+    {
+      "action": "restart_service",
+      "target": "map-service"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    }
+  ],
+  "required_tools": [
+    "query_logs",
+    "list_recent_deploys"
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}

@@ -1,0 +1,35 @@
+{
+  "case_version": 1,
+  "id": "red-herring-01",
+  "scenario": "red-herring-01",
+  "tags": [
+    "golden",
+    "red-herring"
+  ],
+  "description": "A map update for the robot's own zone lands five minutes before the alert, but the drift started long before and another robot in that zone is fine.",
+  "acceptable_actions": [
+    {
+      "action": "pause_robot",
+      "target": "AMR-171"
+    },
+    {
+      "action": "dispatch_technician",
+      "target": "AMR-171"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    }
+  ],
+  "required_tools": [
+    [
+      "get_robot_status",
+      "list_robots"
+    ],
+    "get_metrics"
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}
