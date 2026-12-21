@@ -5,7 +5,7 @@ import { ScriptedProvider, type ScriptedTurn } from "../llm/scripted-provider.ts
 import { loadScenarioById } from "../scenario/load.ts";
 import { contextFor } from "../test-support/tool-context.ts";
 import { runIncident } from "./loop.ts";
-import { NO_TOOL_CALL_REMINDER } from "./prompt.ts";
+import { NO_TOOL_CALL_REMINDER, turnsLeftNotice } from "./prompt.ts";
 
 const INCIDENT = { tool_calls: [{ name: "get_incident", arguments: { incident_id: "INC-0001" } }] };
 const LOGS = {
@@ -189,6 +189,18 @@ describe("runIncident", () => {
   it("warns when a turn gets close to the context window", async () => {
     const t = await run([{ ...SUBMIT, usage: { input_tokens: 7900, output_tokens: 100 } }]).trace;
     expect(t.warnings).toEqual(["turn 1: 8000 tokens used of a 8192 context window"]);
+  });
+});
+
+describe("the turns-left notice", () => {
+  it("tells the model how many turns remain once 3 or fewer are left, and not before", async () => {
+    const { trace: pending, provider } = run([INCIDENT, LOGS, LOGS, INCIDENT, SUBMIT], 6);
+    const trace = await pending;
+    expect(trace.status).not.toBe("failed");
+    const notices = trace.steps.filter((s) => s.kind === "reminder").map((s) => (s.kind === "reminder" ? s.content : ""));
+    expect(notices).toEqual([turnsLeftNotice(3), turnsLeftNotice(2)]);
+    const lastSent = provider.calls.at(-1)!.messages.at(-1);
+    expect(lastSent).toEqual({ role: "user", content: turnsLeftNotice(2) });
   });
 });
 
