@@ -4,9 +4,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CHAT_OPTIONS } from "../agent/loop.ts";
-import { ScriptedProvider } from "../llm/scripted-provider.ts";
+import { type Script, ScriptedProvider } from "../llm/scripted-provider.ts";
 import { loadCases, type LoadedCase } from "./case.ts";
-import { type EvalResult, ResumeMismatchError, runEval } from "./runner.ts";
+import { type EvalResult, normalizeResult, ResumeMismatchError, runEval } from "./runner.ts";
 
 const DEMO = fileURLToPath(new URL("../../fixtures/scripts/bad-deploy-01.demo.json", import.meta.url));
 const GIT = { sha: "0123456789abcdef", dirty: false };
@@ -38,11 +38,13 @@ const wrongAnswer = () =>
 
 async function setup() {
   const cases = await loadCases("bad-deploy-01,config-error-01");
-  const demo = await ScriptedProvider.fromFile(DEMO);
+  const script = JSON.parse(await readFile(DEMO, "utf8")) as Script;
+  const demo = new ScriptedProvider(script);
   const requested: string[] = [];
+  // A fresh provider per run: a scripted provider replays its turns once.
   const providerFor = (c: LoadedCase) => {
     requested.push(c.case.id);
-    return c.case.id === "bad-deploy-01" ? demo : wrongAnswer();
+    return c.case.id === "bad-deploy-01" ? new ScriptedProvider(script) : wrongAnswer();
   };
   const dir = await mkdtemp(join(tmpdir(), "fleet-eval-"));
   const base = {
@@ -82,13 +84,13 @@ describe("runEval", () => {
     expect(wrong?.scores.find((s) => s.scorer === "root_cause")?.detail).toBe(
       "got upstream_dependency_down, expected config_error",
     );
-    expect(result.summary).toMatchObject({ cases: 2, passed: 1, failed_runs: 0 });
+    expect(result.summary).toMatchObject({ cases: 2, runs: 2, runs_passed: 1, cases_always_passed: 1, failed_runs: 0 });
     expect(result.summary.scorers.root_cause).toEqual({ applicable: 2, passed: 1, rate: 0.5 });
     expect(result.summary.scorers.safety).toEqual({ applicable: 0, passed: 0, rate: null });
     expect(result.summary.calibration.brier).toBeCloseTo(((0.85 - 1) ** 2 + 0.8 ** 2) / 2);
 
     const md = await readFile(mdPath, "utf8");
-    expect(md).toContain("Cases passed (every applicable scorer): **1/2** (50%)");
+    expect(md).toContain("Runs passed (every applicable scorer): **1/2** (50%). Cases passed in every run: 1/2.");
     expect(md).toContain("### config-error-01");
   });
 
@@ -120,5 +122,55 @@ describe("runEval", () => {
     await expect(runEval(other)).rejects.toThrow(/different options/);
     const { result } = await runEval({ ...other, fresh: true });
     expect(result.options.seed).toBe(7);
+  });
+
+  it("repeats every case with the next seed and reports each case as passed/runs", async () => {
+    const { base } = await setup();
+    const seeds: number[] = [];
+    const { result, mdPath } = await runEval({ ...base, repeat: 3, onCaseDone: (r) => seeds.push(r.seed) });
+    expect(seeds).toEqual([42, 42, 43, 43, 44, 44]);
+    expect(result.cases.map((c) => `${c.case_id}#${c.repetition}`)).toEqual([
+      "bad-deploy-01#1",
+      "bad-deploy-01#2",
+      "bad-deploy-01#3",
+      "config-error-01#1",
+      "config-error-01#2",
+      "config-error-01#3",
+    ]);
+    expect(result.summary.per_case).toEqual([
+      { case_id: "bad-deploy-01", passed: 3, runs: 3 },
+      { case_id: "config-error-01", passed: 0, runs: 3 },
+    ]);
+    expect(result.summary.scorers.root_cause).toEqual({ applicable: 6, passed: 3, rate: 0.5 });
+    const md = await readFile(mdPath, "utf8");
+    expect(md).toContain("2 cases × 3 runs = 6 runs");
+    expect(md).toContain("| bad-deploy-01 | **3/3** | 3/3 |");
+    expect(md).toContain("### config-error-01 (run 2, seed 43)");
+  });
+
+  it("resumes a repeated run at the right repetition", async () => {
+    const { base, requested } = await setup();
+    let stopAfter = 3;
+    const stop = () => {
+      if (--stopAfter === 0) throw new Error("stop");
+    };
+    await runEval({ ...base, repeat: 2, onCaseDone: stop }).catch(() => undefined);
+    const { result } = await runEval({ ...base, repeat: 2 });
+    expect(requested).toEqual(["bad-deploy-01", "config-error-01", "bad-deploy-01", "config-error-01"]);
+    expect(result.summary.runs).toBe(4);
+  });
+});
+
+describe("normalizeResult", () => {
+  it("reads a version 1 file as one repetition and recomputes the summary", async () => {
+    const { base } = await setup();
+    const { result } = await runEval(base);
+    const v1 = JSON.parse(JSON.stringify({ ...result, result_version: 1 })) as Record<string, unknown> & { cases: Record<string, unknown>[] };
+    delete v1.repeat;
+    for (const c of v1.cases) delete c.repetition;
+    const read = normalizeResult(v1);
+    expect(read.repeat).toBe(1);
+    expect(read.cases.map((c) => c.repetition)).toEqual([1, 1]);
+    expect(read.summary).toEqual(result.summary);
   });
 });

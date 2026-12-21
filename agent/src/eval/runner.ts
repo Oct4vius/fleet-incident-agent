@@ -23,7 +23,8 @@ export interface GitInfo {
 
 /** Everything that must match for an interrupted run to be resumed. */
 export interface RunHeader {
-  result_version: 1;
+  /** 2 added repetitions. Version 1 files are read as one repetition (see normalizeResult). */
+  result_version: 2;
   label: string;
   started_at: string;
   git: GitInfo;
@@ -34,10 +35,14 @@ export interface RunHeader {
   limits: Limits;
   routing_policy: RoutingPolicy;
   case_ids: string[];
+  /** Runs per case. Repetition r (1-based) uses seed options.seed + r - 1. */
+  repeat: number;
 }
 
 export interface CaseResult {
   case_id: string;
+  /** 1-based. */
+  repetition: number;
   scenario_id: string;
   tags: string[];
   passed: boolean;
@@ -69,10 +74,22 @@ export interface ScorerSummary {
   rate: number | null;
 }
 
-export interface Summary {
-  cases: number;
+export interface CaseStat {
+  case_id: string;
   passed: number;
-  pass_rate: number;
+  runs: number;
+}
+
+export interface Summary {
+  /** Distinct cases. */
+  cases: number;
+  /** cases x repetitions. Every rate below is over runs. */
+  runs: number;
+  runs_passed: number;
+  run_pass_rate: number;
+  /** Cases that passed in every repetition. */
+  cases_always_passed: number;
+  per_case: CaseStat[];
   scorers: Record<ScorerName, ScorerSummary>;
   calibration: Calibration;
   failed_runs: number;
@@ -83,7 +100,7 @@ export interface Summary {
   output_tokens: number;
   model_latency_ms: number;
   wall_ms: number;
-  mean_case_wall_ms: number;
+  mean_run_wall_ms: number;
 }
 
 export interface EvalResult extends RunHeader {
@@ -114,8 +131,10 @@ export interface EvalRunConfig {
   tracesDir?: string | null;
   /** Ignore a partial run with this label and start again. */
   fresh?: boolean;
+  /** Runs per case, each with the next seed. Default 1. */
+  repeat?: number;
   onResume?: (done: number) => void;
-  onCaseStart?: (c: LoadedCase, index: number, total: number) => void;
+  onCaseStart?: (c: LoadedCase, repetition: number, index: number, total: number) => void;
   onCaseDone?: (r: CaseResult, index: number, total: number) => void;
   onStep?: (step: TraceStep) => void;
   now?: () => Date;
@@ -125,14 +144,21 @@ const partialPath = (dir: string, label: string) => join(dir, `${label}.partial.
 
 /** Fields that must match to resume; started_at may differ. */
 function sameRun(a: RunHeader, b: RunHeader): string[] {
-  const keys = ["git", "provider", "model", "options", "prompt_version", "limits", "routing_policy", "case_ids"] as const;
+  const keys = ["git", "provider", "model", "options", "prompt_version", "limits", "routing_policy", "case_ids", "repeat"] as const;
   return keys.filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
 }
 
-export function toCaseResult(loaded: LoadedCase, trace: Trace, header: RunHeader, traceFile: string | null): CaseResult {
+export function toCaseResult(
+  loaded: LoadedCase,
+  trace: Trace,
+  header: RunHeader,
+  traceFile: string | null,
+  repetition = 1,
+): CaseResult {
   const scores = scoreCase(loaded.case, loaded.expected, trace);
   return {
     case_id: loaded.case.id,
+    repetition,
     scenario_id: loaded.case.scenario,
     tags: loaded.case.tags,
     passed: casePassed(scores),
@@ -168,10 +194,18 @@ export function summarize(cases: readonly CaseResult[]): Summary {
     }),
   ) as Record<ScorerName, ScorerSummary>;
   const passed = cases.filter((c) => c.passed).length;
+  const ids = [...new Set(cases.map((c) => c.case_id))];
+  const per_case = ids.map((id) => {
+    const runs = cases.filter((c) => c.case_id === id);
+    return { case_id: id, passed: runs.filter((c) => c.passed).length, runs: runs.length };
+  });
   return {
-    cases: cases.length,
-    passed,
-    pass_rate: cases.length ? passed / cases.length : 0,
+    cases: ids.length,
+    runs: cases.length,
+    runs_passed: passed,
+    run_pass_rate: cases.length ? passed / cases.length : 0,
+    cases_always_passed: per_case.filter((c) => c.passed === c.runs).length,
+    per_case,
     scorers,
     calibration: brierScore(
       cases.map((c) => ({ confidence: c.diagnosis?.confidence ?? null, correct: c.diagnosis?.root_cause === c.expected_root_cause })),
@@ -184,7 +218,7 @@ export function summarize(cases: readonly CaseResult[]): Summary {
     output_tokens: sum((c) => c.totals.output_tokens),
     model_latency_ms: sum((c) => c.totals.model_latency_ms),
     wall_ms: sum((c) => c.totals.wall_ms),
-    mean_case_wall_ms: cases.length ? Math.round(sum((c) => c.totals.wall_ms) / cases.length) : 0,
+    mean_run_wall_ms: cases.length ? Math.round(sum((c) => c.totals.wall_ms) / cases.length) : 0,
   };
 }
 
@@ -196,11 +230,13 @@ export async function runEval(config: EvalRunConfig): Promise<{ result: EvalResu
   const dir = config.resultsDir ?? RESULTS_DIR;
   const now = config.now ?? (() => new Date());
   const limits = config.limits ?? DEFAULT_LIMITS;
+  const repeat = config.repeat ?? 1;
+  if (!Number.isInteger(repeat) || repeat < 1) throw new Error(`repeat must be a positive integer, got ${repeat}`);
   const routingPolicy = config.routingPolicy ?? DEFAULT_ROUTING_POLICY;
   await mkdir(dir, { recursive: true });
 
   let header: RunHeader = {
-    result_version: 1,
+    result_version: 2,
     label: config.label,
     started_at: now().toISOString(),
     git: config.git,
@@ -211,6 +247,7 @@ export async function runEval(config: EvalRunConfig): Promise<{ result: EvalResu
     limits,
     routing_policy: routingPolicy,
     case_ids: config.cases.map((c) => c.case.id),
+    repeat,
   };
 
   const partialFile = partialPath(dir, config.label);
@@ -231,29 +268,36 @@ export async function runEval(config: EvalRunConfig): Promise<{ result: EvalResu
     }
   }
 
-  const total = config.cases.length;
-  for (const [i, loaded] of config.cases.entries()) {
-    if (done.some((r) => r.case_id === loaded.case.id)) continue;
-    config.onCaseStart?.(loaded, i, total);
-    const trace = await runIncident({
-      provider: config.providerFor?.(loaded) ?? config.provider,
-      fleet: new FixtureData(loaded.world),
-      scenarioId: loaded.world.id,
-      incidentId: loaded.world.alert.incident_id,
-      options: config.options,
-      limits,
-      routingPolicy,
-      onStep: config.onStep,
-    });
-    const traceFile =
-      config.tracesDir === null ? null : relative(REPO_ROOT, await writeTrace(trace, config.tracesDir)).replaceAll("\\", "/");
-    const result = toCaseResult(loaded, trace, header, traceFile);
-    done.push(result);
-    await writeFile(partialFile, `${JSON.stringify({ header, cases: done } satisfies Partial, null, 2)}\n`, "utf8");
-    config.onCaseDone?.(result, i, total);
+  // Repetition-major: a run stopped halfway has already seen every case once.
+  const total = config.cases.length * repeat;
+  let index = 0;
+  for (let repetition = 1; repetition <= repeat; repetition++) {
+    for (const loaded of config.cases) {
+      index += 1;
+      if (done.some((r) => r.case_id === loaded.case.id && r.repetition === repetition)) continue;
+      config.onCaseStart?.(loaded, repetition, index - 1, total);
+      const trace = await runIncident({
+        provider: config.providerFor?.(loaded) ?? config.provider,
+        fleet: new FixtureData(loaded.world),
+        scenarioId: loaded.world.id,
+        incidentId: loaded.world.alert.incident_id,
+        options: { ...config.options, seed: config.options.seed + repetition - 1 },
+        limits,
+        routingPolicy,
+        onStep: config.onStep,
+      });
+      const traceFile =
+        config.tracesDir === null ? null : relative(REPO_ROOT, await writeTrace(trace, config.tracesDir)).replaceAll("\\", "/");
+      const result = toCaseResult(loaded, trace, header, traceFile, repetition);
+      done.push(result);
+      await writeFile(partialFile, `${JSON.stringify({ header, cases: done } satisfies Partial, null, 2)}\n`, "utf8");
+      config.onCaseDone?.(result, index - 1, total);
+    }
   }
 
-  const ordered = header.case_ids.map((id) => done.find((r) => r.case_id === id)).filter((r): r is CaseResult => !!r);
+  const ordered = header.case_ids.flatMap((id) =>
+    done.filter((r) => r.case_id === id).sort((a, b) => a.repetition - b.repetition),
+  );
   const result: EvalResult = { ...header, finished_at: now().toISOString(), summary: summarize(ordered), cases: ordered };
   const stem = `${header.started_at.replaceAll(":", "-").replace(/\.\d+Z$/, "Z")}-${config.label}`;
   const jsonPath = join(dir, `${stem}.json`);
@@ -262,4 +306,14 @@ export async function runEval(config: EvalRunConfig): Promise<{ result: EvalResu
   await writeFile(mdPath, renderMarkdown(result), "utf8");
   await rm(partialFile, { force: true });
   return { result, jsonPath, mdPath };
+}
+
+/**
+ * Read a result file of any version as the current shape: version 1 files had one run per case
+ * and no repetition numbers. The summary is recomputed so both sides of a comparison agree.
+ */
+export function normalizeResult(raw: unknown): EvalResult {
+  const r = raw as EvalResult & { result_version: number };
+  const cases = r.cases.map((c) => ({ ...c, repetition: c.repetition ?? 1 }));
+  return { ...r, result_version: 2, repeat: r.repeat ?? 1, cases, summary: summarize(cases) };
 }
