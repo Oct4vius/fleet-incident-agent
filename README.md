@@ -2,7 +2,7 @@
 
 An LLM agent, running on a local open model, that triages incidents in a simulated warehouse robot fleet, with an eval suite to measure it.
 
-**Status: work in progress.** Ten hand-written scenarios, the agent's tools, the agent loop, ten golden eval cases, the scorers and the eval runner exist and are tested. The first baseline result is in `evals/results/`. The operator console is not built yet.
+**Status: work in progress.** 29 scenarios with one eval case each (golden cases, seeded variants, red herrings, prompt injection, insufficient evidence, conflicting signals), the agent's tools, the agent loop, the scorers and the eval runner exist and are tested. A baseline and three prompt iterations, each with its result and comparison, are in `evals/results/`; [`evals/ITERATIONS.md`](evals/ITERATIONS.md) says what each changed, what happened and which were kept. The operator console is not built yet.
 
 All data is synthetic. Services, robots, logs and authors (`eng-04`, ...) are invented.
 
@@ -57,7 +57,8 @@ agent/src/cli/       Command-line entry points
 data/scenarios/      One JSON file per incident scenario
 data/runbooks/       Shared runbook library, one markdown file per topic, seen by every scenario
 evals/cases/         Eval cases: scoring rules for one scenario each
-evals/results/       Committed eval results (JSON and Markdown)
+evals/results/       Committed eval results and comparisons (JSON and Markdown)
+evals/ITERATIONS.md  What each prompt iteration changed and what it did
 ```
 
 A scenario fully determines what every tool returns for one incident, so the data is the same on every run. The model's answers can still differ between runs with the same seed: local GPU inference is not fully deterministic. Each file has an `expected` block with the ground truth for the eval; the loader removes it before any tool can see the data.

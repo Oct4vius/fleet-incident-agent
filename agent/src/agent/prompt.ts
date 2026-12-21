@@ -4,6 +4,8 @@ import type { Alert } from "../scenario/schema.ts";
  * Bump when anything the model reads changes: the system prompt, the first message, the reminder,
  * or a tool description. Recorded in every trace and result file.
  * v1: baseline. v2: evidence citation rules (prompt and submit_diagnosis).
+ * v3 (investigation order) and v4 (injection defence) were measured and reverted; see
+ * evals/ITERATIONS.md. Do not reuse those numbers: the next change is v5.
  */
 export const PROMPT_VERSION = "v2";
 
