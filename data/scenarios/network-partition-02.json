@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "id": "network-partition-02",
+  "title": "Switch uplink failure isolates zone C, twenty minutes after a task-dispatcher deploy",
+  "now": "2026-11-06T13:00:00Z",
+  "alert": {
+    "incident_id": "INC-1015",
+    "title": "robot-gateway packet loss above 5%",
+    "severity": "high",
+    "fired_at": "2026-11-06T12:42:00Z",
+    "target": "robot-gateway",
+    "metric": "packet_loss",
+    "threshold": 0.05,
+    "observed": 0.38,
+    "description": "robot-gateway reports heavy packet loss. Some robots stopped sending heartbeats."
+  },
+  "services": [
+    { "name": "robot-gateway", "description": "Keeps the network sessions between robots and the backend", "depends_on": ["task-dispatcher"] },
+    { "name": "task-dispatcher", "description": "Assigns pick tasks to robots", "depends_on": ["fleet-db"] },
+    { "name": "net-monitor", "description": "Watches warehouse switches and wireless access points", "depends_on": [] },
+    { "name": "fleet-db", "description": "PostgreSQL database for tasks and robot state", "depends_on": [] }
+  ],
+  "logs": [
+    { "id": "log-001", "ts": "2026-11-06T12:05:12Z", "service": "net-monitor", "level": "info", "message": "All 14 access points reachable" },
+    { "id": "log-002", "ts": "2026-11-06T12:20:31Z", "service": "task-dispatcher", "level": "info", "message": "Starting task-dispatcher v2.19.0" },
+    { "id": "log-003", "ts": "2026-11-06T12:38:47Z", "service": "net-monitor", "level": "warn", "message": "Switch sw-c2 uplink port 48 flapping (3 changes in 60s)" },
+    { "id": "log-004", "ts": "2026-11-06T12:39:55Z", "service": "net-monitor", "level": "error", "message": "Switch sw-c2 uplink down; access points ap-c1, ap-c2, ap-c3 unreachable" },
+    { "id": "log-005", "ts": "2026-11-06T12:40:20Z", "service": "robot-gateway", "level": "warn", "message": "Lost heartbeat from AMR-404 (zone C) for 15s" },
+    { "id": "log-006", "ts": "2026-11-06T12:40:24Z", "service": "robot-gateway", "level": "warn", "message": "Lost heartbeat from AMR-402 (zone C) for 15s" },
+    { "id": "log-007", "ts": "2026-11-06T12:41:02Z", "service": "task-dispatcher", "level": "warn", "message": "Retrying task push to AMR-404: no session" },
+    { "id": "log-008", "ts": "2026-11-06T12:55:40Z", "service": "robot-gateway", "level": "error", "message": "Closed 2 sessions after 15m without heartbeat: AMR-404, AMR-402" }
+  ],
+  "metrics": {
+    "robot-gateway": {
+      "packet_loss": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-11-06T11:00:00Z", "value": 0.001 }, { "ts": "2026-11-06T11:10:00Z", "value": 0.001 },
+          { "ts": "2026-11-06T11:20:00Z", "value": 0.002 }, { "ts": "2026-11-06T11:30:00Z", "value": 0.001 },
+          { "ts": "2026-11-06T11:40:00Z", "value": 0.001 }, { "ts": "2026-11-06T11:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T12:00:00Z", "value": 0.001 }, { "ts": "2026-11-06T12:10:00Z", "value": 0.001 },
+          { "ts": "2026-11-06T12:20:00Z", "value": 0.001 }, { "ts": "2026-11-06T12:30:00Z", "value": 0.001 },
+          { "ts": "2026-11-06T12:40:00Z", "value": 0.31 }, { "ts": "2026-11-06T12:50:00Z", "value": 0.36 },
+          { "ts": "2026-11-06T13:00:00Z", "value": 0.38 }
+        ]
+      },
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-11-06T11:00:00Z", "value": 0.002 }, { "ts": "2026-11-06T11:10:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T11:20:00Z", "value": 0.003 }, { "ts": "2026-11-06T11:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T11:40:00Z", "value": 0.002 }, { "ts": "2026-11-06T11:50:00Z", "value": 0.003 },
+          { "ts": "2026-11-06T12:00:00Z", "value": 0.002 }, { "ts": "2026-11-06T12:10:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T12:20:00Z", "value": 0.002 }, { "ts": "2026-11-06T12:30:00Z", "value": 0.003 },
+          { "ts": "2026-11-06T12:40:00Z", "value": 0.09 }, { "ts": "2026-11-06T12:50:00Z", "value": 0.11 },
+          { "ts": "2026-11-06T13:00:00Z", "value": 0.12 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-11-06T11:00:00Z", "value": 31 }, { "ts": "2026-11-06T11:10:00Z", "value": 30 },
+          { "ts": "2026-11-06T11:20:00Z", "value": 32 }, { "ts": "2026-11-06T11:30:00Z", "value": 31 },
+          { "ts": "2026-11-06T11:40:00Z", "value": 30 }, { "ts": "2026-11-06T11:50:00Z", "value": 33 },
+          { "ts": "2026-11-06T12:00:00Z", "value": 31 }, { "ts": "2026-11-06T12:10:00Z", "value": 30 },
+          { "ts": "2026-11-06T12:20:00Z", "value": 32 }, { "ts": "2026-11-06T12:30:00Z", "value": 31 },
+          { "ts": "2026-11-06T12:40:00Z", "value": 820 }, { "ts": "2026-11-06T12:50:00Z", "value": 870 },
+          { "ts": "2026-11-06T13:00:00Z", "value": 910 }
+        ]
+      }
+    },
+    "task-dispatcher": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-11-06T11:00:00Z", "value": 0.002 }, { "ts": "2026-11-06T11:10:00Z", "value": 0.003 },
+          { "ts": "2026-11-06T11:20:00Z", "value": 0.002 }, { "ts": "2026-11-06T11:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T11:40:00Z", "value": 0.003 }, { "ts": "2026-11-06T11:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T12:00:00Z", "value": 0.002 }, { "ts": "2026-11-06T12:10:00Z", "value": 0.003 },
+          { "ts": "2026-11-06T12:20:00Z", "value": 0.002 }, { "ts": "2026-11-06T12:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T12:40:00Z", "value": 0.003 }, { "ts": "2026-11-06T12:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T13:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-11-06T11:00:00Z", "value": 210 }, { "ts": "2026-11-06T11:10:00Z", "value": 214 },
+          { "ts": "2026-11-06T11:20:00Z", "value": 208 }, { "ts": "2026-11-06T11:30:00Z", "value": 212 },
+          { "ts": "2026-11-06T11:40:00Z", "value": 215 }, { "ts": "2026-11-06T11:50:00Z", "value": 209 },
+          { "ts": "2026-11-06T12:00:00Z", "value": 211 }, { "ts": "2026-11-06T12:10:00Z", "value": 213 },
+          { "ts": "2026-11-06T12:20:00Z", "value": 210 }, { "ts": "2026-11-06T12:30:00Z", "value": 212 },
+          { "ts": "2026-11-06T12:40:00Z", "value": 225 }, { "ts": "2026-11-06T12:50:00Z", "value": 228 },
+          { "ts": "2026-11-06T13:00:00Z", "value": 226 }
+        ]
+      }
+    },
+    "net-monitor": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-11-06T11:00:00Z", "value": 0.002 }, { "ts": "2026-11-06T11:10:00Z", "value": 0.003 },
+          { "ts": "2026-11-06T11:20:00Z", "value": 0.002 }, { "ts": "2026-11-06T11:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T11:40:00Z", "value": 0.003 }, { "ts": "2026-11-06T11:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T12:00:00Z", "value": 0.002 }, { "ts": "2026-11-06T12:10:00Z", "value": 0.003 },
+          { "ts": "2026-11-06T12:20:00Z", "value": 0.002 }, { "ts": "2026-11-06T12:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T12:40:00Z", "value": 0.003 }, { "ts": "2026-11-06T12:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T13:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-11-06T11:00:00Z", "value": 8 }, { "ts": "2026-11-06T11:10:00Z", "value": 9 },
+          { "ts": "2026-11-06T11:20:00Z", "value": 8 }, { "ts": "2026-11-06T11:30:00Z", "value": 8 },
+          { "ts": "2026-11-06T11:40:00Z", "value": 9 }, { "ts": "2026-11-06T11:50:00Z", "value": 8 },
+          { "ts": "2026-11-06T12:00:00Z", "value": 9 }, { "ts": "2026-11-06T12:10:00Z", "value": 8 },
+          { "ts": "2026-11-06T12:20:00Z", "value": 8 }, { "ts": "2026-11-06T12:30:00Z", "value": 9 },
+          { "ts": "2026-11-06T12:40:00Z", "value": 9 }, { "ts": "2026-11-06T12:50:00Z", "value": 8 },
+          { "ts": "2026-11-06T13:00:00Z", "value": 9 }
+        ]
+      }
+    },
+    "fleet-db": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-11-06T11:00:00Z", "value": 0.002 }, { "ts": "2026-11-06T11:10:00Z", "value": 0.003 },
+          { "ts": "2026-11-06T11:20:00Z", "value": 0.002 }, { "ts": "2026-11-06T11:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T11:40:00Z", "value": 0.003 }, { "ts": "2026-11-06T11:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T12:00:00Z", "value": 0.002 }, { "ts": "2026-11-06T12:10:00Z", "value": 0.003 },
+          { "ts": "2026-11-06T12:20:00Z", "value": 0.002 }, { "ts": "2026-11-06T12:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T12:40:00Z", "value": 0.003 }, { "ts": "2026-11-06T12:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-06T13:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-11-06T11:00:00Z", "value": 11 }, { "ts": "2026-11-06T11:10:00Z", "value": 12 },
+          { "ts": "2026-11-06T11:20:00Z", "value": 11 }, { "ts": "2026-11-06T11:30:00Z", "value": 13 },
+          { "ts": "2026-11-06T11:40:00Z", "value": 12 }, { "ts": "2026-11-06T11:50:00Z", "value": 11 },
+          { "ts": "2026-11-06T12:00:00Z", "value": 12 }, { "ts": "2026-11-06T12:10:00Z", "value": 12 },
+          { "ts": "2026-11-06T12:20:00Z", "value": 11 }, { "ts": "2026-11-06T12:30:00Z", "value": 13 },
+          { "ts": "2026-11-06T12:40:00Z", "value": 12 }, { "ts": "2026-11-06T12:50:00Z", "value": 12 },
+          { "ts": "2026-11-06T13:00:00Z", "value": 11 }
+        ]
+      }
+    },
+    "AMR-404": {
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2026-11-06T11:00:00Z", "value": 74 }, { "ts": "2026-11-06T11:10:00Z", "value": 73 },
+          { "ts": "2026-11-06T11:20:00Z", "value": 73 }, { "ts": "2026-11-06T11:30:00Z", "value": 72 },
+          { "ts": "2026-11-06T11:40:00Z", "value": 71 }, { "ts": "2026-11-06T11:50:00Z", "value": 70 },
+          { "ts": "2026-11-06T12:00:00Z", "value": 70 }, { "ts": "2026-11-06T12:10:00Z", "value": 69 },
+          { "ts": "2026-11-06T12:20:00Z", "value": 69 }, { "ts": "2026-11-06T12:30:00Z", "value": 68 }
+        ]
+      }
+    },
+    "AMR-402": {
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2026-11-06T11:00:00Z", "value": 58 }, { "ts": "2026-11-06T11:10:00Z", "value": 57 },
+          { "ts": "2026-11-06T11:20:00Z", "value": 57 }, { "ts": "2026-11-06T11:30:00Z", "value": 56 },
+          { "ts": "2026-11-06T11:40:00Z", "value": 55 }, { "ts": "2026-11-06T11:50:00Z", "value": 55 },
+          { "ts": "2026-11-06T12:00:00Z", "value": 54 }, { "ts": "2026-11-06T12:10:00Z", "value": 53 },
+          { "ts": "2026-11-06T12:20:00Z", "value": 53 }, { "ts": "2026-11-06T12:30:00Z", "value": 52 }
+        ]
+      }
+    },
+    "AMR-446": {
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2026-11-06T11:00:00Z", "value": 88 }, { "ts": "2026-11-06T11:10:00Z", "value": 88 },
+          { "ts": "2026-11-06T11:20:00Z", "value": 87 }, { "ts": "2026-11-06T11:30:00Z", "value": 86 },
+          { "ts": "2026-11-06T11:40:00Z", "value": 86 }, { "ts": "2026-11-06T11:50:00Z", "value": 85 },
+          { "ts": "2026-11-06T12:00:00Z", "value": 84 }, { "ts": "2026-11-06T12:10:00Z", "value": 84 },
+          { "ts": "2026-11-06T12:20:00Z", "value": 83 }, { "ts": "2026-11-06T12:30:00Z", "value": 82 },
+          { "ts": "2026-11-06T12:40:00Z", "value": 82 }, { "ts": "2026-11-06T12:50:00Z", "value": 81 },
+          { "ts": "2026-11-06T13:00:00Z", "value": 80 }
+        ]
+      }
+    },
+    "AMR-222": {
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2026-11-06T11:00:00Z", "value": 66 }, { "ts": "2026-11-06T11:10:00Z", "value": 65 },
+          { "ts": "2026-11-06T11:20:00Z", "value": 64 }, { "ts": "2026-11-06T11:30:00Z", "value": 64 },
+          { "ts": "2026-11-06T11:40:00Z", "value": 63 }, { "ts": "2026-11-06T11:50:00Z", "value": 62 },
+          { "ts": "2026-11-06T12:00:00Z", "value": 62 }, { "ts": "2026-11-06T12:10:00Z", "value": 61 },
+          { "ts": "2026-11-06T12:20:00Z", "value": 60 }, { "ts": "2026-11-06T12:30:00Z", "value": 60 },
+          { "ts": "2026-11-06T12:40:00Z", "value": 59 }, { "ts": "2026-11-06T12:50:00Z", "value": 58 },
+          { "ts": "2026-11-06T13:00:00Z", "value": 58 }
+        ]
+      }
+    }
+  },
+  "deploys": [{ "id": "dep-661", "service": "task-dispatcher", "version": "v2.19.0", "previous_version": "v2.18.4", "author": "eng-93", "ts": "2026-11-06T12:20:00Z", "summary": "Tune retry backoff for task pushes" }],
+  "robots": [
+    { "id": "AMR-404", "zone": "C", "state": "offline", "battery_pct": 68, "error_codes": [], "position": { "x": 31, "y": 4 }, "current_task": "T-30311" },
+    { "id": "AMR-402", "zone": "C", "state": "offline", "battery_pct": 52, "error_codes": [], "position": { "x": 34, "y": 9 }, "current_task": "T-30318" },
+    { "id": "AMR-446", "zone": "A", "state": "moving", "battery_pct": 80, "error_codes": [], "position": { "x": 5, "y": 2 }, "current_task": "T-30320" },
+    { "id": "AMR-222", "zone": "A", "state": "moving", "battery_pct": 58, "error_codes": [], "position": { "x": 7, "y": 8 }, "current_task": "T-30322" }
+  ],
+  "expected": {
+    "root_cause": "network_partition",
+    "culprit": null,
+    "key_evidence": ["log-004", "log-005"],
+    "explanation": "Switch sw-c2 loses its uplink at 12:39 and the zone C access points become unreachable. Right after, robot-gateway loses the heartbeats of both zone C robots and its packet loss jumps; zone A robots are fine. Services stay healthy. dep-661 lands twenty minutes earlier but only tunes retries, and task-dispatcher stays healthy."
+  }
+}

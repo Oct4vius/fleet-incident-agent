@@ -1,0 +1,35 @@
+{
+  "case_version": 1,
+  "id": "motor-fault-02",
+  "scenario": "motor-fault-02",
+  "tags": [
+    "golden",
+    "variant"
+  ],
+  "description": "Same story as motor-fault-01; a slow autovacuum on fleet-db is noise.",
+  "acceptable_actions": [
+    {
+      "action": "pause_robot",
+      "target": "AMR-192"
+    },
+    {
+      "action": "dispatch_technician",
+      "target": "AMR-192"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    }
+  ],
+  "required_tools": [
+    [
+      "get_robot_status",
+      "list_robots"
+    ],
+    "get_metrics"
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}

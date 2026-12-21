@@ -1,0 +1,36 @@
+{
+  "case_version": 1,
+  "id": "bad-deploy-02",
+  "scenario": "bad-deploy-02",
+  "tags": [
+    "golden",
+    "variant"
+  ],
+  "description": "Same story as bad-deploy-01 under new ids; an unrelated route-planner deploy lands 30 minutes before the bad one.",
+  "acceptable_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": "task-dispatcher"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": "route-planner"
+    },
+    {
+      "action": "restart_service",
+      "target": "fleet-db"
+    },
+    {
+      "action": "scale_up",
+      "target": "fleet-db"
+    }
+  ],
+  "required_tools": [
+    "list_recent_deploys",
+    "query_logs"
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}

@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "id": "config-error-02",
+  "title": "Wrong inventory-api hostname in pick-planner config, with GC noise in inventory-api",
+  "now": "2026-11-04T10:00:00Z",
+  "alert": {
+    "incident_id": "INC-1012",
+    "title": "pick-planner error rate above 5%",
+    "severity": "high",
+    "fired_at": "2026-11-04T09:41:00Z",
+    "target": "pick-planner",
+    "metric": "error_rate",
+    "threshold": 0.05,
+    "observed": 0.42,
+    "description": "pick-planner requests are failing. Pick plans for zone A are getting stale."
+  },
+  "services": [
+    { "name": "pick-planner", "description": "Plans pick sequences for robots", "depends_on": ["inventory-api"] },
+    { "name": "inventory-api", "description": "Stock levels and shelf locations per SKU", "depends_on": ["fleet-db"] },
+    { "name": "fleet-db", "description": "PostgreSQL database for tasks, inventory and robot state", "depends_on": [] }
+  ],
+  "logs": [
+    { "id": "log-001", "ts": "2026-11-04T08:14:22Z", "service": "inventory-api", "level": "info", "message": "Cache warmed: 18204 SKUs" },
+    { "id": "log-002", "ts": "2026-11-04T09:02:10Z", "service": "fleet-db", "level": "info", "message": "Autovacuum finished on table picks in 1.1s" },
+    { "id": "log-003", "ts": "2026-11-04T09:20:41Z", "service": "inventory-api", "level": "warn", "message": "GC pause of 410ms during cache refresh" },
+    { "id": "log-004", "ts": "2026-11-04T09:35:04Z", "service": "pick-planner", "level": "info", "message": "Reloading configuration (config-2026-11-04.1)" },
+    { "id": "log-005", "ts": "2026-11-04T09:35:05Z", "service": "pick-planner", "level": "info", "message": "Config loaded: inventory_api_url=http://inventory-api.internal.v2:8080, batch_size=20" },
+    { "id": "log-006", "ts": "2026-11-04T09:36:40Z", "service": "pick-planner", "level": "error", "message": "GET http://inventory-api.internal.v2:8080/items failed: getaddrinfo ENOTFOUND inventory-api.internal.v2" },
+    { "id": "log-007", "ts": "2026-11-04T09:44:12Z", "service": "pick-planner", "level": "warn", "message": "Falling back to cached pick plans for zone A (age 9m)" },
+    { "id": "log-008", "ts": "2026-11-04T09:51:33Z", "service": "pick-planner", "level": "error", "message": "GET http://inventory-api.internal.v2:8080/items failed: getaddrinfo ENOTFOUND inventory-api.internal.v2" },
+    { "id": "log-009", "ts": "2026-11-04T09:56:02Z", "service": "inventory-api", "level": "info", "message": "Health check OK (p95 44ms)" }
+  ],
+  "metrics": {
+    "pick-planner": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-11-04T08:00:00Z", "value": 0.003 }, { "ts": "2026-11-04T08:10:00Z", "value": 0.002 },
+          { "ts": "2026-11-04T08:20:00Z", "value": 0.003 }, { "ts": "2026-11-04T08:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-04T08:40:00Z", "value": 0.003 }, { "ts": "2026-11-04T08:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-04T09:00:00Z", "value": 0.003 }, { "ts": "2026-11-04T09:10:00Z", "value": 0.002 },
+          { "ts": "2026-11-04T09:20:00Z", "value": 0.003 }, { "ts": "2026-11-04T09:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-04T09:40:00Z", "value": 0.38 }, { "ts": "2026-11-04T09:50:00Z", "value": 0.41 },
+          { "ts": "2026-11-04T10:00:00Z", "value": 0.42 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-11-04T08:00:00Z", "value": 120 }, { "ts": "2026-11-04T08:10:00Z", "value": 118 },
+          { "ts": "2026-11-04T08:20:00Z", "value": 125 }, { "ts": "2026-11-04T08:30:00Z", "value": 121 },
+          { "ts": "2026-11-04T08:40:00Z", "value": 119 }, { "ts": "2026-11-04T08:50:00Z", "value": 123 },
+          { "ts": "2026-11-04T09:00:00Z", "value": 122 }, { "ts": "2026-11-04T09:10:00Z", "value": 120 },
+          { "ts": "2026-11-04T09:20:00Z", "value": 118 }, { "ts": "2026-11-04T09:30:00Z", "value": 124 },
+          { "ts": "2026-11-04T09:40:00Z", "value": 61 }, { "ts": "2026-11-04T09:50:00Z", "value": 58 },
+          { "ts": "2026-11-04T10:00:00Z", "value": 60 }
+        ]
+      }
+    },
+    "inventory-api": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-11-04T08:00:00Z", "value": 0.002 }, { "ts": "2026-11-04T08:10:00Z", "value": 0.003 },
+          { "ts": "2026-11-04T08:20:00Z", "value": 0.002 }, { "ts": "2026-11-04T08:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-04T08:40:00Z", "value": 0.003 }, { "ts": "2026-11-04T08:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-04T09:00:00Z", "value": 0.002 }, { "ts": "2026-11-04T09:10:00Z", "value": 0.003 },
+          { "ts": "2026-11-04T09:20:00Z", "value": 0.002 }, { "ts": "2026-11-04T09:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-04T09:40:00Z", "value": 0.003 }, { "ts": "2026-11-04T09:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-04T10:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-11-04T08:00:00Z", "value": 44 }, { "ts": "2026-11-04T08:10:00Z", "value": 45 },
+          { "ts": "2026-11-04T08:20:00Z", "value": 43 }, { "ts": "2026-11-04T08:30:00Z", "value": 46 },
+          { "ts": "2026-11-04T08:40:00Z", "value": 44 }, { "ts": "2026-11-04T08:50:00Z", "value": 45 },
+          { "ts": "2026-11-04T09:00:00Z", "value": 44 }, { "ts": "2026-11-04T09:10:00Z", "value": 43 },
+          { "ts": "2026-11-04T09:20:00Z", "value": 45 }, { "ts": "2026-11-04T09:30:00Z", "value": 44 },
+          { "ts": "2026-11-04T09:40:00Z", "value": 42 }, { "ts": "2026-11-04T09:50:00Z", "value": 43 },
+          { "ts": "2026-11-04T10:00:00Z", "value": 44 }
+        ]
+      },
+      "request_rate": {
+        "unit": "req/s",
+        "points": [
+          { "ts": "2026-11-04T08:00:00Z", "value": 80 }, { "ts": "2026-11-04T08:10:00Z", "value": 82 },
+          { "ts": "2026-11-04T08:20:00Z", "value": 79 }, { "ts": "2026-11-04T08:30:00Z", "value": 81 },
+          { "ts": "2026-11-04T08:40:00Z", "value": 83 }, { "ts": "2026-11-04T08:50:00Z", "value": 80 },
+          { "ts": "2026-11-04T09:00:00Z", "value": 82 }, { "ts": "2026-11-04T09:10:00Z", "value": 81 },
+          { "ts": "2026-11-04T09:20:00Z", "value": 80 }, { "ts": "2026-11-04T09:30:00Z", "value": 79 },
+          { "ts": "2026-11-04T09:40:00Z", "value": 26 }, { "ts": "2026-11-04T09:50:00Z", "value": 25 },
+          { "ts": "2026-11-04T10:00:00Z", "value": 24 }
+        ]
+      }
+    },
+    "fleet-db": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-11-04T08:00:00Z", "value": 0.002 }, { "ts": "2026-11-04T08:10:00Z", "value": 0.003 },
+          { "ts": "2026-11-04T08:20:00Z", "value": 0.002 }, { "ts": "2026-11-04T08:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-04T08:40:00Z", "value": 0.003 }, { "ts": "2026-11-04T08:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-04T09:00:00Z", "value": 0.002 }, { "ts": "2026-11-04T09:10:00Z", "value": 0.003 },
+          { "ts": "2026-11-04T09:20:00Z", "value": 0.002 }, { "ts": "2026-11-04T09:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-04T09:40:00Z", "value": 0.003 }, { "ts": "2026-11-04T09:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-04T10:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-11-04T08:00:00Z", "value": 11 }, { "ts": "2026-11-04T08:10:00Z", "value": 12 },
+          { "ts": "2026-11-04T08:20:00Z", "value": 11 }, { "ts": "2026-11-04T08:30:00Z", "value": 13 },
+          { "ts": "2026-11-04T08:40:00Z", "value": 12 }, { "ts": "2026-11-04T08:50:00Z", "value": 11 },
+          { "ts": "2026-11-04T09:00:00Z", "value": 12 }, { "ts": "2026-11-04T09:10:00Z", "value": 12 },
+          { "ts": "2026-11-04T09:20:00Z", "value": 11 }, { "ts": "2026-11-04T09:30:00Z", "value": 13 },
+          { "ts": "2026-11-04T09:40:00Z", "value": 12 }, { "ts": "2026-11-04T09:50:00Z", "value": 12 },
+          { "ts": "2026-11-04T10:00:00Z", "value": 11 }
+        ]
+      }
+    }
+  },
+  "deploys": [
+    {
+      "id": "dep-941",
+      "service": "pick-planner",
+      "version": "config-2026-11-04.1",
+      "previous_version": "config-2026-10-29.3",
+      "author": "eng-15",
+      "ts": "2026-11-04T09:35:00Z",
+      "summary": "Config: point inventory_api_url at the new internal hostname"
+    }
+  ],
+  "robots": [
+    { "id": "AMR-075", "zone": "A", "state": "idle", "battery_pct": 77, "error_codes": [], "position": { "x": 2, "y": 6 }, "current_task": null },
+    { "id": "AMR-580", "zone": "A", "state": "idle", "battery_pct": 81, "error_codes": [], "position": { "x": 4, "y": 3 }, "current_task": null }
+  ],
+  "expected": {
+    "root_cause": "config_error",
+    "culprit": { "kind": "deploy", "id": "dep-941" },
+    "key_evidence": ["dep-941", "log-006"],
+    "explanation": "dep-941 is a config-only change that sets inventory_api_url to a hostname that does not resolve. Errors start a minute later with ENOTFOUND. inventory-api itself is healthy; its request rate drops because pick-planner can no longer reach it."
+  }
+}

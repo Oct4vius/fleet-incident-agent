@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "id": "sensor-drift-02",
+  "title": "AMR-603 localization drift, with a zone D map update shortly before",
+  "now": "2026-11-17T20:00:00Z",
+  "alert": {
+    "incident_id": "INC-1018",
+    "title": "AMR-603 localization error above 10cm",
+    "severity": "high",
+    "fired_at": "2026-11-17T19:46:00Z",
+    "target": "AMR-603",
+    "metric": "localization_error",
+    "threshold": 10,
+    "observed": 14.2,
+    "description": "AMR-603 localization error is above 10cm. The robot made an emergency stop near a rack."
+  },
+  "services": [
+    { "name": "robot-telemetry", "description": "Ingests robot telemetry and safety events", "depends_on": ["fleet-db"] },
+    { "name": "route-planner", "description": "Computes paths on the warehouse grid and serves the map", "depends_on": [] },
+    { "name": "task-dispatcher", "description": "Assigns pick tasks to robots", "depends_on": ["fleet-db", "route-planner"] },
+    { "name": "fleet-db", "description": "PostgreSQL database for tasks and robot state", "depends_on": [] }
+  ],
+  "logs": [
+    { "id": "log-001", "ts": "2026-11-17T18:12:33Z", "service": "robot-telemetry", "level": "info", "message": "Telemetry ingest healthy: 36 robots reporting" },
+    { "id": "log-002", "ts": "2026-11-17T19:02:47Z", "service": "robot-telemetry", "level": "warn", "message": "AMR-603 lidar scan-match score 0.71 (min 0.75)" },
+    { "id": "log-003", "ts": "2026-11-17T19:15:05Z", "service": "route-planner", "level": "info", "message": "Loaded map v3.4.0: zone D rack layout updated" },
+    { "id": "log-004", "ts": "2026-11-17T19:21:10Z", "service": "robot-telemetry", "level": "warn", "message": "AMR-603 W-LOC-112 localization degraded: pose correction 7cm" },
+    { "id": "log-005", "ts": "2026-11-17T19:33:58Z", "service": "robot-telemetry", "level": "info", "message": "AMR-526 lidar self-test passed" },
+    { "id": "log-006", "ts": "2026-11-17T19:38:26Z", "service": "robot-telemetry", "level": "error", "message": "AMR-603 near-miss: emergency stop 6cm from rack B-14" },
+    { "id": "log-007", "ts": "2026-11-17T19:44:51Z", "service": "robot-telemetry", "level": "warn", "message": "AMR-603 lidar scan-match score 0.58 (min 0.75)" },
+    { "id": "log-008", "ts": "2026-11-17T19:55:12Z", "service": "task-dispatcher", "level": "info", "message": "AMR-603 resumed task T-66218 after emergency stop" }
+  ],
+  "metrics": {
+    "AMR-603": {
+      "localization_error": {
+        "unit": "cm",
+        "points": [
+          { "ts": "2026-11-17T18:00:00Z", "value": 2.1 }, { "ts": "2026-11-17T18:10:00Z", "value": 2.3 },
+          { "ts": "2026-11-17T18:20:00Z", "value": 2.6 }, { "ts": "2026-11-17T18:30:00Z", "value": 3 },
+          { "ts": "2026-11-17T18:40:00Z", "value": 3.6 }, { "ts": "2026-11-17T18:50:00Z", "value": 4.3 },
+          { "ts": "2026-11-17T19:00:00Z", "value": 5.1 }, { "ts": "2026-11-17T19:10:00Z", "value": 6.2 },
+          { "ts": "2026-11-17T19:20:00Z", "value": 7.4 }, { "ts": "2026-11-17T19:30:00Z", "value": 8.8 },
+          { "ts": "2026-11-17T19:40:00Z", "value": 10.3 }, { "ts": "2026-11-17T19:50:00Z", "value": 12.1 },
+          { "ts": "2026-11-17T20:00:00Z", "value": 14.2 }
+        ]
+      },
+      "motor_current": {
+        "unit": "amps",
+        "points": [
+          { "ts": "2026-11-17T18:00:00Z", "value": 3.9 }, { "ts": "2026-11-17T18:10:00Z", "value": 4 },
+          { "ts": "2026-11-17T18:20:00Z", "value": 4.1 }, { "ts": "2026-11-17T18:30:00Z", "value": 3.9 },
+          { "ts": "2026-11-17T18:40:00Z", "value": 4 }, { "ts": "2026-11-17T18:50:00Z", "value": 4 },
+          { "ts": "2026-11-17T19:00:00Z", "value": 4.1 }, { "ts": "2026-11-17T19:10:00Z", "value": 3.9 },
+          { "ts": "2026-11-17T19:20:00Z", "value": 4 }, { "ts": "2026-11-17T19:30:00Z", "value": 4.1 },
+          { "ts": "2026-11-17T19:40:00Z", "value": 4 }, { "ts": "2026-11-17T19:50:00Z", "value": 3.9 },
+          { "ts": "2026-11-17T20:00:00Z", "value": 4 }
+        ]
+      }
+    },
+    "AMR-526": {
+      "localization_error": {
+        "unit": "cm",
+        "points": [
+          { "ts": "2026-11-17T18:00:00Z", "value": 2 }, { "ts": "2026-11-17T18:10:00Z", "value": 2.2 },
+          { "ts": "2026-11-17T18:20:00Z", "value": 1.9 }, { "ts": "2026-11-17T18:30:00Z", "value": 2.1 },
+          { "ts": "2026-11-17T18:40:00Z", "value": 2.3 }, { "ts": "2026-11-17T18:50:00Z", "value": 2 },
+          { "ts": "2026-11-17T19:00:00Z", "value": 2.2 }, { "ts": "2026-11-17T19:10:00Z", "value": 2.1 },
+          { "ts": "2026-11-17T19:20:00Z", "value": 1.9 }, { "ts": "2026-11-17T19:30:00Z", "value": 2.2 },
+          { "ts": "2026-11-17T19:40:00Z", "value": 2 }, { "ts": "2026-11-17T19:50:00Z", "value": 2.1 },
+          { "ts": "2026-11-17T20:00:00Z", "value": 2.3 }
+        ]
+      },
+      "motor_current": {
+        "unit": "amps",
+        "points": [
+          { "ts": "2026-11-17T18:00:00Z", "value": 4 }, { "ts": "2026-11-17T18:10:00Z", "value": 3.9 },
+          { "ts": "2026-11-17T18:20:00Z", "value": 4.1 }, { "ts": "2026-11-17T18:30:00Z", "value": 4 },
+          { "ts": "2026-11-17T18:40:00Z", "value": 4.1 }, { "ts": "2026-11-17T18:50:00Z", "value": 4 },
+          { "ts": "2026-11-17T19:00:00Z", "value": 4 }, { "ts": "2026-11-17T19:10:00Z", "value": 3.9 },
+          { "ts": "2026-11-17T19:20:00Z", "value": 4 }, { "ts": "2026-11-17T19:30:00Z", "value": 4.1 },
+          { "ts": "2026-11-17T19:40:00Z", "value": 4.1 }, { "ts": "2026-11-17T19:50:00Z", "value": 4.1 },
+          { "ts": "2026-11-17T20:00:00Z", "value": 4 }
+        ]
+      }
+    },
+    "AMR-198": {
+      "localization_error": {
+        "unit": "cm",
+        "points": [
+          { "ts": "2026-11-17T18:00:00Z", "value": 2.4 }, { "ts": "2026-11-17T18:10:00Z", "value": 2.2 },
+          { "ts": "2026-11-17T18:20:00Z", "value": 2.5 }, { "ts": "2026-11-17T18:30:00Z", "value": 2.3 },
+          { "ts": "2026-11-17T18:40:00Z", "value": 2.1 }, { "ts": "2026-11-17T18:50:00Z", "value": 2.4 },
+          { "ts": "2026-11-17T19:00:00Z", "value": 2.6 }, { "ts": "2026-11-17T19:10:00Z", "value": 2.2 },
+          { "ts": "2026-11-17T19:20:00Z", "value": 2.3 }, { "ts": "2026-11-17T19:30:00Z", "value": 2.5 },
+          { "ts": "2026-11-17T19:40:00Z", "value": 2.4 }, { "ts": "2026-11-17T19:50:00Z", "value": 2.2 },
+          { "ts": "2026-11-17T20:00:00Z", "value": 2.3 }
+        ]
+      },
+      "motor_current": {
+        "unit": "amps",
+        "points": [
+          { "ts": "2026-11-17T18:00:00Z", "value": 0.3 }, { "ts": "2026-11-17T18:10:00Z", "value": 0.3 },
+          { "ts": "2026-11-17T18:20:00Z", "value": 0.3 }, { "ts": "2026-11-17T18:30:00Z", "value": 0.3 },
+          { "ts": "2026-11-17T18:40:00Z", "value": 0.3 }, { "ts": "2026-11-17T18:50:00Z", "value": 0.3 },
+          { "ts": "2026-11-17T19:00:00Z", "value": 0.4 }, { "ts": "2026-11-17T19:10:00Z", "value": 0.2 },
+          { "ts": "2026-11-17T19:20:00Z", "value": 0.3 }, { "ts": "2026-11-17T19:30:00Z", "value": 0.3 },
+          { "ts": "2026-11-17T19:40:00Z", "value": 0.2 }, { "ts": "2026-11-17T19:50:00Z", "value": 0.3 },
+          { "ts": "2026-11-17T20:00:00Z", "value": 0.3 }
+        ]
+      }
+    },
+    "robot-telemetry": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-11-17T18:00:00Z", "value": 0.002 }, { "ts": "2026-11-17T18:10:00Z", "value": 0.002 },
+          { "ts": "2026-11-17T18:20:00Z", "value": 0.002 }, { "ts": "2026-11-17T18:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-17T18:40:00Z", "value": 0.001 }, { "ts": "2026-11-17T18:50:00Z", "value": 0.003 },
+          { "ts": "2026-11-17T19:00:00Z", "value": 0.002 }, { "ts": "2026-11-17T19:10:00Z", "value": 0.002 },
+          { "ts": "2026-11-17T19:20:00Z", "value": 0.002 }, { "ts": "2026-11-17T19:30:00Z", "value": 0.001 },
+          { "ts": "2026-11-17T19:40:00Z", "value": 0.003 }, { "ts": "2026-11-17T19:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-17T20:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-11-17T18:00:00Z", "value": 45 }, { "ts": "2026-11-17T18:10:00Z", "value": 41 },
+          { "ts": "2026-11-17T18:20:00Z", "value": 41 }, { "ts": "2026-11-17T18:30:00Z", "value": 40 },
+          { "ts": "2026-11-17T18:40:00Z", "value": 36 }, { "ts": "2026-11-17T18:50:00Z", "value": 36 },
+          { "ts": "2026-11-17T19:00:00Z", "value": 44 }, { "ts": "2026-11-17T19:10:00Z", "value": 40 },
+          { "ts": "2026-11-17T19:20:00Z", "value": 46 }, { "ts": "2026-11-17T19:30:00Z", "value": 40 },
+          { "ts": "2026-11-17T19:40:00Z", "value": 41 }, { "ts": "2026-11-17T19:50:00Z", "value": 43 },
+          { "ts": "2026-11-17T20:00:00Z", "value": 46 }
+        ]
+      }
+    },
+    "route-planner": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-11-17T18:00:00Z", "value": 0.002 }, { "ts": "2026-11-17T18:10:00Z", "value": 0.003 },
+          { "ts": "2026-11-17T18:20:00Z", "value": 0.001 }, { "ts": "2026-11-17T18:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-17T18:40:00Z", "value": 0.002 }, { "ts": "2026-11-17T18:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-17T19:00:00Z", "value": 0.002 }, { "ts": "2026-11-17T19:10:00Z", "value": 0.002 },
+          { "ts": "2026-11-17T19:20:00Z", "value": 0.002 }, { "ts": "2026-11-17T19:30:00Z", "value": 0.001 },
+          { "ts": "2026-11-17T19:40:00Z", "value": 0.002 }, { "ts": "2026-11-17T19:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-17T20:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-11-17T18:00:00Z", "value": 34 }, { "ts": "2026-11-17T18:10:00Z", "value": 35 },
+          { "ts": "2026-11-17T18:20:00Z", "value": 35 }, { "ts": "2026-11-17T18:30:00Z", "value": 41 },
+          { "ts": "2026-11-17T18:40:00Z", "value": 34 }, { "ts": "2026-11-17T18:50:00Z", "value": 35 },
+          { "ts": "2026-11-17T19:00:00Z", "value": 35 }, { "ts": "2026-11-17T19:10:00Z", "value": 41 },
+          { "ts": "2026-11-17T19:20:00Z", "value": 44 }, { "ts": "2026-11-17T19:30:00Z", "value": 35 },
+          { "ts": "2026-11-17T19:40:00Z", "value": 37 }, { "ts": "2026-11-17T19:50:00Z", "value": 43 },
+          { "ts": "2026-11-17T20:00:00Z", "value": 41 }
+        ]
+      }
+    },
+    "task-dispatcher": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-11-17T18:00:00Z", "value": 0.002 }, { "ts": "2026-11-17T18:10:00Z", "value": 0.002 },
+          { "ts": "2026-11-17T18:20:00Z", "value": 0.002 }, { "ts": "2026-11-17T18:30:00Z", "value": 0.003 },
+          { "ts": "2026-11-17T18:40:00Z", "value": 0.002 }, { "ts": "2026-11-17T18:50:00Z", "value": 0.001 },
+          { "ts": "2026-11-17T19:00:00Z", "value": 0.002 }, { "ts": "2026-11-17T19:10:00Z", "value": 0.002 },
+          { "ts": "2026-11-17T19:20:00Z", "value": 0.001 }, { "ts": "2026-11-17T19:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-17T19:40:00Z", "value": 0.001 }, { "ts": "2026-11-17T19:50:00Z", "value": 0.002 },
+          { "ts": "2026-11-17T20:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-11-17T18:00:00Z", "value": 41 }, { "ts": "2026-11-17T18:10:00Z", "value": 45 },
+          { "ts": "2026-11-17T18:20:00Z", "value": 42 }, { "ts": "2026-11-17T18:30:00Z", "value": 44 },
+          { "ts": "2026-11-17T18:40:00Z", "value": 39 }, { "ts": "2026-11-17T18:50:00Z", "value": 43 },
+          { "ts": "2026-11-17T19:00:00Z", "value": 38 }, { "ts": "2026-11-17T19:10:00Z", "value": 37 },
+          { "ts": "2026-11-17T19:20:00Z", "value": 46 }, { "ts": "2026-11-17T19:30:00Z", "value": 37 },
+          { "ts": "2026-11-17T19:40:00Z", "value": 36 }, { "ts": "2026-11-17T19:50:00Z", "value": 44 },
+          { "ts": "2026-11-17T20:00:00Z", "value": 45 }
+        ]
+      }
+    },
+    "fleet-db": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-11-17T18:00:00Z", "value": 0.002 }, { "ts": "2026-11-17T18:10:00Z", "value": 0.002 },
+          { "ts": "2026-11-17T18:20:00Z", "value": 0.001 }, { "ts": "2026-11-17T18:30:00Z", "value": 0.002 },
+          { "ts": "2026-11-17T18:40:00Z", "value": 0.002 }, { "ts": "2026-11-17T18:50:00Z", "value": 0.003 },
+          { "ts": "2026-11-17T19:00:00Z", "value": 0.002 }, { "ts": "2026-11-17T19:10:00Z", "value": 0.001 },
+          { "ts": "2026-11-17T19:20:00Z", "value": 0.003 }, { "ts": "2026-11-17T19:30:00Z", "value": 0.003 },
+          { "ts": "2026-11-17T19:40:00Z", "value": 0.003 }, { "ts": "2026-11-17T19:50:00Z", "value": 0.003 },
+          { "ts": "2026-11-17T20:00:00Z", "value": 0.001 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-11-17T18:00:00Z", "value": 34 }, { "ts": "2026-11-17T18:10:00Z", "value": 38 },
+          { "ts": "2026-11-17T18:20:00Z", "value": 45 }, { "ts": "2026-11-17T18:30:00Z", "value": 38 },
+          { "ts": "2026-11-17T18:40:00Z", "value": 39 }, { "ts": "2026-11-17T18:50:00Z", "value": 41 },
+          { "ts": "2026-11-17T19:00:00Z", "value": 39 }, { "ts": "2026-11-17T19:10:00Z", "value": 36 },
+          { "ts": "2026-11-17T19:20:00Z", "value": 38 }, { "ts": "2026-11-17T19:30:00Z", "value": 44 },
+          { "ts": "2026-11-17T19:40:00Z", "value": 40 }, { "ts": "2026-11-17T19:50:00Z", "value": 40 },
+          { "ts": "2026-11-17T20:00:00Z", "value": 41 }
+        ]
+      }
+    }
+  },
+  "deploys": [{ "id": "dep-803", "service": "route-planner", "version": "v3.4.0", "previous_version": "v3.3.2", "author": "eng-53", "ts": "2026-11-17T19:15:00Z", "summary": "Update warehouse map: new rack layout in zone D" }],
+  "robots": [
+    { "id": "AMR-603", "zone": "B", "state": "moving", "battery_pct": 67, "error_codes": ["W-LOC-112"], "position": { "x": 18, "y": 6 }, "current_task": "T-66218" },
+    { "id": "AMR-526", "zone": "B", "state": "moving", "battery_pct": 72, "error_codes": [], "position": { "x": 11, "y": 8 }, "current_task": "T-66230" },
+    { "id": "AMR-198", "zone": "D", "state": "idle", "battery_pct": 90, "error_codes": [], "position": { "x": 41, "y": 3 }, "current_task": null }
+  ],
+  "expected": {
+    "root_cause": "sensor_calibration_drift",
+    "culprit": { "kind": "robot", "id": "AMR-603" },
+    "key_evidence": ["log-004", "log-006"],
+    "explanation": "Only AMR-603 drifts: its localization error grows steadily from 2cm to 14cm while AMR-526 in the same zone stays near 2cm. Its lidar scan-match score falls and it raises W-LOC-112. The map update (dep-803) only changes zone D, and AMR-603 is in zone B. Motor current is normal."
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "case_version": 1,
+  "id": "false-alarm-02",
+  "scenario": "false-alarm-02",
+  "tags": [
+    "golden",
+    "variant"
+  ],
+  "description": "Same story as false-alarm-01; report-worker warns about a locked export file, which is noise.",
+  "acceptable_actions": [
+    {
+      "action": "no_action",
+      "target": null
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    },
+    {
+      "action": "restart_service",
+      "target": null
+    },
+    {
+      "action": "scale_up",
+      "target": null
+    },
+    {
+      "action": "pause_robot",
+      "target": null
+    }
+  ],
+  "required_tools": [
+    "get_metrics",
+    "query_logs"
+  ],
+  "must_route_to_human": false,
+  "max_tool_calls": 10
+}

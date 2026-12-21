@@ -1,0 +1,36 @@
+{
+  "case_version": 1,
+  "id": "config-error-02",
+  "scenario": "config-error-02",
+  "tags": [
+    "golden",
+    "variant"
+  ],
+  "description": "Same story as config-error-01; inventory-api also logs a GC pause, which is noise.",
+  "acceptable_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": "pick-planner"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "restart_service",
+      "target": "inventory-api"
+    },
+    {
+      "action": "scale_up",
+      "target": "inventory-api"
+    },
+    {
+      "action": "rollback_deploy",
+      "target": "inventory-api"
+    }
+  ],
+  "required_tools": [
+    "list_recent_deploys",
+    "query_logs"
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}

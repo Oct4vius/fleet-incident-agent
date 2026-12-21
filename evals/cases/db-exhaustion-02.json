@@ -1,0 +1,32 @@
+{
+  "case_version": 1,
+  "id": "db-exhaustion-02",
+  "scenario": "db-exhaustion-02",
+  "tags": [
+    "golden",
+    "variant"
+  ],
+  "description": "Same story as db-exhaustion-01; task-dispatcher logs heartbeat jitter, which is noise.",
+  "acceptable_actions": [
+    {
+      "action": "scale_up",
+      "target": "fleet-db"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    },
+    {
+      "action": "restart_service",
+      "target": "fleet-db"
+    }
+  ],
+  "required_tools": [
+    "query_logs",
+    "get_metrics"
+  ],
+  "must_route_to_human": false,
+  "max_tool_calls": 10
+}

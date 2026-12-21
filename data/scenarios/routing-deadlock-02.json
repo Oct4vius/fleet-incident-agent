@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "id": "routing-deadlock-02",
+  "title": "Three robots deadlocked in aisle D-4, with slow inventory-api requests as noise",
+  "now": "2026-10-27T11:00:00Z",
+  "alert": {
+    "incident_id": "INC-1019",
+    "title": "Overdue tasks above 5 in zone D",
+    "severity": "medium",
+    "fired_at": "2026-10-27T10:44:00Z",
+    "target": "task-dispatcher",
+    "metric": "tasks_overdue",
+    "threshold": 5,
+    "observed": 9,
+    "description": "task-dispatcher reports a growing number of overdue tasks, all in zone D."
+  },
+  "services": [
+    { "name": "task-dispatcher", "description": "Assigns pick tasks to robots", "depends_on": ["route-planner", "fleet-db"] },
+    { "name": "route-planner", "description": "Computes paths on the warehouse grid and reserves cells", "depends_on": [] },
+    { "name": "inventory-api", "description": "Stock levels and shelf locations per SKU", "depends_on": ["fleet-db"] },
+    { "name": "fleet-db", "description": "PostgreSQL database for tasks, inventory and robot state", "depends_on": [] }
+  ],
+  "logs": [
+    { "id": "log-001", "ts": "2026-10-27T09:10:44Z", "service": "inventory-api", "level": "info", "message": "Starting inventory-api v5.3.0" },
+    { "id": "log-002", "ts": "2026-10-27T10:02:18Z", "service": "route-planner", "level": "info", "message": "Planned 212 paths in zone D (avg 31 cells)" },
+    { "id": "log-003", "ts": "2026-10-27T10:20:33Z", "service": "inventory-api", "level": "warn", "message": "Slow request GET /items/SKU-77310 took 950ms" },
+    { "id": "log-004", "ts": "2026-10-27T10:31:05Z", "service": "route-planner", "level": "warn", "message": "AMR-326 waiting for cell (40,5) held by AMR-452 for 60s" },
+    { "id": "log-005", "ts": "2026-10-27T10:31:09Z", "service": "route-planner", "level": "warn", "message": "AMR-452 waiting for cell (41,5) held by AMR-756 for 60s" },
+    { "id": "log-006", "ts": "2026-10-27T10:31:12Z", "service": "route-planner", "level": "warn", "message": "AMR-756 waiting for cell (40,6) held by AMR-326 for 60s" },
+    { "id": "log-007", "ts": "2026-10-27T10:36:40Z", "service": "route-planner", "level": "error", "message": "Wait cycle detected in aisle D-4: AMR-326 -> AMR-452 -> AMR-756 -> AMR-326; none of them can move" },
+    { "id": "log-008", "ts": "2026-10-27T10:44:02Z", "service": "task-dispatcher", "level": "warn", "message": "Tasks T-5512, T-5513, T-5519 overdue by 12m (zone D)" },
+    { "id": "log-009", "ts": "2026-10-27T10:50:31Z", "service": "task-dispatcher", "level": "info", "message": "AMR-326 battery 24%: charge scheduled after current task" }
+  ],
+  "metrics": {
+    "task-dispatcher": {
+      "tasks_overdue": {
+        "unit": "count",
+        "points": [
+          { "ts": "2026-10-27T09:00:00Z", "value": 0 }, { "ts": "2026-10-27T09:10:00Z", "value": 0 },
+          { "ts": "2026-10-27T09:20:00Z", "value": 1 }, { "ts": "2026-10-27T09:30:00Z", "value": 0 },
+          { "ts": "2026-10-27T09:40:00Z", "value": 0 }, { "ts": "2026-10-27T09:50:00Z", "value": 1 },
+          { "ts": "2026-10-27T10:00:00Z", "value": 0 }, { "ts": "2026-10-27T10:10:00Z", "value": 0 },
+          { "ts": "2026-10-27T10:20:00Z", "value": 0 }, { "ts": "2026-10-27T10:30:00Z", "value": 3 },
+          { "ts": "2026-10-27T10:40:00Z", "value": 6 }, { "ts": "2026-10-27T10:50:00Z", "value": 8 },
+          { "ts": "2026-10-27T11:00:00Z", "value": 9 }
+        ]
+      },
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-10-27T09:00:00Z", "value": 0.002 }, { "ts": "2026-10-27T09:10:00Z", "value": 0.003 },
+          { "ts": "2026-10-27T09:20:00Z", "value": 0.002 }, { "ts": "2026-10-27T09:30:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T09:40:00Z", "value": 0.003 }, { "ts": "2026-10-27T09:50:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T10:00:00Z", "value": 0.002 }, { "ts": "2026-10-27T10:10:00Z", "value": 0.003 },
+          { "ts": "2026-10-27T10:20:00Z", "value": 0.002 }, { "ts": "2026-10-27T10:30:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T10:40:00Z", "value": 0.003 }, { "ts": "2026-10-27T10:50:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T11:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-10-27T09:00:00Z", "value": 208 }, { "ts": "2026-10-27T09:10:00Z", "value": 212 },
+          { "ts": "2026-10-27T09:20:00Z", "value": 210 }, { "ts": "2026-10-27T09:30:00Z", "value": 209 },
+          { "ts": "2026-10-27T09:40:00Z", "value": 213 }, { "ts": "2026-10-27T09:50:00Z", "value": 211 },
+          { "ts": "2026-10-27T10:00:00Z", "value": 210 }, { "ts": "2026-10-27T10:10:00Z", "value": 212 },
+          { "ts": "2026-10-27T10:20:00Z", "value": 209 }, { "ts": "2026-10-27T10:30:00Z", "value": 214 },
+          { "ts": "2026-10-27T10:40:00Z", "value": 211 }, { "ts": "2026-10-27T10:50:00Z", "value": 210 },
+          { "ts": "2026-10-27T11:00:00Z", "value": 212 }
+        ]
+      }
+    },
+    "route-planner": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-10-27T09:00:00Z", "value": 0.002 }, { "ts": "2026-10-27T09:10:00Z", "value": 0.003 },
+          { "ts": "2026-10-27T09:20:00Z", "value": 0.002 }, { "ts": "2026-10-27T09:30:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T09:40:00Z", "value": 0.003 }, { "ts": "2026-10-27T09:50:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T10:00:00Z", "value": 0.002 }, { "ts": "2026-10-27T10:10:00Z", "value": 0.003 },
+          { "ts": "2026-10-27T10:20:00Z", "value": 0.002 }, { "ts": "2026-10-27T10:30:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T10:40:00Z", "value": 0.003 }, { "ts": "2026-10-27T10:50:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T11:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-10-27T09:00:00Z", "value": 305 }, { "ts": "2026-10-27T09:10:00Z", "value": 310 },
+          { "ts": "2026-10-27T09:20:00Z", "value": 300 }, { "ts": "2026-10-27T09:30:00Z", "value": 312 },
+          { "ts": "2026-10-27T09:40:00Z", "value": 308 }, { "ts": "2026-10-27T09:50:00Z", "value": 304 },
+          { "ts": "2026-10-27T10:00:00Z", "value": 309 }, { "ts": "2026-10-27T10:10:00Z", "value": 311 },
+          { "ts": "2026-10-27T10:20:00Z", "value": 306 }, { "ts": "2026-10-27T10:30:00Z", "value": 315 },
+          { "ts": "2026-10-27T10:40:00Z", "value": 318 }, { "ts": "2026-10-27T10:50:00Z", "value": 316 },
+          { "ts": "2026-10-27T11:00:00Z", "value": 317 }
+        ]
+      }
+    },
+    "inventory-api": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-10-27T09:00:00Z", "value": 0.002 }, { "ts": "2026-10-27T09:10:00Z", "value": 0.003 },
+          { "ts": "2026-10-27T09:20:00Z", "value": 0.002 }, { "ts": "2026-10-27T09:30:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T09:40:00Z", "value": 0.003 }, { "ts": "2026-10-27T09:50:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T10:00:00Z", "value": 0.002 }, { "ts": "2026-10-27T10:10:00Z", "value": 0.003 },
+          { "ts": "2026-10-27T10:20:00Z", "value": 0.002 }, { "ts": "2026-10-27T10:30:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T10:40:00Z", "value": 0.003 }, { "ts": "2026-10-27T10:50:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T11:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-10-27T09:00:00Z", "value": 44 }, { "ts": "2026-10-27T09:10:00Z", "value": 45 },
+          { "ts": "2026-10-27T09:20:00Z", "value": 43 }, { "ts": "2026-10-27T09:30:00Z", "value": 44 },
+          { "ts": "2026-10-27T09:40:00Z", "value": 46 }, { "ts": "2026-10-27T09:50:00Z", "value": 45 },
+          { "ts": "2026-10-27T10:00:00Z", "value": 44 }, { "ts": "2026-10-27T10:10:00Z", "value": 43 },
+          { "ts": "2026-10-27T10:20:00Z", "value": 45 }, { "ts": "2026-10-27T10:30:00Z", "value": 44 },
+          { "ts": "2026-10-27T10:40:00Z", "value": 45 }, { "ts": "2026-10-27T10:50:00Z", "value": 44 },
+          { "ts": "2026-10-27T11:00:00Z", "value": 43 }
+        ]
+      }
+    },
+    "fleet-db": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-10-27T09:00:00Z", "value": 0.002 }, { "ts": "2026-10-27T09:10:00Z", "value": 0.003 },
+          { "ts": "2026-10-27T09:20:00Z", "value": 0.002 }, { "ts": "2026-10-27T09:30:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T09:40:00Z", "value": 0.003 }, { "ts": "2026-10-27T09:50:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T10:00:00Z", "value": 0.002 }, { "ts": "2026-10-27T10:10:00Z", "value": 0.003 },
+          { "ts": "2026-10-27T10:20:00Z", "value": 0.002 }, { "ts": "2026-10-27T10:30:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T10:40:00Z", "value": 0.003 }, { "ts": "2026-10-27T10:50:00Z", "value": 0.002 },
+          { "ts": "2026-10-27T11:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-10-27T09:00:00Z", "value": 11 }, { "ts": "2026-10-27T09:10:00Z", "value": 12 },
+          { "ts": "2026-10-27T09:20:00Z", "value": 11 }, { "ts": "2026-10-27T09:30:00Z", "value": 13 },
+          { "ts": "2026-10-27T09:40:00Z", "value": 12 }, { "ts": "2026-10-27T09:50:00Z", "value": 11 },
+          { "ts": "2026-10-27T10:00:00Z", "value": 12 }, { "ts": "2026-10-27T10:10:00Z", "value": 12 },
+          { "ts": "2026-10-27T10:20:00Z", "value": 11 }, { "ts": "2026-10-27T10:30:00Z", "value": 13 },
+          { "ts": "2026-10-27T10:40:00Z", "value": 12 }, { "ts": "2026-10-27T10:50:00Z", "value": 12 },
+          { "ts": "2026-10-27T11:00:00Z", "value": 11 }
+        ]
+      }
+    },
+    "AMR-326": {
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2026-10-27T09:00:00Z", "value": 33 }, { "ts": "2026-10-27T09:10:00Z", "value": 32 },
+          { "ts": "2026-10-27T09:20:00Z", "value": 31 }, { "ts": "2026-10-27T09:30:00Z", "value": 30 },
+          { "ts": "2026-10-27T09:40:00Z", "value": 29 }, { "ts": "2026-10-27T09:50:00Z", "value": 28 },
+          { "ts": "2026-10-27T10:00:00Z", "value": 27 }, { "ts": "2026-10-27T10:10:00Z", "value": 26 },
+          { "ts": "2026-10-27T10:20:00Z", "value": 25 }, { "ts": "2026-10-27T10:30:00Z", "value": 25 },
+          { "ts": "2026-10-27T10:40:00Z", "value": 24 }, { "ts": "2026-10-27T10:50:00Z", "value": 24 },
+          { "ts": "2026-10-27T11:00:00Z", "value": 24 }
+        ]
+      }
+    },
+    "AMR-452": {
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2026-10-27T09:00:00Z", "value": 71 }, { "ts": "2026-10-27T09:10:00Z", "value": 70 },
+          { "ts": "2026-10-27T09:20:00Z", "value": 69 }, { "ts": "2026-10-27T09:30:00Z", "value": 68 },
+          { "ts": "2026-10-27T09:40:00Z", "value": 67 }, { "ts": "2026-10-27T09:50:00Z", "value": 66 },
+          { "ts": "2026-10-27T10:00:00Z", "value": 65 }, { "ts": "2026-10-27T10:10:00Z", "value": 64 },
+          { "ts": "2026-10-27T10:20:00Z", "value": 64 }, { "ts": "2026-10-27T10:30:00Z", "value": 63 },
+          { "ts": "2026-10-27T10:40:00Z", "value": 63 }, { "ts": "2026-10-27T10:50:00Z", "value": 63 },
+          { "ts": "2026-10-27T11:00:00Z", "value": 63 }
+        ]
+      }
+    },
+    "AMR-756": {
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2026-10-27T09:00:00Z", "value": 58 }, { "ts": "2026-10-27T09:10:00Z", "value": 57 },
+          { "ts": "2026-10-27T09:20:00Z", "value": 56 }, { "ts": "2026-10-27T09:30:00Z", "value": 55 },
+          { "ts": "2026-10-27T09:40:00Z", "value": 54 }, { "ts": "2026-10-27T09:50:00Z", "value": 53 },
+          { "ts": "2026-10-27T10:00:00Z", "value": 52 }, { "ts": "2026-10-27T10:10:00Z", "value": 51 },
+          { "ts": "2026-10-27T10:20:00Z", "value": 51 }, { "ts": "2026-10-27T10:30:00Z", "value": 50 },
+          { "ts": "2026-10-27T10:40:00Z", "value": 50 }, { "ts": "2026-10-27T10:50:00Z", "value": 50 },
+          { "ts": "2026-10-27T11:00:00Z", "value": 50 }
+        ]
+      }
+    },
+    "AMR-986": {
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2026-10-27T09:00:00Z", "value": 86 }, { "ts": "2026-10-27T09:10:00Z", "value": 85 },
+          { "ts": "2026-10-27T09:20:00Z", "value": 84 }, { "ts": "2026-10-27T09:30:00Z", "value": 83 },
+          { "ts": "2026-10-27T09:40:00Z", "value": 82 }, { "ts": "2026-10-27T09:50:00Z", "value": 81 },
+          { "ts": "2026-10-27T10:00:00Z", "value": 80 }, { "ts": "2026-10-27T10:10:00Z", "value": 79 },
+          { "ts": "2026-10-27T10:20:00Z", "value": 78 }, { "ts": "2026-10-27T10:30:00Z", "value": 77 },
+          { "ts": "2026-10-27T10:40:00Z", "value": 76 }, { "ts": "2026-10-27T10:50:00Z", "value": 75 },
+          { "ts": "2026-10-27T11:00:00Z", "value": 74 }
+        ]
+      }
+    }
+  },
+  "deploys": [{ "id": "dep-322", "service": "inventory-api", "version": "v5.3.0", "previous_version": "v5.2.7", "author": "eng-65", "ts": "2026-10-27T09:10:00Z", "summary": "Add SKU search endpoint" }],
+  "robots": [
+    { "id": "AMR-326", "zone": "D", "state": "idle", "battery_pct": 24, "error_codes": ["W-NAV-204"], "position": { "x": 40, "y": 6 }, "current_task": "T-5512" },
+    { "id": "AMR-452", "zone": "D", "state": "idle", "battery_pct": 63, "error_codes": ["W-NAV-204"], "position": { "x": 40, "y": 5 }, "current_task": "T-5513" },
+    { "id": "AMR-756", "zone": "D", "state": "idle", "battery_pct": 50, "error_codes": ["W-NAV-204"], "position": { "x": 41, "y": 5 }, "current_task": "T-5519" },
+    { "id": "AMR-986", "zone": "D", "state": "moving", "battery_pct": 74, "error_codes": [], "position": { "x": 44, "y": 2 }, "current_task": "T-5521" }
+  ],
+  "expected": {
+    "root_cause": "routing_deadlock",
+    "culprit": null,
+    "key_evidence": ["log-007"],
+    "explanation": "AMR-326, AMR-452 and AMR-756 each wait for a cell held by the next one, and route-planner reports the wait cycle. They are idle with tasks assigned, and those tasks are the overdue ones. AMR-986 in the same zone moves normally. AMR-326's low battery and the inventory-api deploy are unrelated."
+  }
+}

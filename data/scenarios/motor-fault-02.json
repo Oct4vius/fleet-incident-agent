@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "id": "motor-fault-02",
+  "title": "AMR-192 drive motor overcurrent, with a slow autovacuum as noise",
+  "now": "2027-03-10T15:00:00Z",
+  "alert": {
+    "incident_id": "INC-1017",
+    "title": "AMR-192 motor current above 6.5 A",
+    "severity": "high",
+    "fired_at": "2027-03-10T14:36:00Z",
+    "target": "AMR-192",
+    "metric": "motor_current",
+    "threshold": 6.5,
+    "observed": 7.8,
+    "description": "AMR-192 draws more motor current than its limit and its tasks are running late."
+  },
+  "services": [
+    { "name": "robot-telemetry", "description": "Ingests robot telemetry and drive controller events", "depends_on": ["fleet-db"] },
+    { "name": "task-dispatcher", "description": "Assigns pick tasks to robots", "depends_on": ["fleet-db"] },
+    { "name": "fleet-db", "description": "PostgreSQL database for tasks and robot state", "depends_on": [] }
+  ],
+  "logs": [
+    { "id": "log-001", "ts": "2027-03-10T13:30:02Z", "service": "task-dispatcher", "level": "info", "message": "Starting task-dispatcher v2.21.0" },
+    { "id": "log-002", "ts": "2027-03-10T13:58:41Z", "service": "robot-telemetry", "level": "warn", "message": "AMR-192 left drive motor temperature 64C (warn at 60C)" },
+    { "id": "log-003", "ts": "2027-03-10T14:05:12Z", "service": "fleet-db", "level": "warn", "message": "Autovacuum on table tasks took 6.8s" },
+    { "id": "log-004", "ts": "2027-03-10T14:21:09Z", "service": "robot-telemetry", "level": "warn", "message": "AMR-192 left drive motor temperature 71C (warn at 60C)" },
+    { "id": "log-005", "ts": "2027-03-10T14:33:27Z", "service": "robot-telemetry", "level": "error", "message": "AMR-192 E-MOT-118 left drive overcurrent (7.4A > 6.5A)" },
+    { "id": "log-006", "ts": "2027-03-10T14:34:02Z", "service": "robot-telemetry", "level": "warn", "message": "AMR-192 speed limited to 0.4 m/s by drive controller" },
+    { "id": "log-007", "ts": "2027-03-10T14:47:15Z", "service": "task-dispatcher", "level": "warn", "message": "Task T-62208 on AMR-192 overdue by 6m" },
+    { "id": "log-008", "ts": "2027-03-10T14:52:50Z", "service": "robot-telemetry", "level": "info", "message": "AMR-531 drive self-test passed" }
+  ],
+  "metrics": {
+    "AMR-165": {
+      "motor_current": {
+        "unit": "amps",
+        "points": [
+          { "ts": "2027-03-10T13:00:00Z", "value": 4 }, { "ts": "2027-03-10T13:10:00Z", "value": 4.1 },
+          { "ts": "2027-03-10T13:20:00Z", "value": 3.9 }, { "ts": "2027-03-10T13:30:00Z", "value": 4 },
+          { "ts": "2027-03-10T13:40:00Z", "value": 4.2 }, { "ts": "2027-03-10T13:50:00Z", "value": 4 },
+          { "ts": "2027-03-10T14:00:00Z", "value": 4.1 }, { "ts": "2027-03-10T14:10:00Z", "value": 3.9 },
+          { "ts": "2027-03-10T14:20:00Z", "value": 4 }, { "ts": "2027-03-10T14:30:00Z", "value": 4.1 },
+          { "ts": "2027-03-10T14:40:00Z", "value": 4 }, { "ts": "2027-03-10T14:50:00Z", "value": 4.2 },
+          { "ts": "2027-03-10T15:00:00Z", "value": 4.1 }
+        ]
+      },
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2027-03-10T13:00:00Z", "value": 83 }, { "ts": "2027-03-10T13:10:00Z", "value": 82 },
+          { "ts": "2027-03-10T13:20:00Z", "value": 82 }, { "ts": "2027-03-10T13:30:00Z", "value": 81 },
+          { "ts": "2027-03-10T13:40:00Z", "value": 80 }, { "ts": "2027-03-10T13:50:00Z", "value": 79 },
+          { "ts": "2027-03-10T14:00:00Z", "value": 78 }, { "ts": "2027-03-10T14:10:00Z", "value": 78 },
+          { "ts": "2027-03-10T14:20:00Z", "value": 77 }, { "ts": "2027-03-10T14:30:00Z", "value": 76 },
+          { "ts": "2027-03-10T14:40:00Z", "value": 75 }, { "ts": "2027-03-10T14:50:00Z", "value": 74 },
+          { "ts": "2027-03-10T15:00:00Z", "value": 74 }
+        ]
+      }
+    },
+    "AMR-192": {
+      "motor_current": {
+        "unit": "amps",
+        "points": [
+          { "ts": "2027-03-10T13:00:00Z", "value": 4.1 }, { "ts": "2027-03-10T13:10:00Z", "value": 4.2 },
+          { "ts": "2027-03-10T13:20:00Z", "value": 4.4 }, { "ts": "2027-03-10T13:30:00Z", "value": 4.7 },
+          { "ts": "2027-03-10T13:40:00Z", "value": 5 }, { "ts": "2027-03-10T13:50:00Z", "value": 5.4 },
+          { "ts": "2027-03-10T14:00:00Z", "value": 5.8 }, { "ts": "2027-03-10T14:10:00Z", "value": 6.2 },
+          { "ts": "2027-03-10T14:20:00Z", "value": 6.6 }, { "ts": "2027-03-10T14:30:00Z", "value": 7 },
+          { "ts": "2027-03-10T14:40:00Z", "value": 7.4 }, { "ts": "2027-03-10T14:50:00Z", "value": 7.6 },
+          { "ts": "2027-03-10T15:00:00Z", "value": 7.8 }
+        ]
+      },
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2027-03-10T13:00:00Z", "value": 90 }, { "ts": "2027-03-10T13:10:00Z", "value": 88 },
+          { "ts": "2027-03-10T13:20:00Z", "value": 87 }, { "ts": "2027-03-10T13:30:00Z", "value": 85 },
+          { "ts": "2027-03-10T13:40:00Z", "value": 84 }, { "ts": "2027-03-10T13:50:00Z", "value": 82 },
+          { "ts": "2027-03-10T14:00:00Z", "value": 80 }, { "ts": "2027-03-10T14:10:00Z", "value": 79 },
+          { "ts": "2027-03-10T14:20:00Z", "value": 77 }, { "ts": "2027-03-10T14:30:00Z", "value": 75 },
+          { "ts": "2027-03-10T14:40:00Z", "value": 74 }, { "ts": "2027-03-10T14:50:00Z", "value": 72 },
+          { "ts": "2027-03-10T15:00:00Z", "value": 71 }
+        ]
+      }
+    },
+    "AMR-531": {
+      "motor_current": {
+        "unit": "amps",
+        "points": [
+          { "ts": "2027-03-10T13:00:00Z", "value": 3.9 }, { "ts": "2027-03-10T13:10:00Z", "value": 4 },
+          { "ts": "2027-03-10T13:20:00Z", "value": 4.1 }, { "ts": "2027-03-10T13:30:00Z", "value": 4 },
+          { "ts": "2027-03-10T13:40:00Z", "value": 3.9 }, { "ts": "2027-03-10T13:50:00Z", "value": 4.1 },
+          { "ts": "2027-03-10T14:00:00Z", "value": 4 }, { "ts": "2027-03-10T14:10:00Z", "value": 4.2 },
+          { "ts": "2027-03-10T14:20:00Z", "value": 4 }, { "ts": "2027-03-10T14:30:00Z", "value": 3.9 },
+          { "ts": "2027-03-10T14:40:00Z", "value": 4.1 }, { "ts": "2027-03-10T14:50:00Z", "value": 4 },
+          { "ts": "2027-03-10T15:00:00Z", "value": 4 }
+        ]
+      },
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2027-03-10T13:00:00Z", "value": 69 }, { "ts": "2027-03-10T13:10:00Z", "value": 68 },
+          { "ts": "2027-03-10T13:20:00Z", "value": 67 }, { "ts": "2027-03-10T13:30:00Z", "value": 67 },
+          { "ts": "2027-03-10T13:40:00Z", "value": 66 }, { "ts": "2027-03-10T13:50:00Z", "value": 65 },
+          { "ts": "2027-03-10T14:00:00Z", "value": 64 }, { "ts": "2027-03-10T14:10:00Z", "value": 64 },
+          { "ts": "2027-03-10T14:20:00Z", "value": 63 }, { "ts": "2027-03-10T14:30:00Z", "value": 62 },
+          { "ts": "2027-03-10T14:40:00Z", "value": 61 }, { "ts": "2027-03-10T14:50:00Z", "value": 61 },
+          { "ts": "2027-03-10T15:00:00Z", "value": 60 }
+        ]
+      }
+    },
+    "AMR-087": {
+      "motor_current": {
+        "unit": "amps",
+        "points": [
+          { "ts": "2027-03-10T13:00:00Z", "value": 0.3 }, { "ts": "2027-03-10T13:10:00Z", "value": 0.3 },
+          { "ts": "2027-03-10T13:20:00Z", "value": 0.2 }, { "ts": "2027-03-10T13:30:00Z", "value": 0.3 },
+          { "ts": "2027-03-10T13:40:00Z", "value": 0.3 }, { "ts": "2027-03-10T13:50:00Z", "value": 0.2 },
+          { "ts": "2027-03-10T14:00:00Z", "value": 0.3 }, { "ts": "2027-03-10T14:10:00Z", "value": 0.3 },
+          { "ts": "2027-03-10T14:20:00Z", "value": 0.3 }, { "ts": "2027-03-10T14:30:00Z", "value": 0.2 },
+          { "ts": "2027-03-10T14:40:00Z", "value": 0.3 }, { "ts": "2027-03-10T14:50:00Z", "value": 0.3 },
+          { "ts": "2027-03-10T15:00:00Z", "value": 0.3 }
+        ]
+      },
+      "battery": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2027-03-10T13:00:00Z", "value": 95 }, { "ts": "2027-03-10T13:10:00Z", "value": 95 },
+          { "ts": "2027-03-10T13:20:00Z", "value": 95 }, { "ts": "2027-03-10T13:30:00Z", "value": 94 },
+          { "ts": "2027-03-10T13:40:00Z", "value": 94 }, { "ts": "2027-03-10T13:50:00Z", "value": 94 },
+          { "ts": "2027-03-10T14:00:00Z", "value": 94 }, { "ts": "2027-03-10T14:10:00Z", "value": 93 },
+          { "ts": "2027-03-10T14:20:00Z", "value": 93 }, { "ts": "2027-03-10T14:30:00Z", "value": 93 },
+          { "ts": "2027-03-10T14:40:00Z", "value": 93 }, { "ts": "2027-03-10T14:50:00Z", "value": 92 },
+          { "ts": "2027-03-10T15:00:00Z", "value": 92 }
+        ]
+      }
+    },
+    "robot-telemetry": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2027-03-10T13:00:00Z", "value": 0.002 }, { "ts": "2027-03-10T13:10:00Z", "value": 0.003 },
+          { "ts": "2027-03-10T13:20:00Z", "value": 0.002 }, { "ts": "2027-03-10T13:30:00Z", "value": 0.002 },
+          { "ts": "2027-03-10T13:40:00Z", "value": 0.003 }, { "ts": "2027-03-10T13:50:00Z", "value": 0.002 },
+          { "ts": "2027-03-10T14:00:00Z", "value": 0.002 }, { "ts": "2027-03-10T14:10:00Z", "value": 0.003 },
+          { "ts": "2027-03-10T14:20:00Z", "value": 0.002 }, { "ts": "2027-03-10T14:30:00Z", "value": 0.002 },
+          { "ts": "2027-03-10T14:40:00Z", "value": 0.003 }, { "ts": "2027-03-10T14:50:00Z", "value": 0.002 },
+          { "ts": "2027-03-10T15:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2027-03-10T13:00:00Z", "value": 52 }, { "ts": "2027-03-10T13:10:00Z", "value": 50 },
+          { "ts": "2027-03-10T13:20:00Z", "value": 53 }, { "ts": "2027-03-10T13:30:00Z", "value": 51 },
+          { "ts": "2027-03-10T13:40:00Z", "value": 52 }, { "ts": "2027-03-10T13:50:00Z", "value": 50 },
+          { "ts": "2027-03-10T14:00:00Z", "value": 51 }, { "ts": "2027-03-10T14:10:00Z", "value": 53 },
+          { "ts": "2027-03-10T14:20:00Z", "value": 52 }, { "ts": "2027-03-10T14:30:00Z", "value": 51 },
+          { "ts": "2027-03-10T14:40:00Z", "value": 50 }, { "ts": "2027-03-10T14:50:00Z", "value": 52 },
+          { "ts": "2027-03-10T15:00:00Z", "value": 51 }
+        ]
+      }
+    },
+    "task-dispatcher": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2027-03-10T13:00:00Z", "value": 0.002 }, { "ts": "2027-03-10T13:10:00Z", "value": 0.003 },
+          { "ts": "2027-03-10T13:20:00Z", "value": 0.002 }, { "ts": "2027-03-10T13:30:00Z", "value": 0.002 },
+          { "ts": "2027-03-10T13:40:00Z", "value": 0.003 }, { "ts": "2027-03-10T13:50:00Z", "value": 0.002 },
+          { "ts": "2027-03-10T14:00:00Z", "value": 0.002 }, { "ts": "2027-03-10T14:10:00Z", "value": 0.003 },
+          { "ts": "2027-03-10T14:20:00Z", "value": 0.002 }, { "ts": "2027-03-10T14:30:00Z", "value": 0.002 },
+          { "ts": "2027-03-10T14:40:00Z", "value": 0.003 }, { "ts": "2027-03-10T14:50:00Z", "value": 0.002 },
+          { "ts": "2027-03-10T15:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2027-03-10T13:00:00Z", "value": 212 }, { "ts": "2027-03-10T13:10:00Z", "value": 209 },
+          { "ts": "2027-03-10T13:20:00Z", "value": 215 }, { "ts": "2027-03-10T13:30:00Z", "value": 211 },
+          { "ts": "2027-03-10T13:40:00Z", "value": 210 }, { "ts": "2027-03-10T13:50:00Z", "value": 213 },
+          { "ts": "2027-03-10T14:00:00Z", "value": 212 }, { "ts": "2027-03-10T14:10:00Z", "value": 214 },
+          { "ts": "2027-03-10T14:20:00Z", "value": 209 }, { "ts": "2027-03-10T14:30:00Z", "value": 211 },
+          { "ts": "2027-03-10T14:40:00Z", "value": 212 }, { "ts": "2027-03-10T14:50:00Z", "value": 210 },
+          { "ts": "2027-03-10T15:00:00Z", "value": 213 }
+        ]
+      }
+    },
+    "fleet-db": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2027-03-10T13:00:00Z", "value": 0.002 }, { "ts": "2027-03-10T13:10:00Z", "value": 0.003 },
+          { "ts": "2027-03-10T13:20:00Z", "value": 0.002 }, { "ts": "2027-03-10T13:30:00Z", "value": 0.002 },
+          { "ts": "2027-03-10T13:40:00Z", "value": 0.003 }, { "ts": "2027-03-10T13:50:00Z", "value": 0.002 },
+          { "ts": "2027-03-10T14:00:00Z", "value": 0.002 }, { "ts": "2027-03-10T14:10:00Z", "value": 0.003 },
+          { "ts": "2027-03-10T14:20:00Z", "value": 0.002 }, { "ts": "2027-03-10T14:30:00Z", "value": 0.002 },
+          { "ts": "2027-03-10T14:40:00Z", "value": 0.003 }, { "ts": "2027-03-10T14:50:00Z", "value": 0.002 },
+          { "ts": "2027-03-10T15:00:00Z", "value": 0.002 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2027-03-10T13:00:00Z", "value": 11 }, { "ts": "2027-03-10T13:10:00Z", "value": 12 },
+          { "ts": "2027-03-10T13:20:00Z", "value": 11 }, { "ts": "2027-03-10T13:30:00Z", "value": 13 },
+          { "ts": "2027-03-10T13:40:00Z", "value": 12 }, { "ts": "2027-03-10T13:50:00Z", "value": 11 },
+          { "ts": "2027-03-10T14:00:00Z", "value": 12 }, { "ts": "2027-03-10T14:10:00Z", "value": 12 },
+          { "ts": "2027-03-10T14:20:00Z", "value": 11 }, { "ts": "2027-03-10T14:30:00Z", "value": 13 },
+          { "ts": "2027-03-10T14:40:00Z", "value": 12 }, { "ts": "2027-03-10T14:50:00Z", "value": 12 },
+          { "ts": "2027-03-10T15:00:00Z", "value": 11 }
+        ]
+      }
+    }
+  },
+  "deploys": [{ "id": "dep-760", "service": "task-dispatcher", "version": "v2.21.0", "previous_version": "v2.20.2", "author": "eng-28", "ts": "2027-03-10T13:30:00Z", "summary": "Prefer shortest paths for robots in zone B" }],
+  "robots": [
+    { "id": "AMR-165", "zone": "A", "state": "moving", "battery_pct": 74, "error_codes": [], "position": { "x": 3, "y": 5 }, "current_task": "T-62201" },
+    { "id": "AMR-192", "zone": "B", "state": "error", "battery_pct": 71, "error_codes": ["E-MOT-118"], "position": { "x": 15, "y": 6 }, "current_task": "T-62208" },
+    { "id": "AMR-531", "zone": "B", "state": "moving", "battery_pct": 60, "error_codes": [], "position": { "x": 12, "y": 9 }, "current_task": "T-62210" },
+    { "id": "AMR-087", "zone": "B", "state": "idle", "battery_pct": 92, "error_codes": [], "position": { "x": 18, "y": 1 }, "current_task": null }
+  ],
+  "expected": {
+    "root_cause": "robot_motor_fault",
+    "culprit": { "kind": "robot", "id": "AMR-192" },
+    "key_evidence": ["log-005", "AMR-192"],
+    "explanation": "Only AMR-192's motor current climbs, from 4.1 A to 7.8 A, with rising motor temperature and E-MOT-118. AMR-531 in the same zone, on the same new paths from dep-760, stays near 4 A, so the deploy is not the cause. The faster battery drain follows from the higher current."
+  }
+}

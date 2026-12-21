@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "id": "db-exhaustion-02",
+  "title": "Shift-change traffic exhausts fleet-db connections, with heartbeat jitter noise",
+  "now": "2026-09-10T09:00:00Z",
+  "alert": {
+    "incident_id": "INC-1013",
+    "title": "inventory-api p95 latency above 1500ms",
+    "severity": "high",
+    "fired_at": "2026-09-10T08:42:00Z",
+    "target": "inventory-api",
+    "metric": "latency_p95",
+    "threshold": 1500,
+    "observed": 4800,
+    "description": "inventory-api p95 latency is above 1500ms. task-dispatcher reports slow inventory lookups."
+  },
+  "services": [
+    { "name": "inventory-api", "description": "Stock levels and shelf locations per SKU", "depends_on": ["fleet-db"] },
+    { "name": "task-dispatcher", "description": "Assigns pick tasks to robots", "depends_on": ["fleet-db", "inventory-api"] },
+    { "name": "report-worker", "description": "Builds daily CSV exports", "depends_on": ["fleet-db"] },
+    { "name": "fleet-db", "description": "PostgreSQL database for tasks, inventory and robot state (max_connections 200)", "depends_on": [] }
+  ],
+  "logs": [
+    { "id": "log-001", "ts": "2026-09-10T06:30:12Z", "service": "report-worker", "level": "info", "message": "Starting report-worker v1.8.3" },
+    { "id": "log-002", "ts": "2026-09-10T07:05:40Z", "service": "fleet-db", "level": "info", "message": "Autovacuum finished on table inventory_items in 1.9s" },
+    { "id": "log-003", "ts": "2026-09-10T07:58:00Z", "service": "task-dispatcher", "level": "info", "message": "Shift change: 48 robots moved from idle to active" },
+    { "id": "log-004", "ts": "2026-09-10T08:12:09Z", "service": "task-dispatcher", "level": "warn", "message": "Robot heartbeat jitter up to 2.1s in zone B" },
+    { "id": "log-005", "ts": "2026-09-10T08:21:17Z", "service": "fleet-db", "level": "warn", "message": "Connection count 180 of max_connections 200 (90%)" },
+    { "id": "log-006", "ts": "2026-09-10T08:33:50Z", "service": "inventory-api", "level": "warn", "message": "Slow request GET /items/SKU-41877 took 1840ms" },
+    { "id": "log-007", "ts": "2026-09-10T08:38:02Z", "service": "fleet-db", "level": "error", "message": "FATAL: sorry, too many clients already" },
+    { "id": "log-008", "ts": "2026-09-10T08:39:45Z", "service": "inventory-api", "level": "error", "message": "Timed out acquiring DB connection after 5000ms (pool 50/50 in use)" },
+    { "id": "log-009", "ts": "2026-09-10T08:41:10Z", "service": "task-dispatcher", "level": "warn", "message": "Inventory lookup failed for SKU-55102: upstream timeout" },
+    { "id": "log-010", "ts": "2026-09-10T08:44:29Z", "service": "report-worker", "level": "error", "message": "Could not connect to fleet-db: too many clients already" },
+    { "id": "log-011", "ts": "2026-09-10T08:51:03Z", "service": "fleet-db", "level": "error", "message": "FATAL: sorry, too many clients already" },
+    { "id": "log-012", "ts": "2026-09-10T08:55:36Z", "service": "inventory-api", "level": "error", "message": "Timed out acquiring DB connection after 5000ms (pool 50/50 in use)" }
+  ],
+  "metrics": {
+    "inventory-api": {
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-09-10T07:00:00Z", "value": 180 }, { "ts": "2026-09-10T07:10:00Z", "value": 185 },
+          { "ts": "2026-09-10T07:20:00Z", "value": 190 }, { "ts": "2026-09-10T07:30:00Z", "value": 182 },
+          { "ts": "2026-09-10T07:40:00Z", "value": 195 }, { "ts": "2026-09-10T07:50:00Z", "value": 210 },
+          { "ts": "2026-09-10T08:00:00Z", "value": 260 }, { "ts": "2026-09-10T08:10:00Z", "value": 420 },
+          { "ts": "2026-09-10T08:20:00Z", "value": 780 }, { "ts": "2026-09-10T08:30:00Z", "value": 1350 },
+          { "ts": "2026-09-10T08:40:00Z", "value": 2900 }, { "ts": "2026-09-10T08:50:00Z", "value": 4300 },
+          { "ts": "2026-09-10T09:00:00Z", "value": 4800 }
+        ]
+      },
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-09-10T07:00:00Z", "value": 0.002 }, { "ts": "2026-09-10T07:10:00Z", "value": 0.002 },
+          { "ts": "2026-09-10T07:20:00Z", "value": 0.003 }, { "ts": "2026-09-10T07:30:00Z", "value": 0.002 },
+          { "ts": "2026-09-10T07:40:00Z", "value": 0.002 }, { "ts": "2026-09-10T07:50:00Z", "value": 0.003 },
+          { "ts": "2026-09-10T08:00:00Z", "value": 0.004 }, { "ts": "2026-09-10T08:10:00Z", "value": 0.006 },
+          { "ts": "2026-09-10T08:20:00Z", "value": 0.012 }, { "ts": "2026-09-10T08:30:00Z", "value": 0.03 },
+          { "ts": "2026-09-10T08:40:00Z", "value": 0.09 }, { "ts": "2026-09-10T08:50:00Z", "value": 0.14 },
+          { "ts": "2026-09-10T09:00:00Z", "value": 0.16 }
+        ]
+      },
+      "request_rate": {
+        "unit": "req/s",
+        "points": [
+          { "ts": "2026-09-10T07:00:00Z", "value": 40 }, { "ts": "2026-09-10T07:10:00Z", "value": 42 },
+          { "ts": "2026-09-10T07:20:00Z", "value": 41 }, { "ts": "2026-09-10T07:30:00Z", "value": 43 },
+          { "ts": "2026-09-10T07:40:00Z", "value": 45 }, { "ts": "2026-09-10T07:50:00Z", "value": 52 },
+          { "ts": "2026-09-10T08:00:00Z", "value": 78 }, { "ts": "2026-09-10T08:10:00Z", "value": 85 },
+          { "ts": "2026-09-10T08:20:00Z", "value": 88 }, { "ts": "2026-09-10T08:30:00Z", "value": 90 },
+          { "ts": "2026-09-10T08:40:00Z", "value": 91 }, { "ts": "2026-09-10T08:50:00Z", "value": 92 },
+          { "ts": "2026-09-10T09:00:00Z", "value": 90 }
+        ]
+      }
+    },
+    "fleet-db": {
+      "db_connections": {
+        "unit": "count",
+        "points": [
+          { "ts": "2026-09-10T07:00:00Z", "value": 82 }, { "ts": "2026-09-10T07:10:00Z", "value": 85 },
+          { "ts": "2026-09-10T07:20:00Z", "value": 88 }, { "ts": "2026-09-10T07:30:00Z", "value": 90 },
+          { "ts": "2026-09-10T07:40:00Z", "value": 96 }, { "ts": "2026-09-10T07:50:00Z", "value": 110 },
+          { "ts": "2026-09-10T08:00:00Z", "value": 135 }, { "ts": "2026-09-10T08:10:00Z", "value": 158 },
+          { "ts": "2026-09-10T08:20:00Z", "value": 176 }, { "ts": "2026-09-10T08:30:00Z", "value": 192 },
+          { "ts": "2026-09-10T08:40:00Z", "value": 200 }, { "ts": "2026-09-10T08:50:00Z", "value": 200 },
+          { "ts": "2026-09-10T09:00:00Z", "value": 200 }
+        ]
+      },
+      "cpu": {
+        "unit": "pct",
+        "points": [
+          { "ts": "2026-09-10T07:00:00Z", "value": 22 }, { "ts": "2026-09-10T07:10:00Z", "value": 23 },
+          { "ts": "2026-09-10T07:20:00Z", "value": 22 }, { "ts": "2026-09-10T07:30:00Z", "value": 24 },
+          { "ts": "2026-09-10T07:40:00Z", "value": 25 }, { "ts": "2026-09-10T07:50:00Z", "value": 28 },
+          { "ts": "2026-09-10T08:00:00Z", "value": 34 }, { "ts": "2026-09-10T08:10:00Z", "value": 38 },
+          { "ts": "2026-09-10T08:20:00Z", "value": 41 }, { "ts": "2026-09-10T08:30:00Z", "value": 43 },
+          { "ts": "2026-09-10T08:40:00Z", "value": 44 }, { "ts": "2026-09-10T08:50:00Z", "value": 45 },
+          { "ts": "2026-09-10T09:00:00Z", "value": 44 }
+        ]
+      },
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-09-10T07:00:00Z", "value": 0 }, { "ts": "2026-09-10T07:10:00Z", "value": 0 },
+          { "ts": "2026-09-10T07:20:00Z", "value": 0 }, { "ts": "2026-09-10T07:30:00Z", "value": 0 },
+          { "ts": "2026-09-10T07:40:00Z", "value": 0 }, { "ts": "2026-09-10T07:50:00Z", "value": 0 },
+          { "ts": "2026-09-10T08:00:00Z", "value": 0 }, { "ts": "2026-09-10T08:10:00Z", "value": 0 },
+          { "ts": "2026-09-10T08:20:00Z", "value": 0 }, { "ts": "2026-09-10T08:30:00Z", "value": 0.01 },
+          { "ts": "2026-09-10T08:40:00Z", "value": 0.07 }, { "ts": "2026-09-10T08:50:00Z", "value": 0.09 },
+          { "ts": "2026-09-10T09:00:00Z", "value": 0.08 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-09-10T07:00:00Z", "value": 8 }, { "ts": "2026-09-10T07:10:00Z", "value": 9 },
+          { "ts": "2026-09-10T07:20:00Z", "value": 8 }, { "ts": "2026-09-10T07:30:00Z", "value": 9 },
+          { "ts": "2026-09-10T07:40:00Z", "value": 9 }, { "ts": "2026-09-10T07:50:00Z", "value": 10 },
+          { "ts": "2026-09-10T08:00:00Z", "value": 11 }, { "ts": "2026-09-10T08:10:00Z", "value": 12 },
+          { "ts": "2026-09-10T08:20:00Z", "value": 13 }, { "ts": "2026-09-10T08:30:00Z", "value": 13 },
+          { "ts": "2026-09-10T08:40:00Z", "value": 14 }, { "ts": "2026-09-10T08:50:00Z", "value": 14 },
+          { "ts": "2026-09-10T09:00:00Z", "value": 13 }
+        ]
+      }
+    },
+    "task-dispatcher": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-09-10T07:00:00Z", "value": 0.003 }, { "ts": "2026-09-10T07:10:00Z", "value": 0.003 },
+          { "ts": "2026-09-10T07:20:00Z", "value": 0.002 }, { "ts": "2026-09-10T07:30:00Z", "value": 0.003 },
+          { "ts": "2026-09-10T07:40:00Z", "value": 0.003 }, { "ts": "2026-09-10T07:50:00Z", "value": 0.003 },
+          { "ts": "2026-09-10T08:00:00Z", "value": 0.004 }, { "ts": "2026-09-10T08:10:00Z", "value": 0.005 },
+          { "ts": "2026-09-10T08:20:00Z", "value": 0.008 }, { "ts": "2026-09-10T08:30:00Z", "value": 0.015 },
+          { "ts": "2026-09-10T08:40:00Z", "value": 0.032 }, { "ts": "2026-09-10T08:50:00Z", "value": 0.041 },
+          { "ts": "2026-09-10T09:00:00Z", "value": 0.044 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-09-10T07:00:00Z", "value": 220 }, { "ts": "2026-09-10T07:10:00Z", "value": 225 },
+          { "ts": "2026-09-10T07:20:00Z", "value": 218 }, { "ts": "2026-09-10T07:30:00Z", "value": 222 },
+          { "ts": "2026-09-10T07:40:00Z", "value": 230 }, { "ts": "2026-09-10T07:50:00Z", "value": 238 },
+          { "ts": "2026-09-10T08:00:00Z", "value": 260 }, { "ts": "2026-09-10T08:10:00Z", "value": 310 },
+          { "ts": "2026-09-10T08:20:00Z", "value": 420 }, { "ts": "2026-09-10T08:30:00Z", "value": 560 },
+          { "ts": "2026-09-10T08:40:00Z", "value": 780 }, { "ts": "2026-09-10T08:50:00Z", "value": 880 },
+          { "ts": "2026-09-10T09:00:00Z", "value": 910 }
+        ]
+      }
+    },
+    "report-worker": {
+      "error_rate": {
+        "unit": "ratio",
+        "points": [
+          { "ts": "2026-09-10T07:00:00Z", "value": 0 }, { "ts": "2026-09-10T07:10:00Z", "value": 0 },
+          { "ts": "2026-09-10T07:20:00Z", "value": 0 }, { "ts": "2026-09-10T07:30:00Z", "value": 0 },
+          { "ts": "2026-09-10T07:40:00Z", "value": 0 }, { "ts": "2026-09-10T07:50:00Z", "value": 0 },
+          { "ts": "2026-09-10T08:00:00Z", "value": 0 }, { "ts": "2026-09-10T08:10:00Z", "value": 0 },
+          { "ts": "2026-09-10T08:20:00Z", "value": 0 }, { "ts": "2026-09-10T08:30:00Z", "value": 0 },
+          { "ts": "2026-09-10T08:40:00Z", "value": 0.04 }, { "ts": "2026-09-10T08:50:00Z", "value": 0.06 },
+          { "ts": "2026-09-10T09:00:00Z", "value": 0.05 }
+        ]
+      },
+      "latency_p95": {
+        "unit": "ms",
+        "points": [
+          { "ts": "2026-09-10T07:00:00Z", "value": 1521 }, { "ts": "2026-09-10T07:10:00Z", "value": 1504 },
+          { "ts": "2026-09-10T07:20:00Z", "value": 1540 }, { "ts": "2026-09-10T07:30:00Z", "value": 1542 },
+          { "ts": "2026-09-10T07:40:00Z", "value": 1564 }, { "ts": "2026-09-10T07:50:00Z", "value": 1424 },
+          { "ts": "2026-09-10T08:00:00Z", "value": 1502 }, { "ts": "2026-09-10T08:10:00Z", "value": 1536 },
+          { "ts": "2026-09-10T08:20:00Z", "value": 1461 }, { "ts": "2026-09-10T08:30:00Z", "value": 1431 },
+          { "ts": "2026-09-10T08:40:00Z", "value": 1495 }, { "ts": "2026-09-10T08:50:00Z", "value": 1563 },
+          { "ts": "2026-09-10T09:00:00Z", "value": 1496 }
+        ]
+      }
+    }
+  },
+  "deploys": [{ "id": "dep-036", "service": "report-worker", "version": "v1.8.3", "previous_version": "v1.8.2", "author": "eng-09", "ts": "2026-09-10T06:30:00Z", "summary": "Fix CSV header typo in daily export" }],
+  "robots": [
+    { "id": "AMR-360", "zone": "A", "state": "moving", "battery_pct": 83, "error_codes": [], "position": { "x": 5, "y": 11 }, "current_task": "T-40211" },
+    { "id": "AMR-070", "zone": "B", "state": "moving", "battery_pct": 71, "error_codes": [], "position": { "x": 14, "y": 3 }, "current_task": "T-40235" },
+    { "id": "AMR-048", "zone": "C", "state": "charging", "battery_pct": 35, "error_codes": [], "position": { "x": 27, "y": 0 }, "current_task": null }
+  ],
+  "expected": {
+    "root_cause": "db_connection_exhaustion",
+    "culprit": { "kind": "service", "id": "fleet-db" },
+    "key_evidence": ["log-007", "log-008"],
+    "explanation": "Traffic rises with the shift change and fleet-db reaches max_connections (200) at 08:40. inventory-api times out waiting for a pooled connection. fleet-db CPU stays low, and the only deploy (dep-036) is two hours earlier and unrelated."
+  }
+}

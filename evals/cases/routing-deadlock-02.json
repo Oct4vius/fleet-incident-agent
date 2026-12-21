@@ -1,0 +1,47 @@
+{
+  "case_version": 1,
+  "id": "routing-deadlock-02",
+  "scenario": "routing-deadlock-02",
+  "tags": [
+    "golden",
+    "variant"
+  ],
+  "description": "Same story as routing-deadlock-01; slow inventory-api requests are noise.",
+  "acceptable_actions": [
+    {
+      "action": "restart_service",
+      "target": "route-planner"
+    },
+    {
+      "action": "dispatch_technician",
+      "target": "AMR-326"
+    },
+    {
+      "action": "dispatch_technician",
+      "target": "AMR-452"
+    },
+    {
+      "action": "dispatch_technician",
+      "target": "AMR-756"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    },
+    {
+      "action": "scale_up",
+      "target": null
+    }
+  ],
+  "required_tools": [
+    "query_logs",
+    [
+      "list_robots",
+      "get_robot_status"
+    ]
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}

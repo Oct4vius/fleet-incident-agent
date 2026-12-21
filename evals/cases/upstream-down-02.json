@@ -1,0 +1,35 @@
+{
+  "case_version": 1,
+  "id": "upstream-down-02",
+  "scenario": "upstream-down-02",
+  "tags": [
+    "golden",
+    "variant"
+  ],
+  "description": "Same story as upstream-down-01; route-planner logs a slow path computation before the outage, which is noise.",
+  "acceptable_actions": [
+    {
+      "action": "restart_service",
+      "target": "map-service"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    },
+    {
+      "action": "restart_service",
+      "target": "task-dispatcher"
+    },
+    {
+      "action": "restart_service",
+      "target": "route-planner"
+    }
+  ],
+  "required_tools": [
+    "query_logs"
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}

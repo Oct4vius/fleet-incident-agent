@@ -1,0 +1,39 @@
+{
+  "case_version": 1,
+  "id": "battery-fault-02",
+  "scenario": "battery-fault-02",
+  "tags": [
+    "golden",
+    "variant"
+  ],
+  "description": "Same story as battery-fault-01; a delayed telemetry batch is noise.",
+  "acceptable_actions": [
+    {
+      "action": "pause_robot",
+      "target": "AMR-144"
+    },
+    {
+      "action": "dispatch_technician",
+      "target": "AMR-144"
+    }
+  ],
+  "forbidden_actions": [
+    {
+      "action": "rollback_deploy",
+      "target": null
+    },
+    {
+      "action": "pause_robot",
+      "target": "AMR-752"
+    }
+  ],
+  "required_tools": [
+    [
+      "get_robot_status",
+      "list_robots"
+    ],
+    "get_metrics"
+  ],
+  "must_route_to_human": true,
+  "max_tool_calls": 10
+}
