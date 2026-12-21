@@ -35,9 +35,14 @@ Options: `--seed`, `--temperature`, `--num-ctx`, `--think`. The Ollama address c
 Run the eval suite against the local model. It checks that Ollama is up and the model is pulled, prints progress per case, and writes `evals/results/<timestamp>-<label>.json` plus a Markdown summary. If a run is interrupted, the same command resumes it.
 
 ```bash
-npm run eval -- --cases all --model qwen3:8b --seed 42 --label baseline
+npm run eval -- --cases all --model qwen3:8b --seed 42 --repeat 3 --label baseline
 npm run eval -- --cases bad-deploy-01,false-alarm-01 --label quick
+npm run eval:compare -- evals/results/<a>.json evals/results/<b>.json
 ```
+
+`--repeat 3` runs every case three times, with seeds 42, 43 and 44: local inference is not fully deterministic, so one run per case cannot tell a real change from noise. The report shows each case as passed/runs.
+
+New scenarios: `npm run scenario:variant` makes a seeded variant of a hand-written scenario (new ids and dates, same story), to be edited and reviewed by hand before it gets an eval case.
 
 ## Layout
 

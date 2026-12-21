@@ -62,5 +62,7 @@ Run from the repo root. Node 26 (`.nvmrc`). Add commands here as they come to ex
 - Typecheck: `npm run typecheck`
 - Lint: `npm run lint`
 - Run one incident (writes `traces/<run>.json`): `npm run incident -- --scenario <id>` (needs Ollama + model), or add `--provider scripted --script fixtures/scripts/bad-deploy-01.demo.json` for no model
-- Eval (needs Ollama + model; resumes if interrupted): `npm run eval -- --cases all --model qwen3:8b --seed 42 --label <label>`
+- Eval (needs Ollama + model; resumes if interrupted): `npm run eval -- --cases all --model qwen3:8b --seed 42 --repeat 3 --label <label>`
+- Compare two eval results: `npm run eval:compare -- evals/results/<a>.json evals/results/<b>.json [--out <file.md>]`
+- Generate a scenario variant to edit by hand: `npm run scenario:variant -- --base <id> --id <new-id> --incident INC-xxxx --seed <n> --title "<title>"`
 - Run the whole stack: TBD (M5)
