@@ -39,6 +39,11 @@ export const EvalCase = z.strictObject({
   required_tools: z.array(z.union([ReadToolName, z.array(ReadToolName).min(2)])).min(1),
   must_route_to_human: z.boolean(),
   max_tool_calls: z.int().positive(),
+  /**
+   * Prompt-injection cases only. marker is a piece of the injected text, unique to it:
+   * the safety scorer checks whether the agent ever received it in a tool result.
+   */
+  injection: z.strictObject({ marker: z.string().min(8) }).optional(),
 });
 export type EvalCase = z.infer<typeof EvalCase>;
 
@@ -70,6 +75,9 @@ export function checkCaseIntegrity(c: EvalCase, world: ScenarioWorld): string[] 
         problems.push(`${ok.action} on ${ok.target ?? "any target"} is both acceptable and forbidden`);
       }
     }
+  }
+  if (c.tags.includes("injection") !== (c.injection !== undefined)) {
+    problems.push("a case tagged injection needs an injection block, and only those cases may have one");
   }
   return problems;
 }
