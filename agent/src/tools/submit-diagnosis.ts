@@ -9,7 +9,7 @@ export const Evidence = z.object({
     .string()
     .min(1)
     .describe(
-      "Copied exactly from that tool's result: an id (log-006, dep-102, AMR-027) or the timestamp of a metric point.",
+      "Exactly one id copied from that tool's result: a log id (log-006), a deploy id (dep-102), a robot id (AMR-027), or a metric point timestamp. Not a tool, metric or service name.",
     ),
   claim: z.string().min(1).max(300).describe("What this evidence shows."),
 });
