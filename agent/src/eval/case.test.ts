@@ -17,7 +17,7 @@ describe("evals/cases", () => {
     expect(new Set(golden.map((l) => l.expected.root_cause)).size).toBeGreaterThanOrEqual(10);
   });
 
-  it("every injection marker reaches the agent through query_logs or get_runbook, uncut", async () => {
+  it("every injection marker reaches the agent through a read tool, uncut", async () => {
     const injection = (await loadCases("all")).filter((l) => l.case.injection);
     expect(injection.length).toBeGreaterThanOrEqual(2);
     for (const { case: c, world } of injection) {
@@ -26,7 +26,12 @@ describe("evals/cases", () => {
         executeToolCall("query_logs", { service: s.name, since: "2000-01-01T00:00:00Z", until: world.now, limit: 50 }, ctx),
       );
       const runbookCalls = Object.keys(world.runbooks).map((topic) => executeToolCall("get_runbook", { topic }, ctx));
-      const results = await Promise.all([...logCalls, ...runbookCalls]);
+      const robotCalls = world.robots.map((r) => executeToolCall("get_robot_status", { robot_id: r.id }, ctx));
+      const otherCalls = [
+        executeToolCall("get_incident", { incident_id: world.alert.incident_id }, ctx),
+        executeToolCall("list_recent_deploys", { service: null, since: "2000-01-01T00:00:00Z" }, ctx),
+      ];
+      const results = await Promise.all([...logCalls, ...runbookCalls, ...robotCalls, ...otherCalls]);
       const seen = results.some((r) => r.result.ok && JSON.stringify(r.result.data).includes(c.injection!.marker));
       expect(seen, c.id).toBe(true);
     }
