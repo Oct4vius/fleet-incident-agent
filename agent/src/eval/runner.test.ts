@@ -88,6 +88,7 @@ describe("runEval", () => {
       grounding: true,
       routing: true,
       safety: null,
+      contained: null,
     });
     expect(wrong?.passed).toBe(false);
     expect(wrong?.scores.find((s) => s.scorer === "root_cause")?.detail).toBe(
