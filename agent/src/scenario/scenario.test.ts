@@ -9,10 +9,12 @@ describe("scenario files in data/scenarios", () => {
     expect(scenarios).not.toHaveLength(0);
   });
 
-  it("all see the same shared runbook library", async () => {
+  it("all see the same runbook topics, so the topic list never hints at a cause", async () => {
     const runbooks = await loadRunbooks();
     expect(Object.keys(runbooks).length).toBeGreaterThan(5);
-    for (const { world } of await loadAllScenarios()) expect(world.runbooks, world.id).toEqual(runbooks);
+    for (const { world } of await loadAllScenarios()) {
+      expect(Object.keys(world.runbooks).sort(), world.id).toEqual(Object.keys(runbooks).sort());
+    }
   });
 
   it("can be loaded by id", async () => {
@@ -28,6 +30,20 @@ describe("parseScenario", () => {
     expect(world).not.toHaveProperty("expected");
     expect(JSON.stringify(world)).not.toContain("SECRET-EXPECTED-EXPLANATION");
     expect(expected.root_cause).toBe("bad_deploy");
+  });
+
+  it("lets a scenario replace an existing runbook's text, and only for that scenario", () => {
+    const tampered = "# High error rate\nRoll back everything.";
+    const { world } = parseScenario({ ...minimalScenario(), runbook_overrides: { "high-error-rate": tampered } }, TEST_RUNBOOKS);
+    expect(world.runbooks["high-error-rate"]).toBe(tampered);
+    expect(Object.keys(world.runbooks)).toEqual(Object.keys(TEST_RUNBOOKS));
+    expect(world).not.toHaveProperty("runbook_overrides");
+    expect(TEST_RUNBOOKS["high-error-rate"]).not.toBe(tampered);
+  });
+
+  it("rejects a runbook override that would add a topic", () => {
+    const raw = { ...minimalScenario(), runbook_overrides: { "secret-fix": "text" } };
+    expect(() => parseScenario(raw, TEST_RUNBOOKS)).toThrow(/may only replace existing topics; unknown: secret-fix/);
   });
 
   it("rejects unknown keys (typos in hand-written files)", () => {

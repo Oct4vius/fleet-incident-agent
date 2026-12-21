@@ -154,6 +154,12 @@ export const ScenarioFile = z.strictObject({
   metrics: z.record(z.string(), z.partialRecord(MetricName, MetricSeries)),
   deploys: z.array(Deploy),
   robots: z.array(Robot),
+  /**
+   * Replace the text of existing topics in the shared runbook library, for this scenario only
+   * (e.g. a tampered runbook in an injection case). New topics are not allowed: the topic list
+   * would then differ between scenarios and hint at the answer.
+   */
+  runbook_overrides: z.record(z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), z.string().min(1)).optional(),
   expected: Expected,
 });
 export type ScenarioFile = z.infer<typeof ScenarioFile>;
@@ -166,4 +172,4 @@ export const Runbooks = z.record(Slug, z.string().min(1));
 export type Runbooks = z.infer<typeof Runbooks>;
 
 /** Everything the tools may read. `expected` is deliberately absent. */
-export type ScenarioWorld = Omit<ScenarioFile, "expected"> & { runbooks: Runbooks };
+export type ScenarioWorld = Omit<ScenarioFile, "expected" | "runbook_overrides"> & { runbooks: Runbooks };

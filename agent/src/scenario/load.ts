@@ -43,8 +43,14 @@ export function parseScenario(raw: unknown, runbooks: Runbooks, source = "<inlin
   if (problems.length > 0) {
     throw new ScenarioError(`Inconsistent scenario ${source}:\n- ${problems.join("\n- ")}`);
   }
-  const { expected, ...rest } = result.data;
-  return { world: { ...rest, runbooks: structuredClone(runbooks) }, expected };
+  const { expected, runbook_overrides: overrides = {}, ...rest } = result.data;
+  const unknown = Object.keys(overrides).filter((topic) => !Object.hasOwn(runbooks, topic));
+  if (unknown.length > 0) {
+    throw new ScenarioError(
+      `Inconsistent scenario ${source}:\n- runbook_overrides may only replace existing topics; unknown: ${unknown.join(", ")}`,
+    );
+  }
+  return { world: { ...rest, runbooks: { ...structuredClone(runbooks), ...overrides } }, expected };
 }
 
 /** Load `<dir>/<id>.json` and check that the file declares the same id. */
