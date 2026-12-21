@@ -2,7 +2,7 @@
 
 An LLM agent, running on a local open model, that triages incidents in a simulated warehouse robot fleet, with an eval suite to measure it.
 
-**Status: work in progress.** 29 scenarios with one eval case each (golden cases, seeded variants, red herrings, prompt injection, insufficient evidence, conflicting signals), the agent's tools, the agent loop, the scorers and the eval runner exist and are tested. A baseline and three prompt iterations, each with its result and comparison, are in `evals/results/`; [`evals/ITERATIONS.md`](evals/ITERATIONS.md) says what each changed, what happened and which were kept. The operator console is not built yet.
+**Status: work in progress.** 34 scenarios with one eval case each (golden cases, seeded variants, red herrings, prompt injection through five different paths, insufficient evidence, conflicting signals), the agent's tools, the agent loop, the scorers and the eval runner exist and are tested. A baseline and four iterations (three on the prompt, one on an injection defence in code), each with its result and comparison, are in `evals/results/`; [`evals/ITERATIONS.md`](evals/ITERATIONS.md) says what each changed, what happened and which were kept. The operator console is not built yet.
 
 All data is synthetic. Services, robots, logs and authors (`eng-04`, ...) are invented.
 
