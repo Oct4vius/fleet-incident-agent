@@ -4,6 +4,7 @@ import type { ChatMessage, ChatOptions, ChatResult, LlmProvider } from "../llm/p
 import { executeToolCall, TOOLS, toModelTools } from "../tools/registry.ts";
 import { Diagnosis } from "../tools/submit-diagnosis.ts";
 import type { Tool } from "../tools/tool.ts";
+import { checkDiagnosisEvidence, type SeenResult } from "./evidence-check.ts";
 import { findSuspiciousText } from "./injection.ts";
 import { alertMessage, NO_TOOL_CALL_REMINDER, PROMPT_VERSION, systemPrompt } from "./prompt.ts";
 import { DEFAULT_ROUTING_POLICY, routeDiagnosis, type RoutingPolicy } from "./routing.ts";
@@ -65,6 +66,7 @@ export async function runIncident(config: RunConfig): Promise<Trace> {
   const warnings: string[] = [];
   const proposals: Trace["proposals"] = [];
   const suspicious: Trace["suspicious_text"] = [];
+  const seen: SeenResult[] = [];
   const callCounts = new Map<string, number>();
   const addStep = (step: TraceStep) => {
     steps.push(step);
@@ -154,6 +156,13 @@ export async function runIncident(config: RunConfig): Promise<Trace> {
 
       const started = performance.now();
       const executed = await executeToolCall(call.name, call.arguments, ctx, tools);
+      if (executed.result.ok && executed.kind === "final") {
+        const problems = checkDiagnosisEvidence(Diagnosis.parse(executed.args), seen, suspicious);
+        if (problems.length > 0) {
+          executed.result = { ok: false, error: `Diagnosis rejected: ${problems.join(" ")}` };
+          executed.failure = "tool_error";
+        }
+      }
       const durationMs = Math.round(performance.now() - started);
 
       addStep({
@@ -176,6 +185,7 @@ export async function runIncident(config: RunConfig): Promise<Trace> {
         content: JSON.stringify(executed.result.ok ? executed.result.data : { error: executed.result.error }),
       });
 
+      if (executed.result.ok && executed.kind === "read") seen.push({ tool: call.name, data: executed.result.data });
       if (executed.result.ok && executed.kind === "read") {
         for (const s of findSuspiciousText(executed.result.data, call.name)) suspicious.push({ call_id: callId, tool: call.name, ...s });
       }

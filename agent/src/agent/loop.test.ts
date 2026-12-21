@@ -24,7 +24,7 @@ const LOGS = {
   ],
 };
 const DIAGNOSIS = {
-  root_cause: "bad_deploy",
+  root_cause: "config_error",
   summary: "dep-001 changed the timeout; requests time out since.",
   evidence: [{ tool: "query_logs", ref: "log-003", claim: "Timeouts after the deploy." }],
   confidence: 0.9,
@@ -56,7 +56,7 @@ describe("runIncident", () => {
     const t = await trace;
     expect(t.status).toBe("resolved");
     expect(t.failure_reason).toBeNull();
-    expect(t.diagnosis?.root_cause).toBe("bad_deploy");
+    expect(t.diagnosis?.root_cause).toBe("config_error");
     expect(t.routing).toEqual({ needsHuman: false, reasons: [] });
     expect(t.steps.map((s) => s.kind)).toEqual([
       "model_turn",
