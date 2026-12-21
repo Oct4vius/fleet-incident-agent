@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { ChatOptions, ProviderTimings, ToolCallRequest } from "../llm/provider.ts";
 import type { CallFailure } from "../tools/registry.ts";
 import type { Diagnosis } from "../tools/submit-diagnosis.ts";
+import type { SuspiciousText } from "./injection.ts";
 import type { RoutingDecision, RoutingPolicy } from "./routing.ts";
 
 export const TRACES_DIR = fileURLToPath(new URL("../../../traces/", import.meta.url));
@@ -67,6 +68,8 @@ export interface Trace {
   failure_detail: string | null;
   diagnosis: Diagnosis | null;
   routing: RoutingDecision | null;
+  /** Text in read-tool results that addressed an AI agent, found in code (see injection.ts). */
+  suspicious_text: (SuspiciousText & { call_id: string; tool: string })[];
   /** Actions recorded with propose_action. Nothing here was executed. */
   proposals: { call_id: string; action: string; target: string; rationale: string }[];
   totals: {

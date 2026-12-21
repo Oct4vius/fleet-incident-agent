@@ -83,6 +83,7 @@ export function fakeTrace(overrides: Partial<Trace> = {}): Trace {
     failure_detail: diagnosis ? null : "No diagnosis after 12 turns",
     diagnosis,
     routing,
+    suspicious_text: [],
     proposals: [],
     totals: {
       turns: 3,

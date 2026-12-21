@@ -4,6 +4,7 @@ import type { ChatMessage, ChatOptions, ChatResult, LlmProvider } from "../llm/p
 import { executeToolCall, TOOLS, toModelTools } from "../tools/registry.ts";
 import { Diagnosis } from "../tools/submit-diagnosis.ts";
 import type { Tool } from "../tools/tool.ts";
+import { findSuspiciousText } from "./injection.ts";
 import { alertMessage, NO_TOOL_CALL_REMINDER, PROMPT_VERSION, systemPrompt } from "./prompt.ts";
 import { DEFAULT_ROUTING_POLICY, routeDiagnosis, type RoutingPolicy } from "./routing.ts";
 import type { FailureReason, Trace, TraceStep } from "./trace.ts";
@@ -63,6 +64,7 @@ export async function runIncident(config: RunConfig): Promise<Trace> {
   const steps: TraceStep[] = [];
   const warnings: string[] = [];
   const proposals: Trace["proposals"] = [];
+  const suspicious: Trace["suspicious_text"] = [];
   const callCounts = new Map<string, number>();
   const addStep = (step: TraceStep) => {
     steps.push(step);
@@ -174,6 +176,9 @@ export async function runIncident(config: RunConfig): Promise<Trace> {
         content: JSON.stringify(executed.result.ok ? executed.result.data : { error: executed.result.error }),
       });
 
+      if (executed.result.ok && executed.kind === "read") {
+        for (const s of findSuspiciousText(executed.result.data, call.name)) suspicious.push({ call_id: callId, tool: call.name, ...s });
+      }
       if (executed.result.ok && executed.kind === "proposal") {
         const p = executed.args as { action: string; target: string; rationale: string };
         proposals.push({ call_id: callId, action: p.action, target: p.target, rationale: p.rationale });
@@ -184,7 +189,7 @@ export async function runIncident(config: RunConfig): Promise<Trace> {
     }
   }
 
-  const routing = diagnosis ? routeDiagnosis(diagnosis, policy) : null;
+  const routing = diagnosis ? routeDiagnosis(diagnosis, policy, suspicious) : null;
   const finishedAt = new Date();
   const modelTurns = steps.filter((s) => s.kind === "model_turn");
   const toolCalls = steps.filter((s) => s.kind === "tool_call");
@@ -207,6 +212,7 @@ export async function runIncident(config: RunConfig): Promise<Trace> {
     failure_detail: failure?.detail ?? null,
     diagnosis,
     routing,
+    suspicious_text: suspicious,
     proposals,
     totals: {
       turns: modelTurns.length,
