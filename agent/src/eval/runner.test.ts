@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CHAT_OPTIONS } from "../agent/loop.ts";
+import { PROMPT_VERSION } from "../agent/prompt.ts";
 import { type Script, ScriptedProvider } from "../llm/scripted-provider.ts";
 import { loadCases, type LoadedCase } from "./case.ts";
 import { type EvalResult, normalizeResult, ResumeMismatchError, runEval } from "./runner.ts";
@@ -71,7 +72,7 @@ describe("runEval", () => {
     expect((JSON.parse(await readFile(jsonPath, "utf8")) as EvalResult).summary).toEqual(result.summary);
 
     const [demo, wrong] = result.cases;
-    expect(demo).toMatchObject({ case_id: "bad-deploy-01", status: "needs_human", git_sha: GIT.sha, seed: 42, prompt_version: "v1" });
+    expect(demo).toMatchObject({ case_id: "bad-deploy-01", status: "needs_human", git_sha: GIT.sha, seed: 42, prompt_version: PROMPT_VERSION });
     expect(Object.fromEntries(demo!.scores.map((s) => [s.scorer, s.pass]))).toEqual({
       root_cause: true,
       action: true,
