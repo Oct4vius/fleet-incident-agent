@@ -5,9 +5,10 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CHAT_OPTIONS } from "../agent/loop.ts";
 import { PROMPT_VERSION } from "../agent/prompt.ts";
+import { LlmError, type LlmProvider } from "../llm/provider.ts";
 import { type Script, ScriptedProvider } from "../llm/scripted-provider.ts";
 import { loadCases, type LoadedCase } from "./case.ts";
-import { type EvalResult, normalizeResult, ResumeMismatchError, runEval } from "./runner.ts";
+import { type EvalResult, normalizeResult, ProviderUnavailableError, ResumeMismatchError, runEval } from "./runner.ts";
 
 const DEMO = fileURLToPath(new URL("../../fixtures/scripts/bad-deploy-01.demo.json", import.meta.url));
 const GIT = { sha: "0123456789abcdef", dirty: false };
@@ -36,6 +37,13 @@ const wrongAnswer = () =>
       },
     ],
   });
+
+/** A provider whose every call fails, like Ollama when it is not running. */
+const unreachable = (): LlmProvider => ({
+  name: "scripted",
+  model: "scripted-demo",
+  chat: () => Promise.reject(new LlmError("Cannot reach the model")),
+});
 
 async function setup() {
   const cases = await loadCases("bad-deploy-01,config-error-01");
@@ -112,6 +120,16 @@ describe("runEval", () => {
     expect(requested).toEqual(["bad-deploy-01", "config-error-01"]);
     expect(result.cases.map((c) => c.case_id)).toEqual(["bad-deploy-01", "config-error-01"]);
     expect(await readdir(dir)).not.toContain("test.partial.json");
+  });
+
+  it("stops without scoring when the model is unreachable, and resumes later", async () => {
+    const { base, dir } = await setup();
+    const down = { ...base, providerFor: (c: LoadedCase) => (c.case.id === "bad-deploy-01" ? base.providerFor(c) : unreachable()) };
+    await expect(runEval(down)).rejects.toThrow(ProviderUnavailableError);
+    await expect(runEval(down)).rejects.toThrow(/config-error-01 #1: .*1 runs are saved/);
+    expect(await readdir(dir)).toEqual(["test.partial.json"]);
+    const { result } = await runEval(base);
+    expect(result.cases.map((c) => c.status)).not.toContain("failed");
   });
 
   it("refuses to resume with different settings unless told to start fresh", async () => {

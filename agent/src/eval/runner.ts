@@ -116,6 +116,12 @@ interface Partial {
 
 export class ResumeMismatchError extends Error {}
 
+/**
+ * The model could not be reached or answered with an error. That is infrastructure, not agent
+ * behaviour, so the run is not scored: the eval stops and the same command resumes it.
+ */
+export class ProviderUnavailableError extends Error {}
+
 export interface EvalRunConfig {
   label: string;
   cases: LoadedCase[];
@@ -286,6 +292,12 @@ export async function runEval(config: EvalRunConfig): Promise<{ result: EvalResu
         routingPolicy,
         onStep: config.onStep,
       });
+      if (trace.failure_reason === "provider_error") {
+        throw new ProviderUnavailableError(
+          `${loaded.case.id} #${repetition}: ${trace.failure_detail ?? "provider error"}. ` +
+            `${done.length} runs are saved; run the same command again to resume.`,
+        );
+      }
       const traceFile =
         config.tracesDir === null ? null : relative(REPO_ROOT, await writeTrace(trace, config.tracesDir)).replaceAll("\\", "/");
       const result = toCaseResult(loaded, trace, header, traceFile, repetition);
