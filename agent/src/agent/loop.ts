@@ -34,8 +34,14 @@ export interface RunConfig {
   limits?: Limits;
   routingPolicy?: RoutingPolicy;
   tools?: readonly Tool[];
+  /** Use this run id instead of generating one, so a caller can follow the run while it is going. */
+  runId?: string;
   /** Called after every step, for live progress output. */
   onStep?: (step: TraceStep) => void;
+}
+
+export function newRunId(scenarioId: string, at: Date = new Date()): string {
+  return `${at.toISOString().replace(/[:.]/g, "-")}-${scenarioId}-${randomUUID().slice(0, 8)}`;
 }
 
 /** Same arguments in a different key order are the same call. */
@@ -196,7 +202,7 @@ export async function runIncident(config: RunConfig): Promise<Trace> {
 
   return {
     trace_version: 1,
-    run_id: `${startedAt.toISOString().replace(/[:.]/g, "-")}-${config.scenarioId}-${randomUUID().slice(0, 8)}`,
+    run_id: config.runId ?? newRunId(config.scenarioId, startedAt),
     scenario_id: config.scenarioId,
     incident_id: config.incidentId,
     started_at: startedAt.toISOString(),
