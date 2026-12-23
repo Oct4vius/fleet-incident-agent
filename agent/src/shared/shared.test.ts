@@ -1,4 +1,4 @@
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -17,6 +17,12 @@ describe("json-file", () => {
     const missing = join(tmpdir(), "does-not-exist-12345.json");
     expect(await readJsonFileIfExists(missing)).toBeNull();
     await expect(readJsonFile(missing)).rejects.toThrow();
+  });
+
+  it("still throws when a file exists but is not valid JSON", async () => {
+    const path = join(await mkdtemp(join(tmpdir(), "json-")), "bad.json");
+    await writeFile(path, "{ not json", "utf8");
+    await expect(readJsonFileIfExists(path)).rejects.toThrow(SyntaxError);
   });
 });
 

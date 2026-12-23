@@ -5,9 +5,15 @@ export async function readJsonFile(path: string): Promise<unknown> {
   return JSON.parse(await readFile(path, "utf8")) as unknown;
 }
 
-/** Parse a JSON file, or null if it does not exist or cannot be read. */
+/** Parse a JSON file, or null if it cannot be read. A file that exists but is not valid JSON still throws. */
 export async function readJsonFileIfExists(path: string): Promise<unknown> {
-  return readJsonFile(path).catch(() => null);
+  let text: string;
+  try {
+    text = await readFile(path, "utf8");
+  } catch {
+    return null;
+  }
+  return JSON.parse(text) as unknown;
 }
 
 /** The one layout every JSON file in the repo uses: two-space indent and a final newline. */
