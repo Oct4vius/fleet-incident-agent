@@ -28,6 +28,16 @@ The brief is local-only and gitignored on purpose: never commit it. If it is mis
 - Make small, focused commits.
 - Explain each technical decision in 2-3 lines, naming the alternative you rejected and why.
 
+## Code design: SOLID and DRY
+
+- Single responsibility: one module, class or function does one job. Split long functions by what they decide, not by line count.
+- Open/closed: add behaviour by adding a rule, scorer, tool or provider to a list, not by editing a switch in the caller.
+- Liskov: every implementation of an interface (`LlmProvider`, `FleetData`, `Tool`) must work wherever the interface is used, tests included.
+- Interface segregation: depend on the narrowest type that does the job (`Pick<>`, small interfaces), not on a whole module.
+- Dependency inversion: core logic takes its dependencies as parameters (providers, stores, directories, clocks); only `cli/` entry points wire real ones.
+- DRY: each piece of knowledge has one source of truth (schemas, enums, ids, file layouts, error messages). Extract a helper the second time the same logic appears, not the first time two lines look alike.
+- Do not abstract ahead of need. A refactor must not change behaviour: what the model reads (prompt, tool schemas and descriptions, error messages) stays byte for byte the same unless the change is a measured iteration.
+
 ## Closing a milestone
 
 - Check the milestone's "Done when" criterion by running it, and show the output.
@@ -64,5 +74,6 @@ Run from the repo root. Node 26 (`.nvmrc`). Add commands here as they come to ex
 - Run one incident (writes `traces/<run>.json`): `npm run incident -- --scenario <id>` (needs Ollama + model), or add `--provider scripted --script fixtures/scripts/bad-deploy-01.demo.json` for no model
 - Eval (needs Ollama + model; resumes if interrupted): `npm run eval -- --cases all --model qwen3:8b --seed 42 --repeat 3 --label <label>`
 - Compare two eval results: `npm run eval:compare -- evals/results/<a>.json evals/results/<b>.json [--out <file.md>]`
+- Start the console API (http://127.0.0.1:3000/api): `npm run serve`
 - Generate a scenario variant to edit by hand: `npm run scenario:variant -- --base <id> --id <new-id> --incident INC-xxxx --seed <n> --title "<title>"`
 - Run the whole stack: TBD (M5)
