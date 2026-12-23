@@ -75,5 +75,7 @@ Run from the repo root. Node 26 (`.nvmrc`). Add commands here as they come to ex
 - Eval (needs Ollama + model; resumes if interrupted): `npm run eval -- --cases all --model qwen3:8b --seed 42 --repeat 3 --label <label>`
 - Compare two eval results: `npm run eval:compare -- evals/results/<a>.json evals/results/<b>.json [--out <file.md>]`
 - Start the console API (http://127.0.0.1:3000/api): `npm run serve`
+- Start the console in dev mode (http://localhost:5173, proxies /api to the API above): `npm run web`
+- Record one real run per case of an eval result for the console to replay without a model: `npm run record-runs -- --result evals/results/<file>.json`
 - Generate a scenario variant to edit by hand: `npm run scenario:variant -- --base <id> --id <new-id> --incident INC-xxxx --seed <n> --title "<title>"`
 - Run the whole stack: TBD (M5)
