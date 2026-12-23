@@ -3,13 +3,15 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { RESULTS_DIR } from "../eval/runner.ts";
-import { DEFAULT_OLLAMA_HOST, OllamaProvider } from "../llm/ollama-provider.ts";
+import { RESULTS_DIR } from "../eval/result-files.ts";
 import { ScriptedProvider } from "../llm/scripted-provider.ts";
 import { loadAllScenarios } from "../scenario/load.ts";
 import { buildApp } from "../server/app.ts";
+import { NotFoundError } from "../server/errors.ts";
 import { EvalStore } from "../server/evals.ts";
-import { INCIDENTS_DIR, IncidentStore, NotFoundError } from "../server/incidents.ts";
+import { INCIDENTS_DIR, IncidentStore } from "../server/incidents.ts";
+import { errorMessage } from "../shared/text.ts";
+import { ollamaFromEnv } from "./common.ts";
 import { DEFAULT_MODEL } from "./defaults.ts";
 
 /** Recorded transcripts of real runs, one per scenario: <scenario-id>.json. */
@@ -17,7 +19,6 @@ const RECORDINGS_DIR = fileURLToPath(new URL("../../fixtures/recordings/", impor
 
 const port = Number.parseInt(process.env.PORT ?? "3000", 10);
 const host = process.env.HOST ?? "127.0.0.1";
-const ollamaHost = process.env.OLLAMA_HOST ?? DEFAULT_OLLAMA_HOST;
 const model = process.env.MODEL ?? DEFAULT_MODEL;
 
 const scenarios = await loadAllScenarios();
@@ -30,16 +31,16 @@ const app = buildApp({
   scenarios: () => Promise.resolve(scenarios),
   recordings,
   providerFor: async (kind, scenarioId) => {
-    if (kind === "ollama") return new OllamaProvider({ model, host: ollamaHost });
+    if (kind === "ollama") return ollamaFromEnv(model);
     if (!(await recordings()).has(scenarioId)) throw new NotFoundError(`No recording for ${scenarioId}; use the local model.`);
     return ScriptedProvider.fromFile(join(RECORDINGS_DIR, `${scenarioId}.json`));
   },
   ollamaStatus: async () => {
     try {
-      await new OllamaProvider({ model, host: ollamaHost }).checkReady();
+      await ollamaFromEnv(model).checkReady();
       return { reachable: true, model, detail: null };
     } catch (err) {
-      return { reachable: false, model, detail: err instanceof Error ? err.message : String(err) };
+      return { reachable: false, model, detail: errorMessage(err) };
     }
   },
   logger: true,

@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { newRunId, runIncident } from "../agent/loop.ts";
@@ -7,15 +7,20 @@ import { FixtureData } from "../fleet/fixture-data.ts";
 import type { LlmProvider } from "../llm/provider.ts";
 import type { LoadedScenario } from "../scenario/load.ts";
 import type { Alert } from "../scenario/schema.ts";
+import { readJsonFileIfExists, writeJsonFile } from "../shared/json-file.ts";
+import { errorMessage } from "../shared/text.ts";
 import type { Decision, IncidentDetail, IncidentSummary, ProviderKind } from "./api-types.ts";
+import { ConflictError, NotFoundError } from "./errors.ts";
 
 /** Runs started from the console. Kept apart from traces/, where eval runs write hundreds of traces. */
 export const INCIDENTS_DIR = fileURLToPath(new URL("../../../incidents/", import.meta.url));
 
-export class ConflictError extends Error {}
-export class NotFoundError extends Error {}
-
 const RUN_ID = /^[\w.-]+$/;
+
+/** The files of one incident are <run_id><suffix>. writeTrace names the trace <run_id>.json. */
+const TRACE = ".json";
+const META = ".meta.json";
+const DECISION = ".decision.json";
 
 /** What is stored next to each trace so the list can show the alert and the provider without guessing. */
 interface Meta {
@@ -67,7 +72,7 @@ export class IncidentStore {
     this.current = (async () => {
       try {
         await mkdir(this.#dir, { recursive: true });
-        await this.#writeJson(`${runId}.meta.json`, meta);
+        await this.#writeJson(runId, META, meta);
         const trace = await runIncident({
           provider,
           fleet: new FixtureData(world),
@@ -79,7 +84,7 @@ export class IncidentStore {
         await writeTrace(trace, this.#dir);
       } catch (err) {
         // runIncident turns model and provider failures into a failed trace; reaching here is a bug.
-        await this.#writeJson(`${runId}.meta.json`, { ...meta, error: err instanceof Error ? err.message : String(err) });
+        await this.#writeJson(runId, META, { ...meta, error: errorMessage(err) });
       } finally {
         this.#running = null;
       }
@@ -89,7 +94,7 @@ export class IncidentStore {
 
   async list(): Promise<IncidentSummary[]> {
     const files = await readdir(this.#dir).catch(() => [] as string[]);
-    const ids = files.filter((f) => f.endsWith(".meta.json")).map((f) => f.slice(0, -".meta.json".length));
+    const ids = files.filter((f) => f.endsWith(META)).map((f) => f.slice(0, -META.length));
     const all = await Promise.all(ids.map((id) => this.get(id).then((d) => d.summary)));
     return all.sort((a, b) => b.started_at.localeCompare(a.started_at));
   }
@@ -97,10 +102,10 @@ export class IncidentStore {
   async get(runId: string): Promise<IncidentDetail> {
     if (!RUN_ID.test(runId)) throw new NotFoundError(`No incident ${runId}`);
     const running = this.#running?.meta.run_id === runId ? this.#running : null;
-    const meta = running?.meta ?? (await this.#readJson<Meta>(`${runId}.meta.json`));
+    const meta = running?.meta ?? (await this.#readJson<Meta>(runId, META));
     if (!meta) throw new NotFoundError(`No incident ${runId}`);
-    const trace = running ? null : await this.#readJson<Trace>(`${runId}.json`);
-    const decision = await this.#readJson<Decision>(`${runId}.decision.json`);
+    const trace = running ? null : await this.#readJson<Trace>(runId, TRACE);
+    const decision = await this.#readJson<Decision>(runId, DECISION);
     const status = trace ? trace.status : meta.error ? "failed" : "running";
     return {
       summary: {
@@ -139,18 +144,15 @@ export class IncidentStore {
       decided_by: "local-operator",
       executed: false,
     };
-    await this.#writeJson(`${runId}.decision.json`, record);
+    await this.#writeJson(runId, DECISION, record);
     return record;
   }
 
-  async #readJson<T>(name: string): Promise<T | null> {
-    return readFile(join(this.#dir, name), "utf8").then(
-      (text) => JSON.parse(text) as T,
-      () => null,
-    );
+  async #readJson<T>(runId: string, suffix: string): Promise<T | null> {
+    return (await readJsonFileIfExists(join(this.#dir, `${runId}${suffix}`))) as T | null;
   }
 
-  async #writeJson(name: string, value: unknown): Promise<void> {
-    await writeFile(join(this.#dir, name), `${JSON.stringify(value, null, 2)}\n`, "utf8");
+  #writeJson(runId: string, suffix: string, value: unknown): Promise<void> {
+    return writeJsonFile(join(this.#dir, `${runId}${suffix}`), value);
   }
 }

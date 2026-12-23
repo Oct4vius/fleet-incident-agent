@@ -3,12 +3,13 @@ import * as z from "zod";
 import type { LlmProvider } from "../llm/provider.ts";
 import type { LoadedScenario } from "../scenario/load.ts";
 import type { HealthResponse, ProviderKind, ScenarioSummary } from "./api-types.ts";
+import { ConflictError, NotFoundError } from "./errors.ts";
 import type { EvalStore } from "./evals.ts";
-import { ConflictError, type IncidentStore, NotFoundError } from "./incidents.ts";
+import type { IncidentStore } from "./incidents.ts";
 
 export interface AppDeps {
-  incidents: IncidentStore;
-  evals: EvalStore;
+  incidents: Pick<IncidentStore, "list" | "start" | "get" | "decide">;
+  evals: Pick<EvalStore, "list" | "get" | "compare">;
   scenarios: () => Promise<LoadedScenario[]>;
   /** Scenario ids that have a recorded transcript. */
   recordings: () => Promise<Set<string>>;

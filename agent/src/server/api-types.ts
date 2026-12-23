@@ -1,7 +1,7 @@
 // Shapes the HTTP API returns. The web console imports these as types only.
 import type { Trace, TraceStep } from "../agent/trace.ts";
 import type { Comparison } from "../eval/compare.ts";
-import type { EvalResult, Summary } from "../eval/runner.ts";
+import type { EvalResult, Summary } from "../eval/result.ts";
 import type { Alert } from "../scenario/schema.ts";
 
 export type ProviderKind = "ollama" | "recorded";
