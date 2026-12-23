@@ -1,12 +1,11 @@
 import { mkdir } from "node:fs/promises";
-import { relative } from "node:path";
-import { fileURLToPath } from "node:url";
 import { DEFAULT_LIMITS, runIncident, type Limits } from "../agent/loop.ts";
 import { PROMPT_VERSION } from "../agent/prompt.ts";
 import { DEFAULT_ROUTING_POLICY, type RoutingPolicy } from "../agent/routing.ts";
 import { writeTrace, type Trace, type TraceStep } from "../agent/trace.ts";
 import { FixtureData } from "../fleet/fixture-data.ts";
 import type { ChatOptions, LlmProvider } from "../llm/provider.ts";
+import { repoRelative } from "../shared/paths.ts";
 import type { LoadedCase } from "./case.ts";
 import { PartialRunFile } from "./partial-run.ts";
 import { type CaseResult, type EvalResult, type GitInfo, type RunHeader, toCaseResult } from "./result.ts";
@@ -15,7 +14,6 @@ import { summarize } from "./summary.ts";
 
 export { ResumeMismatchError } from "./partial-run.ts";
 
-const REPO_ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
 /**
  * The model could not be reached or answered with an error. That is infrastructure, not agent
@@ -78,7 +76,7 @@ async function runOnce(
 /** Where the trace was written, relative to the repo root with forward slashes, or null when traces are off. */
 async function saveTrace(trace: Trace, tracesDir: string | null | undefined): Promise<string | null> {
   if (tracesDir === null) return null;
-  return relative(REPO_ROOT, await writeTrace(trace, tracesDir)).replaceAll("\\", "/");
+  return repoRelative(await writeTrace(trace, tracesDir));
 }
 
 /** Results in case_ids order, repetitions ascending within a case. */

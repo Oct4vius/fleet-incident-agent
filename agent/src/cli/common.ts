@@ -1,4 +1,5 @@
 // What every CLI entry point shares: how it fails, the chat-option flags, and wiring the local model.
+import { resolve } from "node:path";
 import { DEFAULT_CHAT_OPTIONS } from "../agent/loop.ts";
 import type { ChatOptions } from "../llm/provider.ts";
 import { DEFAULT_OLLAMA_HOST, OllamaProvider } from "../llm/ollama-provider.ts";
@@ -9,6 +10,9 @@ export function fail(message: string): never {
   console.error(`error: ${message}`);
   process.exit(1);
 }
+
+/** A path the user typed. npm runs workspace scripts from agent/, so resolve it against where the command was typed. */
+export const userPath = (path: string): string => resolve(process.env.INIT_CWD ?? process.cwd(), path);
 
 /** For promise .catch(): fail with the error's message. */
 export const failWith = (err: unknown): never => fail(errorMessage(err));
