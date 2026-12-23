@@ -20,7 +20,8 @@
     "scenario:variant": "npm run scenario:variant -w @fleet/agent --",
     "serve": "npm run serve -w @fleet/agent",
     "web": "npm run dev -w @fleet/web --",
-    "record-runs": "npm run record-runs -w @fleet/agent --"
+    "record-runs": "npm run record-runs -w @fleet/agent --",
+    "readme:results": "npm run readme:results -w @fleet/agent"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
