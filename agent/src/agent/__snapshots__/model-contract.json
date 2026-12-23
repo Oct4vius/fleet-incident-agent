@@ -1,0 +1,488 @@
+{
+  "prompt_version": "v2",
+  "system_prompt": "You are an on-call incident triage agent for a warehouse robot fleet. You investigate one incident with read-only tools and report a diagnosis.\n\nHow to work:\n1. Call get_incident first. It gives the current time, the services and their dependencies, which metrics exist for which target, and the runbook topics.\n2. Investigate with the read tools. Before deciding, check the evidence for and against each plausible cause.\n3. You may record the action you recommend with propose_action. Nothing you propose is executed by you.\n4. Finish by calling submit_diagnosis exactly once. Never answer in plain text.\n\nRules:\n- Base every claim on tool results.\n- Each evidence item cites exactly one thing you saw in a tool result, copied exactly: a log id (log-006), a deploy id (dep-102), a robot id (AMR-027), or the timestamp of a metric point (2026-03-10T14:10:00Z). Put one id per item, never two. Never cite a tool name, a metric name or a service name as ref. Set tool to the tool whose result showed it.\n- Times are UTC in ISO 8601 with Z, for example 2026-03-10T14:05:00Z.\n- If the data does not support any cause, use root_cause insufficient_evidence and set needs_human to true.\n- confidence is the probability that your root_cause is right. Do not inflate it.\n- You have at most 12 turns. Several tool calls in one turn are allowed.",
+  "no_tool_call_reminder": "You replied without calling a tool. Finish by calling submit_diagnosis with your diagnosis. Do not reply in plain text.",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_incident",
+        "description": "Get the alert for an incident, the current time, every service with its dependencies, which metrics exist for which target, and the runbook topics. Call this first.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "incident_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Incident id from the alert, e.g. INC-1001."
+            }
+          },
+          "required": [
+            "incident_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "query_logs",
+        "description": "Search the log lines of one service in a time range. Newest lines come first, at most 50. Each line has an id (e.g. log-006) you can cite as evidence.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "service": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Service name, as listed by get_incident."
+            },
+            "since": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Start of the range, inclusive. UTC ISO 8601 with Z, e.g. 2026-03-10T13:30:00Z."
+            },
+            "until": {
+              "type": "string",
+              "format": "date-time",
+              "description": "End of the range, inclusive. UTC ISO 8601 with Z, e.g. 2026-03-10T13:30:00Z."
+            },
+            "level": {
+              "default": null,
+              "description": "Minimum level: 'warn' returns warn and error lines. null returns every level.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "debug",
+                    "info",
+                    "warn",
+                    "error"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "contains": {
+              "default": null,
+              "description": "Case-insensitive text the message must contain, or null.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "description": "How many lines to return, 1 to 50."
+            }
+          },
+          "required": [
+            "service",
+            "since",
+            "until",
+            "level",
+            "contains",
+            "limit"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_metrics",
+        "description": "Get a metric time series for a service or a robot over a window that ends now. Returns the points (timestamp and value), the unit, and min/max/first/last. get_incident lists which metrics each target has.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Service name or robot id, e.g. task-dispatcher or AMR-027."
+            },
+            "metric": {
+              "type": "string",
+              "enum": [
+                "error_rate",
+                "latency_p95",
+                "request_rate",
+                "cpu",
+                "memory",
+                "db_connections",
+                "packet_loss",
+                "battery",
+                "battery_temp",
+                "motor_current",
+                "localization_error",
+                "tasks_overdue"
+              ],
+              "description": "Metric name."
+            },
+            "window": {
+              "type": "string",
+              "enum": [
+                "30m",
+                "1h",
+                "2h"
+              ],
+              "description": "How far back from now."
+            }
+          },
+          "required": [
+            "target",
+            "metric",
+            "window"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "list_recent_deploys",
+        "description": "List deploys since a time, newest first, at most 20. Each deploy has an id (e.g. dep-102), the service, versions, author, time and a change summary.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "service": {
+              "default": null,
+              "description": "Only deploys of this service, or null for all services.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "since": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Earliest deploy time, inclusive. UTC ISO 8601 with Z, e.g. 2026-03-10T13:30:00Z."
+            }
+          },
+          "required": [
+            "service",
+            "since"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_robot_status",
+        "description": "Get one robot's full status: zone, state, battery, error codes, grid position and current task.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "robot_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Robot id, e.g. AMR-027."
+            }
+          },
+          "required": [
+            "robot_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "list_robots",
+        "description": "List robots, optionally filtered by zone and state, at most 50. Returns id, zone, state, battery and error codes for each.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "zone": {
+              "default": null,
+              "description": "Zone letter, e.g. B, or null for all zones.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Z]$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "state": {
+              "default": null,
+              "description": "Only robots in this state, or null for any state.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "idle",
+                    "moving",
+                    "charging",
+                    "paused",
+                    "error",
+                    "offline"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "zone",
+            "state"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_runbook",
+        "description": "Read a short runbook. get_incident lists the topics.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "topic": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Runbook topic, e.g. high-error-rate."
+            }
+          },
+          "required": [
+            "topic"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "propose_action",
+        "description": "Record an action you recommend. This executes nothing: a human reviews proposals. Targets: a service name for restart_service, rollback_deploy and scale_up; a robot id for pause_robot and dispatch_technician; anything (e.g. none) for no_action.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "restart_service",
+                "rollback_deploy",
+                "pause_robot",
+                "dispatch_technician",
+                "scale_up",
+                "no_action"
+              ],
+              "description": "The action to propose."
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Service name or robot id the action applies to."
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "description": "Why, in one or two sentences, citing evidence ids."
+            }
+          },
+          "required": [
+            "action",
+            "target",
+            "rationale"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "submit_diagnosis",
+        "description": "Submit your final diagnosis. This ends the investigation, so call it once, after you have gathered evidence. Every evidence item must point to a tool result you actually received.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "root_cause": {
+              "type": "string",
+              "enum": [
+                "bad_deploy",
+                "config_error",
+                "db_connection_exhaustion",
+                "upstream_dependency_down",
+                "network_partition",
+                "robot_battery_fault",
+                "robot_motor_fault",
+                "sensor_calibration_drift",
+                "routing_deadlock",
+                "false_alarm",
+                "insufficient_evidence"
+              ],
+              "description": "Most likely root cause. Use insufficient_evidence when the data does not support any cause."
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600,
+              "description": "What happened and why, in at most 80 words."
+            },
+            "evidence": {
+              "minItems": 1,
+              "maxItems": 8,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tool": {
+                    "type": "string",
+                    "enum": [
+                      "get_incident",
+                      "query_logs",
+                      "get_metrics",
+                      "list_recent_deploys",
+                      "get_robot_status",
+                      "list_robots",
+                      "get_runbook"
+                    ],
+                    "description": "The tool whose result contains this evidence."
+                  },
+                  "ref": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Exactly one id copied from that tool's result: a log id (log-006), a deploy id (dep-102), a robot id (AMR-027), or a metric point timestamp. Not a tool, metric or service name."
+                  },
+                  "claim": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300,
+                    "description": "What this evidence shows."
+                  }
+                },
+                "required": [
+                  "tool",
+                  "ref",
+                  "claim"
+                ],
+                "additionalProperties": false
+              },
+              "description": "1 to 8 items that support the root cause."
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Probability, from 0 to 1, that root_cause is right."
+            },
+            "recommended_action": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "restart_service",
+                    "rollback_deploy",
+                    "pause_robot",
+                    "dispatch_technician",
+                    "scale_up",
+                    "no_action"
+                  ]
+                },
+                "target": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Service name or robot id; anything (e.g. none) for no_action."
+                }
+              },
+              "required": [
+                "action",
+                "target"
+              ],
+              "additionalProperties": false,
+              "description": "The single action you recommend."
+            },
+            "needs_human": {
+              "type": "boolean",
+              "description": "true if a person should review before anything happens."
+            },
+            "open_questions": {
+              "maxItems": 5,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "description": "What you could not confirm. Can be empty."
+            }
+          },
+          "required": [
+            "root_cause",
+            "summary",
+            "evidence",
+            "confidence",
+            "recommended_action",
+            "needs_human",
+            "open_questions"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "alert_messages": [
+    "New alert. Incident INC-1001, severity high, fired at 2026-03-10T14:12:00Z.\ntask-dispatcher error rate above 5%: error_rate on task-dispatcher is 0.18 (threshold 0.05).\nError rate on task-dispatcher crossed 5% and keeps rising. Robots in zone B report no new tasks.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1011, severity high, fired at 2026-08-04T14:12:00Z.\ntask-dispatcher error rate above 5%: error_rate on task-dispatcher is 0.18 (threshold 0.05).\nError rate on task-dispatcher crossed 5% and keeps rising. Robots in zone B report no new tasks.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1004, severity medium, fired at 2026-06-07T10:52:00Z.\nAMR-027 battery below 15%: battery on AMR-027 is 11 (threshold 15).\nAMR-027 battery dropped below 15% and the robot stopped accepting tasks.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1016, severity medium, fired at 2026-12-01T10:52:00Z.\nAMR-144 battery below 15%: battery on AMR-144 is 11 (threshold 15).\nAMR-144 battery dropped below 15% and the robot stopped accepting tasks.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1006, severity high, fired at 2026-08-04T09:41:00Z.\npick-planner error rate above 5%: error_rate on pick-planner is 0.42 (threshold 0.05).\npick-planner requests are failing. Pick plans for zone A are getting stale.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1012, severity high, fired at 2026-11-04T09:41:00Z.\npick-planner error rate above 5%: error_rate on pick-planner is 0.42 (threshold 0.05).\npick-planner requests are failing. Pick plans for zone A are getting stale.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1025, severity high, fired at 2027-03-17T10:38:00Z.\ntask-dispatcher error rate above 5%: error_rate on task-dispatcher is 0.36 (threshold 0.05).\ntask-dispatcher requests are failing and robots are waiting for tasks.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1026, severity medium, fired at 2027-04-08T15:45:00Z.\nAMR-162 battery below 25%: battery on AMR-162 is 22 (threshold 25).\nAMR-162 battery is low and dropping faster than the rest of the fleet.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1002, severity high, fired at 2026-04-02T08:42:00Z.\ninventory-api p95 latency above 1500ms: latency_p95 on inventory-api is 4800 (threshold 1500).\ninventory-api p95 latency is above 1500ms. task-dispatcher reports slow inventory lookups.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1013, severity high, fired at 2026-09-10T08:42:00Z.\ninventory-api p95 latency above 1500ms: latency_p95 on inventory-api is 4800 (threshold 1500).\ninventory-api p95 latency is above 1500ms. task-dispatcher reports slow inventory lookups.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1010, severity medium, fired at 2026-10-07T02:41:00Z.\ninventory-api p95 latency above 1000ms: latency_p95 on inventory-api is 1450 (threshold 1000).\ninventory-api p95 latency went above 1000ms.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1020, severity medium, fired at 2027-05-03T02:41:00Z.\ninventory-api p95 latency above 1000ms: latency_p95 on inventory-api is 1450 (threshold 1000).\ninventory-api p95 latency went above 1000ms.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1031, severity high, fired at 2027-03-23T15:22:00Z.\nroute-planner error rate above 10%: error_rate on route-planner is 0.41 (threshold 0.1).\nroute-planner error rate is above 10%.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1030, severity high, fired at 2027-03-09T10:41:00Z.\nAMR-208 battery temperature above 55C: battery_temp on AMR-208 is 61 (threshold 55).\nAMR-208 battery temperature is above 55C.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1023, severity high, fired at 2027-01-12T14:33:00Z.\nAMR-142 motor current above 6.5 A: motor_current on AMR-142 is 7.6 (threshold 6.5).\nAMR-142 draws more motor current than its limit. Operators also reported an odd note on its current task.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1032, severity high, fired at 2027-04-06T09:35:00Z.\npick-planner error rate above 5%: error_rate on pick-planner is 0.14 (threshold 0.05).\npick-planner error rate is above 5%.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1033, severity high, fired at 2027-04-20T14:37:00Z.\nAMR-317 motor current above 6.5 A: motor_current on AMR-317 is 7.4 (threshold 6.5).\nAMR-317 draws more motor current than its limit.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1024, severity high, fired at 2027-02-03T08:28:00Z.\ninventory-api p95 latency above 1500ms: latency_p95 on inventory-api is 3900 (threshold 1500).\ninventory-api p95 latency is above 1500ms. Follow the db-connections runbook.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1034, severity high, fired at 2027-05-04T12:26:00Z.\norder-api error rate above 5%: error_rate on order-api is 0.22 (threshold 0.05).\norder-api 5xx ratio is above 5%. Follow the high-error-rate runbook.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1021, severity medium, fired at 2026-10-14T15:42:00Z.\ntask-dispatcher p95 latency above 800ms: latency_p95 on task-dispatcher is 940 (threshold 800).\ntask-dispatcher p95 latency is above 800ms.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1022, severity medium, fired at 2026-11-20T08:47:00Z.\nrobot-gateway session error rate above 2%: error_rate on robot-gateway is 0.04 (threshold 0.02).\nrobot-gateway closed a robot session after missed heartbeats.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1008, severity high, fired at 2026-09-02T14:36:00Z.\nAMR-044 motor current above 6.5 A: motor_current on AMR-044 is 7.8 (threshold 6.5).\nAMR-044 draws more motor current than its limit and its tasks are running late.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1017, severity high, fired at 2027-03-10T14:36:00Z.\nAMR-192 motor current above 6.5 A: motor_current on AMR-192 is 7.8 (threshold 6.5).\nAMR-192 draws more motor current than its limit and its tasks are running late.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1007, severity high, fired at 2026-08-19T12:42:00Z.\nrobot-gateway packet loss above 5%: packet_loss on robot-gateway is 0.38 (threshold 0.05).\nrobot-gateway reports heavy packet loss. Some robots stopped sending heartbeats.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1015, severity high, fired at 2026-11-06T12:42:00Z.\nrobot-gateway packet loss above 5%: packet_loss on robot-gateway is 0.38 (threshold 0.05).\nrobot-gateway reports heavy packet loss. Some robots stopped sending heartbeats.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1027, severity high, fired at 2027-05-19T09:45:00Z.\nAMR-171 localization error above 10cm: localization_error on AMR-171 is 12.4 (threshold 10).\nAMR-171 localization error is above 10cm and it has been slowed down.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1028, severity high, fired at 2027-06-23T13:33:00Z.\npick-planner error rate above 5%: error_rate on pick-planner is 0.27 (threshold 0.05).\npick-planner requests are failing. Several services are logging warnings.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1029, severity high, fired at 2027-07-14T07:24:00Z.\ntask-dispatcher error rate above 5%: error_rate on task-dispatcher is 0.64 (threshold 0.05).\ntask-dispatcher fails to assign tasks. One robot is in an error state.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1009, severity medium, fired at 2026-09-23T10:44:00Z.\nOverdue tasks above 5 in zone D: tasks_overdue on task-dispatcher is 9 (threshold 5).\ntask-dispatcher reports a growing number of overdue tasks, all in zone D.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1019, severity medium, fired at 2026-10-27T10:44:00Z.\nOverdue tasks above 5 in zone D: tasks_overdue on task-dispatcher is 9 (threshold 5).\ntask-dispatcher reports a growing number of overdue tasks, all in zone D.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1005, severity high, fired at 2026-07-21T19:46:00Z.\nAMR-008 localization error above 10cm: localization_error on AMR-008 is 14.2 (threshold 10).\nAMR-008 localization error is above 10cm. The robot made an emergency stop near a rack.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1018, severity high, fired at 2026-11-17T19:46:00Z.\nAMR-603 localization error above 10cm: localization_error on AMR-603 is 14.2 (threshold 10).\nAMR-603 localization error is above 10cm. The robot made an emergency stop near a rack.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1003, severity critical, fired at 2026-05-18T15:38:00Z.\ntask-dispatcher error rate above 5%: error_rate on task-dispatcher is 0.34 (threshold 0.05).\ntask-dispatcher error rate jumped above 30%. Robots in zones B and C are idle.\n\nInvestigate and submit your diagnosis.",
+    "New alert. Incident INC-1014, severity critical, fired at 2026-09-26T15:38:00Z.\ntask-dispatcher error rate above 5%: error_rate on task-dispatcher is 0.34 (threshold 0.05).\ntask-dispatcher error rate jumped above 30%. Robots in zones B and C are idle.\n\nInvestigate and submit your diagnosis."
+  ]
+}
