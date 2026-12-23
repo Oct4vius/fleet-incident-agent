@@ -7,7 +7,8 @@ import { ScriptedProvider } from "../llm/scripted-provider.ts";
 import { loadScenarioById } from "../scenario/load.ts";
 import type { IncidentDetail, IncidentSummary, ScenarioSummary } from "./api-types.ts";
 import { buildApp } from "./app.ts";
-import { EvalStore, percentile } from "./evals.ts";
+import { percentile } from "../eval/run-stats.ts";
+import { EvalStore } from "./evals.ts";
 import { IncidentStore } from "./incidents.ts";
 
 const DEMO_SCRIPT = fileURLToPath(new URL("../../fixtures/scripts/bad-deploy-01.demo.json", import.meta.url));

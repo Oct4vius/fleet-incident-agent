@@ -2,6 +2,7 @@
 import type { Trace, TraceStep } from "../agent/trace.ts";
 import type { Comparison } from "../eval/compare.ts";
 import type { EvalResult, Summary } from "../eval/result.ts";
+import type { RunStats } from "../eval/run-stats.ts";
 import type { Alert } from "../scenario/schema.ts";
 
 export type ProviderKind = "ollama" | "recorded";
@@ -69,12 +70,10 @@ export interface EvalFileSummary {
   summary: Summary;
 }
 
-export interface EvalDetail {
+/** A result file plus per-run latency and tokens, so the console does not have to walk the cases. */
+export interface EvalDetail extends RunStats {
   file: string;
   result: EvalResult;
-  /** Per-run model latency and tokens, so the console does not have to walk the cases. */
-  latency_ms: { p50: number | null; p95: number | null };
-  tokens_per_run: { input: number; output: number } | null;
 }
 
 /** The comparison without the two full result files, which can be several MB. */

@@ -3,15 +3,10 @@ import { join } from "node:path";
 import { compareResults } from "../eval/compare.ts";
 import type { EvalResult } from "../eval/result.ts";
 import { normalizeResult, RESULT_FILE_NAME } from "../eval/result-files.ts";
+import { runStats } from "../eval/run-stats.ts";
 import { readJsonFileIfExists } from "../shared/json-file.ts";
 import type { CompareResponse, EvalDetail, EvalFileSummary } from "./api-types.ts";
 import { NotFoundError } from "./errors.ts";
-
-export function percentile(sorted: readonly number[], p: number): number | null {
-  if (sorted.length === 0) return null;
-  const i = Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1));
-  return sorted[i] ?? null;
-}
 
 function fileSummary(file: string, r: EvalResult): EvalFileSummary {
   return {
@@ -48,14 +43,7 @@ export class EvalStore {
 
   async get(file: string): Promise<EvalDetail> {
     const result = await this.#read(file);
-    const latencies = result.cases.map((c) => c.totals.wall_ms).sort((a, b) => a - b);
-    const n = result.cases.length;
-    return {
-      file,
-      result,
-      latency_ms: { p50: percentile(latencies, 50), p95: percentile(latencies, 95) },
-      tokens_per_run: n ? { input: Math.round(result.summary.input_tokens / n), output: Math.round(result.summary.output_tokens / n) } : null,
-    };
+    return { file, result, ...runStats(result) };
   }
 
   async compare(a: string, b: string): Promise<CompareResponse> {
