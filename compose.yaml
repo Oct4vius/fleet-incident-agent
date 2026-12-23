@@ -1,0 +1,28 @@
+# The whole demo: docker compose up, then open http://localhost:8080
+# The model stays on the host (ollama serve); the console also works without it, from recorded runs.
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: deploy/agent.Dockerfile
+    environment:
+      OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+      MODEL: ${MODEL:-qwen3:8b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - incidents:/app/incidents
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/web.Dockerfile
+    ports:
+      # Local only: the console has no login.
+      - "127.0.0.1:8080:80"
+    depends_on:
+      agent:
+        condition: service_healthy
+
+volumes:
+  incidents:
