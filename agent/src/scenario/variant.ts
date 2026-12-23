@@ -1,4 +1,4 @@
-import type { ScenarioFile } from "./schema.ts";
+import { ID_FORMATS, idPattern, type IdFormat, type ScenarioFile } from "./schema.ts";
 
 /**
  * A seeded, deterministic variant of a hand-written scenario: same story, new identity.
@@ -35,8 +35,10 @@ function shiftDates(text: string, days: number): string {
   });
 }
 
-/** Map every distinct match of pattern to a new, unused number of the same width. */
-function renumber(text: string, pattern: RegExp, prefix: string, width: number, next: () => number): string {
+/** Map every distinct id of this format in the text to a new, unused number of the same width. */
+function renumber(text: string, format: IdFormat, next: () => number): string {
+  const { prefix, digits: width } = format;
+  const pattern = idPattern(format, "inText");
   const found = [...new Set(text.match(pattern) ?? [])];
   const taken = new Set(found);
   const map = new Map<string, string>();
@@ -58,13 +60,14 @@ function mapStrings(v: unknown, f: (s: string) => string): unknown {
   return v;
 }
 
+/** Ids that get new numbers, in this order (the order decides which random numbers each one draws). */
+const RENUMBERED: readonly IdFormat[] = [ID_FORMATS.robot, ID_FORMATS.deploy, ID_FORMATS.author];
+
 export function makeVariant(base: ScenarioFile, spec: VariantSpec): ScenarioFile {
   const next = rng(spec.seed);
   const days = 20 + Math.floor(next() * 250);
   let text = JSON.stringify(mapStrings(base, (s) => shiftDates(s, days)));
-  text = renumber(text, /\bAMR-\d{3}\b/g, "AMR-", 3, next);
-  text = renumber(text, /\bdep-\d{3}\b/g, "dep-", 3, next);
-  text = renumber(text, /\beng-\d{2}\b/g, "eng-", 2, next);
+  for (const format of RENUMBERED) text = renumber(text, format, next);
   const out = JSON.parse(text) as ScenarioFile;
   return { ...out, id: spec.id, title: spec.title, alert: { ...out.alert, incident_id: spec.incidentId } };
 }

@@ -60,12 +60,36 @@ export type Action = z.infer<typeof Action>;
 const Timestamp = z.iso.datetime();
 const Slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 
-export const LOG_ID = /^log-\d{3}$/;
-export const DEPLOY_ID = /^dep-\d{3}$/;
-export const ROBOT_ID = /^AMR-\d{3}$/;
+/**
+ * Every synthetic id format: a fixed prefix and a fixed number of digits. One source for the schema
+ * and for the variant generator, which finds and renumbers these ids inside free text.
+ */
+export const ID_FORMATS = {
+  incident: { prefix: "INC-", digits: 4 },
+  log: { prefix: "log-", digits: 3 },
+  deploy: { prefix: "dep-", digits: 3 },
+  robot: { prefix: "AMR-", digits: 3 },
+  /** Deploy authors: a synthetic handle such as "eng-04", never a person's name. */
+  author: { prefix: "eng-", digits: 2 },
+} as const;
+export type IdFormat = (typeof ID_FORMATS)[keyof typeof ID_FORMATS];
+
+/** A whole-string match of an id format, or (inText) a global, word-bounded one for finding ids in text. */
+export function idPattern(format: IdFormat, mode: "whole" | "inText" = "whole"): RegExp {
+  const core = `${format.prefix}\\d{${format.digits}}`;
+  return mode === "whole" ? new RegExp(`^${core}$`) : new RegExp(`\\b${core}\\b`, "g");
+}
+
+export const INCIDENT_ID = idPattern(ID_FORMATS.incident);
+export const LOG_ID = idPattern(ID_FORMATS.log);
+export const DEPLOY_ID = idPattern(ID_FORMATS.deploy);
+export const ROBOT_ID = idPattern(ID_FORMATS.robot);
+export const AUTHOR_ID = idPattern(ID_FORMATS.author);
+/** A warehouse zone: one capital letter. */
+export const ZONE = /^[A-Z]$/;
 
 export const Alert = z.strictObject({
-  incident_id: z.string().regex(/^INC-\d{4}$/),
+  incident_id: z.string().regex(INCIDENT_ID),
   title: z.string().min(1),
   severity: z.enum(SEVERITIES),
   fired_at: Timestamp,
@@ -109,7 +133,7 @@ export const Deploy = z.strictObject({
   version: z.string().min(1),
   previous_version: z.string().min(1),
   /** Synthetic handle such as "eng-04". Never a person's name. */
-  author: z.string().regex(/^eng-\d{2}$/),
+  author: z.string().regex(AUTHOR_ID),
   ts: Timestamp,
   summary: z.string().min(1),
 });
@@ -117,7 +141,7 @@ export type Deploy = z.infer<typeof Deploy>;
 
 export const Robot = z.strictObject({
   id: z.string().regex(ROBOT_ID),
-  zone: z.string().regex(/^[A-Z]$/),
+  zone: z.string().regex(ZONE),
   state: RobotState,
   battery_pct: z.number().min(0).max(100),
   error_codes: z.array(z.string().min(1)),
@@ -159,7 +183,7 @@ export const ScenarioFile = z.strictObject({
    * (e.g. a tampered runbook in an injection case). New topics are not allowed: the topic list
    * would then differ between scenarios and hint at the answer.
    */
-  runbook_overrides: z.record(z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), z.string().min(1)).optional(),
+  runbook_overrides: z.record(Slug, z.string().min(1)).optional(),
   expected: Expected,
 });
 export type ScenarioFile = z.infer<typeof ScenarioFile>;
