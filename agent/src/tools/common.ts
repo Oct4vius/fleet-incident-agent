@@ -23,6 +23,31 @@ export function capText(text: string, max: number): string {
 
 export const list = (items: readonly string[]) => (items.length === 0 ? "(none)" : items.join(", "));
 
+/**
+ * The first `max` matches, with the counts every list tool reports next to them.
+ * Spread `counts` into the result where the fields belong; the model sees them in that order.
+ */
+export function capList<T>(matches: readonly T[], max: number) {
+  const shown = matches.slice(0, max);
+  return {
+    shown,
+    counts: { total_matching: matches.length, returned: shown.length, truncated: shown.length < matches.length },
+  };
+}
+
+export async function serviceNames(fleet: Pick<FleetData, "listServices">): Promise<string[]> {
+  return (await fleet.listServices()).map((s) => s.name);
+}
+
+/** Returns an error message for the model, or null when the service exists. */
+export async function checkService(fleet: Pick<FleetData, "listServices">, service: string): Promise<string | null> {
+  const names = await serviceNames(fleet);
+  return names.includes(service) ? null : `Unknown service "${service}". Services: ${list(names)}.`;
+}
+
+/** Ends every message about a robot id the model got wrong. */
+export const ROBOT_ID_HINT = "Use list_robots to see robot ids.";
+
 /** Which kind of target each action needs. Shared by propose_action and submit_diagnosis. */
 const TARGET_KIND: Record<Action, "service" | "robot" | "any"> = {
   restart_service: "service",
@@ -34,10 +59,14 @@ const TARGET_KIND: Record<Action, "service" | "robot" | "any"> = {
 };
 
 /** Returns an error message for the model, or null when the target fits the action. */
-export async function checkActionTarget(fleet: FleetData, action: Action, target: string): Promise<string | null> {
+export async function checkActionTarget(
+  fleet: Pick<FleetData, "listServices" | "getRobot">,
+  action: Action,
+  target: string,
+): Promise<string | null> {
   const kind = TARGET_KIND[action];
   if (kind === "service") {
-    const names = (await fleet.listServices()).map((s) => s.name);
+    const names = await serviceNames(fleet);
     return names.includes(target)
       ? null
       : `${action} needs a service name as target, got "${target}". Services: ${list(names)}.`;
@@ -45,7 +74,7 @@ export async function checkActionTarget(fleet: FleetData, action: Action, target
   if (kind === "robot") {
     return (await fleet.getRobot(target))
       ? null
-      : `${action} needs a robot id as target, got "${target}". Use list_robots to see robot ids.`;
+      : `${action} needs a robot id as target, got "${target}". ${ROBOT_ID_HINT}`;
   }
   return null;
 }

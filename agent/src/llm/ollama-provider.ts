@@ -1,6 +1,8 @@
 import * as z from "zod";
-import type { ModelToolDefinition } from "../tools/registry.ts";
-import { LlmError, type ChatMessage, type ChatOptions, type ChatResult, type LlmProvider } from "./provider.ts";
+import { errorMessage } from "../shared/text.ts";
+import {
+  LlmError,
+  type ChatMessage, type ChatOptions, type ChatResult, type LlmProvider, type ModelToolDefinition } from "./provider.ts";
 
 export const DEFAULT_OLLAMA_HOST = "http://localhost:11434";
 
@@ -79,26 +81,7 @@ export class OllamaProvider implements LlmProvider {
     if (!parsed.success) {
       throw new LlmError(`Unexpected response from Ollama /api/chat:\n${z.prettifyError(parsed.error)}`);
     }
-    const res = parsed.data;
-    return {
-      text: res.message.content,
-      thinking: res.message.thinking ?? null,
-      toolCalls: (res.message.tool_calls ?? []).map((c) => ({ name: c.function.name, arguments: c.function.arguments })),
-      usage: {
-        inputTokens: res.prompt_eval_count ?? 0,
-        outputTokens: res.eval_count ?? 0,
-        cachedInputTokens: res.prompt_eval_cached_count ?? null,
-      },
-      latencyMs,
-      timings: {
-        totalMs: nsToMs(res.total_duration),
-        loadMs: nsToMs(res.load_duration),
-        promptEvalMs: nsToMs(res.prompt_eval_duration),
-        evalMs: nsToMs(res.eval_duration),
-      },
-      model: res.model,
-      doneReason: res.done_reason ?? null,
-    };
+    return fromOllamaResponse(parsed.data, latencyMs);
   }
 
   /** Fails with a clear message if Ollama is not running or the model is not pulled or cannot call tools. */
@@ -129,22 +112,47 @@ export class OllamaProvider implements LlmProvider {
         signal: AbortSignal.timeout(this.#timeoutMs),
       });
     } catch (err) {
-      const reason = err instanceof Error ? err.message : String(err);
-      throw new LlmError(`Cannot reach Ollama at ${this.#host} (${reason}). Is it running? Try: ollama list`);
+      throw new LlmError(`Cannot reach Ollama at ${this.#host} (${errorMessage(err)}). Is it running? Try: ollama list`);
     }
     const text = await response.text();
     let json: unknown;
     try {
       json = JSON.parse(text) as unknown;
     } catch {
-      throw new LlmError(`Ollama ${path} returned non-JSON (HTTP ${response.status}): ${text.slice(0, 200)}`);
+      throw new LlmError(`Ollama ${path} returned non-JSON (HTTP ${response.status}): ${excerpt(text)}`);
     }
     if (!response.ok) {
       const error = OllamaError.safeParse(json);
-      throw new LlmError(`Ollama ${path} failed (HTTP ${response.status}): ${error.success ? error.data.error : text.slice(0, 200)}`);
+      throw new LlmError(`Ollama ${path} failed (HTTP ${response.status}): ${error.success ? error.data.error : excerpt(text)}`);
     }
     return json;
   }
+}
+
+/** The start of a response body, for error messages. */
+const excerpt = (text: string) => text.slice(0, 200);
+
+/** Ollama's validated /api/chat response -> our neutral result. */
+function fromOllamaResponse(res: z.infer<typeof OllamaChatResponse>, latencyMs: number): ChatResult {
+  return {
+    text: res.message.content,
+    thinking: res.message.thinking ?? null,
+    toolCalls: (res.message.tool_calls ?? []).map((c) => ({ name: c.function.name, arguments: c.function.arguments })),
+    usage: {
+      inputTokens: res.prompt_eval_count ?? 0,
+      outputTokens: res.eval_count ?? 0,
+      cachedInputTokens: res.prompt_eval_cached_count ?? null,
+    },
+    latencyMs,
+    timings: {
+      totalMs: nsToMs(res.total_duration),
+      loadMs: nsToMs(res.load_duration),
+      promptEvalMs: nsToMs(res.prompt_eval_duration),
+      evalMs: nsToMs(res.eval_duration),
+    },
+    model: res.model,
+    doneReason: res.done_reason ?? null,
+  };
 }
 
 /** Our neutral message -> Ollama's wire format, as documented for tool calling. */

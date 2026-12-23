@@ -1,4 +1,11 @@
-import type { ModelToolDefinition } from "../tools/registry.ts";
+/**
+ * A tool as the model sees it: the common function-tool shape that Ollama's /api/chat accepts.
+ * Defined here, next to the provider interface that consumes it, so llm/ does not depend on tools/.
+ */
+export interface ModelToolDefinition {
+  type: "function";
+  function: { name: string; description: string; parameters: Record<string, unknown> };
+}
 
 /** A tool call as the model asked for it. Arguments are unvalidated: the tool registry validates them. */
 export interface ToolCallRequest {

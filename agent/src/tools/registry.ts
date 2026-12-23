@@ -1,4 +1,6 @@
 import * as z from "zod";
+import type { ModelToolDefinition } from "../llm/provider.ts";
+import { errorMessage } from "../shared/text.ts";
 import { getIncident } from "./get-incident.ts";
 import { getMetrics } from "./get-metrics.ts";
 import { getRunbook } from "./get-runbook.ts";
@@ -22,12 +24,6 @@ export const TOOLS: readonly Tool[] = [
 ];
 
 type JsonSchema = Record<string, unknown>;
-
-/** The common function-tool shape. M2 checks it against the Ollama /api/chat docs. */
-export interface ModelToolDefinition {
-  type: "function";
-  function: { name: string; description: string; parameters: JsonSchema };
-}
 
 /**
  * JSON Schema for a tool's arguments, generated from its zod schema.
@@ -102,7 +98,7 @@ export async function executeToolCall(
     const result = await tool.run(parsed.data, ctx);
     return { name, kind: tool.kind, args: parsed.data, result, failure: result.ok ? null : "tool_error", normalized };
   } catch (err) {
-    const error = `Tool ${name} failed: ${err instanceof Error ? err.message : String(err)}`;
+    const error = `Tool ${name} failed: ${errorMessage(err)}`;
     return { name, kind: tool.kind, args: parsed.data, result: { ok: false, error }, failure: "tool_crashed", normalized };
   }
 }

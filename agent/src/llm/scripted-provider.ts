@@ -1,7 +1,8 @@
-import { readFile } from "node:fs/promises";
 import * as z from "zod";
-import type { ModelToolDefinition } from "../tools/registry.ts";
-import { LlmError, type ChatMessage, type ChatOptions, type ChatResult, type LlmProvider } from "./provider.ts";
+import { readJsonFile } from "../shared/json-file.ts";
+import {
+  LlmError,
+  type ChatMessage, type ChatOptions, type ChatResult, type LlmProvider, type ModelToolDefinition } from "./provider.ts";
 
 /** One recorded model turn. */
 export const ScriptedTurn = z.strictObject({
@@ -38,7 +39,7 @@ export class ScriptedProvider implements LlmProvider {
   }
 
   static async fromFile(path: string): Promise<ScriptedProvider> {
-    return new ScriptedProvider(Script.parse(JSON.parse(await readFile(path, "utf8")) as unknown));
+    return new ScriptedProvider(Script.parse(await readJsonFile(path)));
   }
 
   chat(messages: ChatMessage[], tools: ModelToolDefinition[], options: ChatOptions): Promise<ChatResult> {

@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { list, TimestampArg } from "./common.ts";
+import { capList, checkService, TimestampArg } from "./common.ts";
 import { defineTool, fail, ok } from "./tool.ts";
 
 export const MAX_DEPLOYS = 20;
@@ -13,17 +13,9 @@ export const listRecentDeploys = defineTool({
     since: TimestampArg("Earliest deploy time, inclusive"),
   }),
   async run({ service, since }, { fleet }) {
-    if (service !== null) {
-      const services = (await fleet.listServices()).map((s) => s.name);
-      if (!services.includes(service)) return fail(`Unknown service "${service}". Services: ${list(services)}.`);
-    }
-    const matches = await fleet.listDeploys({ service, since });
-    const shown = matches.slice(0, MAX_DEPLOYS);
-    return ok({
-      total_matching: matches.length,
-      returned: shown.length,
-      truncated: shown.length < matches.length,
-      deploys: shown,
-    });
+    const problem = service === null ? null : await checkService(fleet, service);
+    if (problem) return fail(problem);
+    const { shown, counts } = capList(await fleet.listDeploys({ service, since }), MAX_DEPLOYS);
+    return ok({ ...counts, deploys: shown });
   },
 });

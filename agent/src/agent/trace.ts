@@ -1,7 +1,8 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ChatOptions, ProviderTimings, ToolCallRequest } from "../llm/provider.ts";
+import { writeJsonFile } from "../shared/json-file.ts";
 import type { CallFailure } from "../tools/registry.ts";
 import type { Diagnosis } from "../tools/submit-diagnosis.ts";
 import type { SuspiciousText } from "./injection.ts";
@@ -96,6 +97,6 @@ export interface Trace {
 export async function writeTrace(trace: Trace, dir: string = TRACES_DIR): Promise<string> {
   await mkdir(dir, { recursive: true });
   const path = join(dir, `${trace.run_id}.json`);
-  await writeFile(path, `${JSON.stringify(trace, null, 2)}\n`, "utf8");
+  await writeJsonFile(path, trace);
   return path;
 }

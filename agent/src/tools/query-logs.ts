@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { LogLevel } from "../scenario/schema.ts";
-import { capText, list, TimestampArg } from "./common.ts";
+import { capList, capText, checkService, TimestampArg } from "./common.ts";
 import { defineTool, fail, ok } from "./tool.ts";
 
 export const MAX_LOG_LINES = 50;
@@ -24,10 +24,8 @@ export const queryLogs = defineTool({
     if (Date.parse(args.since) > Date.parse(args.until)) {
       return fail(`since (${args.since}) is after until (${args.until}).`);
     }
-    const services = (await fleet.listServices()).map((s) => s.name);
-    if (!services.includes(args.service)) {
-      return fail(`Unknown service "${args.service}". Services: ${list(services)}.`);
-    }
+    const problem = await checkService(fleet, args.service);
+    if (problem) return fail(problem);
     const matches = await fleet.queryLogs({
       service: args.service,
       since: args.since,
@@ -35,12 +33,10 @@ export const queryLogs = defineTool({
       minLevel: args.level,
       contains: args.contains,
     });
-    const shown = matches.slice(0, args.limit);
+    const { shown, counts } = capList(matches, args.limit);
     return ok({
       service: args.service,
-      total_matching: matches.length,
-      returned: shown.length,
-      truncated: shown.length < matches.length,
+      ...counts,
       logs: shown.map((l) => ({
         id: l.id,
         ts: l.ts,

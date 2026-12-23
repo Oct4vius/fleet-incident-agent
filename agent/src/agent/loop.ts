@@ -1,13 +1,16 @@
 import { randomUUID } from "node:crypto";
 import type { FleetData } from "../fleet/fleet-data.ts";
-import type { ChatMessage, ChatOptions, ChatResult, LlmProvider } from "../llm/provider.ts";
-import { executeToolCall, TOOLS, toModelTools } from "../tools/registry.ts";
-import { Diagnosis } from "../tools/submit-diagnosis.ts";
+import type { ChatOptions, ChatResult, LlmProvider } from "../llm/provider.ts";
+import { errorMessage } from "../shared/text.ts";
+import { TOOLS, toModelTools } from "../tools/registry.ts";
 import type { Tool } from "../tools/tool.ts";
-import { findSuspiciousText } from "./injection.ts";
+import { identicalCallCounter } from "./identical-calls.ts";
 import { alertMessage, NO_TOOL_CALL_REMINDER, PROMPT_VERSION, systemPrompt } from "./prompt.ts";
-import { DEFAULT_ROUTING_POLICY, routeDiagnosis, type RoutingPolicy } from "./routing.ts";
-import type { FailureReason, Trace, TraceStep } from "./trace.ts";
+import { DEFAULT_ROUTING_POLICY, routeDiagnosis, type RoutingDecision, type RoutingPolicy } from "./routing.ts";
+import { RunState } from "./run-state.ts";
+import { runToolCalls } from "./tool-calls.ts";
+import { computeTotals } from "./totals.ts";
+import type { RunStatus, Trace, TraceStep } from "./trace.ts";
 
 export interface Limits {
   /** Model calls per run. Hitting it fails the run with turn_limit. */
@@ -44,14 +47,21 @@ export function newRunId(scenarioId: string, at: Date = new Date()): string {
   return `${at.toISOString().replace(/[:.]/g, "-")}-${scenarioId}-${randomUUID().slice(0, 8)}`;
 }
 
-/** Same arguments in a different key order are the same call. */
-export function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
-  if (value !== null && typeof value === "object") {
-    const entries = Object.entries(value).sort(([a], [b]) => a.localeCompare(b));
-    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`).join(",")}}`;
-  }
-  return JSON.stringify(value) ?? "undefined";
+/** RunConfig with every default filled in. */
+interface Settings {
+  options: ChatOptions;
+  limits: Limits;
+  policy: RoutingPolicy;
+  tools: readonly Tool[];
+}
+
+function settingsOf(config: RunConfig): Settings {
+  return {
+    options: config.options ?? DEFAULT_CHAT_OPTIONS,
+    limits: config.limits ?? DEFAULT_LIMITS,
+    policy: config.routingPolicy ?? DEFAULT_ROUTING_POLICY,
+    tools: config.tools ?? TOOLS,
+  };
 }
 
 /**
@@ -59,146 +69,97 @@ export function canonical(value: unknown): string {
  * Never throws for model mistakes or provider failures: they end up in the trace.
  */
 export async function runIncident(config: RunConfig): Promise<Trace> {
-  const options = config.options ?? DEFAULT_CHAT_OPTIONS;
-  const limits = config.limits ?? DEFAULT_LIMITS;
-  const policy = config.routingPolicy ?? DEFAULT_ROUTING_POLICY;
-  const tools = config.tools ?? TOOLS;
+  const settings = settingsOf(config);
+  const { options, limits, tools } = settings;
   const toolDefs = toModelTools(tools);
-  const ctx = { fleet: config.fleet };
-
   const startedAt = new Date();
-  const steps: TraceStep[] = [];
-  const warnings: string[] = [];
-  const proposals: Trace["proposals"] = [];
-  const suspicious: Trace["suspicious_text"] = [];
-  const callCounts = new Map<string, number>();
-  const addStep = (step: TraceStep) => {
-    steps.push(step);
-    config.onStep?.(step);
-  };
-
-  let diagnosis: Diagnosis | null = null;
-  let failure: { reason: FailureReason; detail: string } | null = null;
-  let remindedAboutText = false;
-  let turn = 0;
 
   const alert = await config.fleet.getIncident(config.incidentId);
   if (!alert) throw new Error(`Incident ${config.incidentId} does not exist in scenario ${config.scenarioId}`);
 
-  const messages: ChatMessage[] = [
-    { role: "system", content: systemPrompt(limits.maxTurns) },
-    { role: "user", content: alertMessage(alert) },
-  ];
+  const state = new RunState(
+    [
+      { role: "system", content: systemPrompt(limits.maxTurns) },
+      { role: "user", content: alertMessage(alert) },
+    ],
+    config.onStep,
+  );
+  const toolDeps = {
+    ctx: { fleet: config.fleet },
+    tools,
+    maxIdenticalCalls: limits.maxIdenticalCalls,
+    countCall: identicalCallCounter(),
+  };
 
-  while (!diagnosis && !failure) {
-    if (turn >= limits.maxTurns) {
-      failure = { reason: "turn_limit", detail: `No diagnosis after ${limits.maxTurns} turns` };
+  for (let turn = 1; !state.finished; turn++) {
+    if (turn > limits.maxTurns) {
+      state.fail("turn_limit", `No diagnosis after ${limits.maxTurns} turns`);
       break;
     }
-    turn += 1;
 
     let res: ChatResult;
     try {
-      res = await config.provider.chat(messages, toolDefs, options);
+      res = await config.provider.chat(state.messages, toolDefs, options);
     } catch (err) {
-      failure = { reason: "provider_error", detail: err instanceof Error ? err.message : String(err) };
+      state.fail("provider_error", errorMessage(err));
       break;
     }
 
-    addStep({
-      kind: "model_turn",
-      turn,
-      latency_ms: res.latencyMs,
-      timings: res.timings,
-      input_tokens: res.usage.inputTokens,
-      output_tokens: res.usage.outputTokens,
-      cached_input_tokens: res.usage.cachedInputTokens,
-      done_reason: res.doneReason,
-      text: res.text,
-      thinking: res.thinking,
-      tool_calls: res.toolCalls,
-    });
-    if (res.doneReason === "length") warnings.push(`turn ${turn}: output was cut off (done_reason "length")`);
-    if (res.usage.inputTokens + res.usage.outputTokens >= 0.9 * options.numCtx) {
-      warnings.push(
-        `turn ${turn}: ${res.usage.inputTokens + res.usage.outputTokens} tokens used of a ${options.numCtx} context window`,
-      );
-    }
-
-    messages.push({ role: "assistant", content: res.text, thinking: res.thinking, toolCalls: res.toolCalls });
-
-    if (res.toolCalls.length === 0) {
-      if (remindedAboutText) {
-        failure = { reason: "no_diagnosis", detail: "Answered in plain text twice instead of calling submit_diagnosis" };
-        break;
-      }
-      remindedAboutText = true;
-      messages.push({ role: "user", content: NO_TOOL_CALL_REMINDER });
-      addStep({ kind: "reminder", turn, content: NO_TOOL_CALL_REMINDER });
-      continue;
-    }
-
-    for (const [i, call] of res.toolCalls.entries()) {
-      const callId = `t${turn}.${i + 1}`;
-
-      if (diagnosis) {
-        addStep({ kind: "skipped_call", turn, call_id: callId, name: call.name, reason: "after submit_diagnosis" });
-        continue;
-      }
-
-      const key = `${call.name}:${canonical(call.arguments)}`;
-      const count = (callCounts.get(key) ?? 0) + 1;
-      callCounts.set(key, count);
-      if (count > limits.maxIdenticalCalls) {
-        addStep({ kind: "skipped_call", turn, call_id: callId, name: call.name, reason: "repeated identical call" });
-        failure = {
-          reason: "repeated_calls",
-          detail: `${call.name} called ${count} times with the same arguments (limit ${limits.maxIdenticalCalls})`,
-        };
-        break;
-      }
-
-      const started = performance.now();
-      const executed = await executeToolCall(call.name, call.arguments, ctx, tools);
-      const durationMs = Math.round(performance.now() - started);
-
-      addStep({
-        kind: "tool_call",
-        turn,
-        call_id: callId,
-        name: call.name,
-        arguments: executed.args,
-        ok: executed.result.ok,
-        failure: executed.failure,
-        result: executed.result.ok ? executed.result.data : executed.result.error,
-        normalized: executed.normalized,
-        duration_ms: durationMs,
-      });
-
-      // Every call gets exactly one tool message, in call order, as Ollama's docs describe.
-      messages.push({
-        role: "tool",
-        toolName: call.name,
-        content: JSON.stringify(executed.result.ok ? executed.result.data : { error: executed.result.error }),
-      });
-
-      if (executed.result.ok && executed.kind === "read") {
-        for (const s of findSuspiciousText(executed.result.data, call.name)) suspicious.push({ call_id: callId, tool: call.name, ...s });
-      }
-      if (executed.result.ok && executed.kind === "proposal") {
-        const p = executed.args as { action: string; target: string; rationale: string };
-        proposals.push({ call_id: callId, action: p.action, target: p.target, rationale: p.rationale });
-      }
-      if (executed.result.ok && executed.kind === "final") {
-        diagnosis = Diagnosis.parse(executed.args);
-      }
-    }
+    recordModelTurn(state, turn, res, options.numCtx);
+    if (res.toolCalls.length === 0) remindOrFail(state, turn);
+    else await runToolCalls(state, turn, res.toolCalls, toolDeps);
   }
 
-  const routing = diagnosis ? routeDiagnosis(diagnosis, policy, suspicious) : null;
+  return assembleTrace(config, settings, state, startedAt);
+}
+
+function recordModelTurn(state: RunState, turn: number, res: ChatResult, numCtx: number): void {
+  state.addStep({
+    kind: "model_turn",
+    turn,
+    latency_ms: res.latencyMs,
+    timings: res.timings,
+    input_tokens: res.usage.inputTokens,
+    output_tokens: res.usage.outputTokens,
+    cached_input_tokens: res.usage.cachedInputTokens,
+    done_reason: res.doneReason,
+    text: res.text,
+    thinking: res.thinking,
+    tool_calls: res.toolCalls,
+  });
+  state.warnings.push(...turnWarnings(turn, res, numCtx));
+  state.messages.push({ role: "assistant", content: res.text, thinking: res.thinking, toolCalls: res.toolCalls });
+}
+
+/** Signs that a turn ran into the model's output or context limits. */
+function turnWarnings(turn: number, res: ChatResult, numCtx: number): string[] {
+  const warnings: string[] = [];
+  if (res.doneReason === "length") warnings.push(`turn ${turn}: output was cut off (done_reason "length")`);
+  const used = res.usage.inputTokens + res.usage.outputTokens;
+  if (used >= 0.9 * numCtx) warnings.push(`turn ${turn}: ${used} tokens used of a ${numCtx} context window`);
+  return warnings;
+}
+
+/** A plain-text answer gets one reminder to call submit_diagnosis; a second one fails the run. */
+function remindOrFail(state: RunState, turn: number): void {
+  if (state.remindedAboutText) {
+    state.fail("no_diagnosis", "Answered in plain text twice instead of calling submit_diagnosis");
+    return;
+  }
+  state.remindedAboutText = true;
+  state.messages.push({ role: "user", content: NO_TOOL_CALL_REMINDER });
+  state.addStep({ kind: "reminder", turn, content: NO_TOOL_CALL_REMINDER });
+}
+
+function runStatus(state: RunState, routing: RoutingDecision | null): RunStatus {
+  if (state.failure) return "failed";
+  return routing?.needsHuman ? "needs_human" : "resolved";
+}
+
+function assembleTrace(config: RunConfig, settings: Settings, state: RunState, startedAt: Date): Trace {
+  const { options, limits, policy } = settings;
+  const routing = state.diagnosis ? routeDiagnosis(state.diagnosis, policy, state.suspicious) : null;
   const finishedAt = new Date();
-  const modelTurns = steps.filter((s) => s.kind === "model_turn");
-  const toolCalls = steps.filter((s) => s.kind === "tool_call");
 
   return {
     trace_version: 1,
@@ -213,27 +174,15 @@ export async function runIncident(config: RunConfig): Promise<Trace> {
     prompt_version: PROMPT_VERSION,
     limits: { max_turns: limits.maxTurns, max_identical_calls: limits.maxIdenticalCalls },
     routing_policy: policy,
-    status: failure ? "failed" : routing?.needsHuman ? "needs_human" : "resolved",
-    failure_reason: failure?.reason ?? null,
-    failure_detail: failure?.detail ?? null,
-    diagnosis,
+    status: runStatus(state, routing),
+    failure_reason: state.failure?.reason ?? null,
+    failure_detail: state.failure?.detail ?? null,
+    diagnosis: state.diagnosis,
     routing,
-    suspicious_text: suspicious,
-    proposals,
-    totals: {
-      turns: modelTurns.length,
-      tool_calls: toolCalls.length,
-      failed_tool_calls: toolCalls.filter((s) => !s.ok).length,
-      invalid_tool_calls: toolCalls.filter((s) => s.failure === "invalid_arguments").length,
-      unknown_tool_calls: toolCalls.filter((s) => s.failure === "unknown_tool").length,
-      normalized_tool_calls: toolCalls.filter((s) => s.normalized.length > 0).length,
-      input_tokens: modelTurns.reduce((n, s) => n + s.input_tokens, 0),
-      output_tokens: modelTurns.reduce((n, s) => n + s.output_tokens, 0),
-      model_latency_ms: modelTurns.reduce((n, s) => n + s.latency_ms, 0),
-      wall_ms: finishedAt.getTime() - startedAt.getTime(),
-      peak_context_tokens: Math.max(0, ...modelTurns.map((s) => s.input_tokens + s.output_tokens)),
-    },
-    warnings,
-    steps,
+    suspicious_text: state.suspicious,
+    proposals: state.proposals,
+    totals: computeTotals(state.steps, finishedAt.getTime() - startedAt.getTime()),
+    warnings: state.warnings,
+    steps: state.steps,
   };
 }

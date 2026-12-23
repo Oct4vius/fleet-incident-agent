@@ -1,5 +1,6 @@
 import * as z from "zod";
-import { RobotState } from "../scenario/schema.ts";
+import { RobotState, ZONE } from "../scenario/schema.ts";
+import { capList, ROBOT_ID_HINT } from "./common.ts";
 import { defineTool, fail, ok } from "./tool.ts";
 
 export const MAX_ROBOTS = 50;
@@ -14,7 +15,7 @@ export const getRobotStatus = defineTool({
   }),
   async run({ robot_id }, { fleet }) {
     const robot = await fleet.getRobot(robot_id);
-    if (!robot) return fail(`Unknown robot "${robot_id}". Use list_robots to see robot ids.`);
+    if (!robot) return fail(`Unknown robot "${robot_id}". ${ROBOT_ID_HINT}`);
     return ok(robot);
   },
 });
@@ -24,16 +25,13 @@ export const listRobots = defineTool({
   kind: "read",
   description: `List robots, optionally filtered by zone and state, at most ${MAX_ROBOTS}. Returns id, zone, state, battery and error codes for each.`,
   input: z.object({
-    zone: z.string().regex(/^[A-Z]$/).nullable().default(null).describe("Zone letter, e.g. B, or null for all zones."),
+    zone: z.string().regex(ZONE).nullable().default(null).describe("Zone letter, e.g. B, or null for all zones."),
     state: RobotState.nullable().default(null).describe("Only robots in this state, or null for any state."),
   }),
   async run({ zone, state }, { fleet }) {
-    const matches = await fleet.listRobots({ zone, state });
-    const shown = matches.slice(0, MAX_ROBOTS);
+    const { shown, counts } = capList(await fleet.listRobots({ zone, state }), MAX_ROBOTS);
     return ok({
-      total_matching: matches.length,
-      returned: shown.length,
-      truncated: shown.length < matches.length,
+      ...counts,
       robots: shown.map((r) => ({
         id: r.id,
         zone: r.zone,
