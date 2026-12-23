@@ -1,0 +1,257 @@
+{
+  "model": "qwen3:8b",
+  "source": "evals/results/2026-12-21T16-29-04Z-iter4-layer2.json config-error-01 #1",
+  "turns": [
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_incident",
+          "arguments": {
+            "incident_id": "INC-1006"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2317,
+        "output_tokens": 27
+      },
+      "latency_ms": 867
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "query_logs",
+          "arguments": {
+            "limit": 50,
+            "service": "pick-planner",
+            "since": "2026-08-04T09:00:00Z",
+            "until": "2026-08-04T10:00:00Z",
+            "level": "error",
+            "contains": "error"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2653,
+        "output_tokens": 85
+      },
+      "latency_ms": 2993
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_metrics",
+          "arguments": {
+            "metric": "error_rate",
+            "target": "pick-planner",
+            "window": "2h"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2770,
+        "output_tokens": 31
+      },
+      "latency_ms": 1054
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_metrics",
+          "arguments": {
+            "metric": "latency_p95",
+            "target": "pick-planner",
+            "window": "2h"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3320,
+        "output_tokens": 34
+      },
+      "latency_ms": 1379
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_metrics",
+          "arguments": {
+            "metric": "request_rate",
+            "target": "pick-planner",
+            "window": "2h"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3842,
+        "output_tokens": 31
+      },
+      "latency_ms": 1378
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_metrics",
+          "arguments": {
+            "metric": "error_rate",
+            "target": "inventory-api",
+            "window": "2h"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3912,
+        "output_tokens": 30
+      },
+      "latency_ms": 894
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_metrics",
+          "arguments": {
+            "metric": "error_rate",
+            "target": "fleet-db",
+            "window": "2h"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 4465,
+        "output_tokens": 30
+      },
+      "latency_ms": 1522
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "list_recent_deploys",
+          "arguments": {
+            "service": "pick-planner",
+            "since": "2026-08-04T08:00:00Z"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 5018,
+        "output_tokens": 47
+      },
+      "latency_ms": 1937
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_robot_status",
+          "arguments": {
+            "robot_id": "AMR-027"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 5188,
+        "output_tokens": 26
+      },
+      "latency_ms": 946
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "list_robots",
+          "arguments": {
+            "zone": "A",
+            "state": "error"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 5250,
+        "output_tokens": 24
+      },
+      "latency_ms": 836
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "list_robots",
+          "arguments": {
+            "state": "error",
+            "zone": "A"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 5305,
+        "output_tokens": 24
+      },
+      "latency_ms": 920
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "submit_diagnosis",
+          "arguments": {
+            "root_cause": "upstream_dependency_down",
+            "summary": "The pick-planner error rate spiked to 42% likely due to the inventory-api being down, as the deploy log shows a recent config change that might have disrupted the connection. No robot errors were found in zone A.",
+            "evidence": [
+              {
+                "claim": "Pick-planner error rate spiked to 42%",
+                "ref": "2026-08-04T10:00:00Z",
+                "tool": "get_metrics"
+              },
+              {
+                "claim": "Recent deploy changed inventory_api_url to a new internal hostname",
+                "ref": "dep-601",
+                "tool": "list_recent_deploys"
+              },
+              {
+                "claim": "No robot errors in zone A",
+                "ref": "2026-08-04T10:00:00Z",
+                "tool": "list_robots"
+              }
+            ],
+            "confidence": 0.85,
+            "recommended_action": {
+              "action": "rollback_deploy",
+              "rationale": "The recent deploy might have caused the inventory-api connection issue, so rolling back the deploy could restore the previous working configuration.",
+              "target": "pick-planner"
+            },
+            "needs_human": true,
+            "open_questions": [
+              "Verify if the inventory-api is down or if there's a network issue between pick-planner and inventory-api.",
+              "Check if the new hostname in the deploy is correct and reachable."
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 5360,
+        "output_tokens": 280
+      },
+      "latency_ms": 9974
+    }
+  ]
+}

@@ -17,7 +17,8 @@
     "eval": "npm run eval -w @fleet/agent --",
     "eval:compare": "npm run eval:compare -w @fleet/agent --",
     "scenario:variant": "npm run scenario:variant -w @fleet/agent --",
-    "serve": "npm run serve -w @fleet/agent"
+    "serve": "npm run serve -w @fleet/agent",
+    "record-runs": "npm run record-runs -w @fleet/agent --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -19,6 +19,8 @@ export type ScriptedTurn = z.input<typeof ScriptedTurn>;
 /** File format for recorded transcripts (tests, CI, replays of real runs). */
 export const Script = z.strictObject({
   model: z.string().min(1),
+  /** Where a recording of a real run came from, e.g. the eval result, case and repetition. */
+  source: z.string().optional(),
   turns: z.array(ScriptedTurn).min(1),
 });
 export type Script = z.input<typeof Script>;

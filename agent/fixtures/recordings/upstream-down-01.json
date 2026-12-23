@@ -1,0 +1,210 @@
+{
+  "model": "qwen3:8b",
+  "source": "evals/results/2026-12-21T16-29-04Z-iter4-layer2.json upstream-down-01 #1",
+  "turns": [
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_incident",
+          "arguments": {
+            "incident_id": "INC-1003"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2324,
+        "output_tokens": 27
+      },
+      "latency_ms": 2150
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "query_logs",
+          "arguments": {
+            "level": "error",
+            "limit": 50,
+            "service": "task-dispatcher",
+            "since": "2026-05-18T15:00:00Z",
+            "until": "2026-05-18T16:00:00Z"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2707,
+        "output_tokens": 81
+      },
+      "latency_ms": 2743
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_metrics",
+          "arguments": {
+            "metric": "error_rate",
+            "target": "map-service",
+            "window": "2h"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 2984,
+        "output_tokens": 30
+      },
+      "latency_ms": 1086
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "list_robots",
+          "arguments": {
+            "state": "idle",
+            "zone": "B"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3413,
+        "output_tokens": 24
+      },
+      "latency_ms": 1042
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "list_robots",
+          "arguments": {
+            "state": "idle",
+            "zone": "C"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3522,
+        "output_tokens": 24
+      },
+      "latency_ms": 827
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "list_recent_deploys",
+          "arguments": {
+            "service": "map-service",
+            "since": "2026-05-18T14:00:00Z"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3603,
+        "output_tokens": 45
+      },
+      "latency_ms": 1437
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_robot_status",
+          "arguments": {
+            "robot_id": "AMR-041"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3680,
+        "output_tokens": 26
+      },
+      "latency_ms": 889
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_robot_status",
+          "arguments": {
+            "robot_id": "AMR-042"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3762,
+        "output_tokens": 26
+      },
+      "latency_ms": 848
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_robot_status",
+          "arguments": {
+            "robot_id": "AMR-050"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3844,
+        "output_tokens": 26
+      },
+      "latency_ms": 891
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "submit_diagnosis",
+          "arguments": {
+            "root_cause": "upstream_dependency_down",
+            "summary": "task-dispatcher error rate is high due to map-service being unreachable. Logs show connection refused errors to map-service. Robots in zones B and C are idle because they cannot get tasks.",
+            "evidence": [
+              {
+                "claim": "task-dispatcher cannot assign tasks due to map-service being unreachable",
+                "ref": "log-006",
+                "tool": "query_logs"
+              },
+              {
+                "claim": "map-service error rate is stable at 0.001-0.004",
+                "ref": "2026-05-18T15:20:00Z",
+                "tool": "get_metrics"
+              },
+              {
+                "claim": "Robots in zones B and C are idle and have no current tasks",
+                "ref": "AMR-041",
+                "tool": "get_robot_status"
+              }
+            ],
+            "confidence": 0.95,
+            "recommended_action": {
+              "action": "restart_service",
+              "target": "map-service"
+            },
+            "needs_human": false,
+            "open_questions": []
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3926,
+        "output_tokens": 210
+      },
+      "latency_ms": 6229
+    }
+  ]
+}

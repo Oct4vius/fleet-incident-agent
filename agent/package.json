@@ -10,7 +10,8 @@
     "eval": "node --env-file-if-exists=../.env src/cli/run-eval.ts",
     "eval:compare": "node src/cli/compare-evals.ts",
     "scenario:variant": "node src/cli/make-variant.ts",
-    "serve": "node --env-file-if-exists=../.env src/cli/serve.ts"
+    "serve": "node --env-file-if-exists=../.env src/cli/serve.ts",
+    "record-runs": "node src/cli/record-runs.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
