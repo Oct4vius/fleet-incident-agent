@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { compareResults, renderComparison } from "./compare.ts";
-import { type CaseResult, type EvalResult, summarize } from "./runner.ts";
+import type { CaseResult, EvalResult } from "./result.ts";
+import { summarize } from "./summary.ts";
 import type { Score } from "./scorers.ts";
 
 function run(case_id: string, repetition: number, passed: boolean): CaseResult {

@@ -1,6 +1,6 @@
 // Write a seeded variant of a scenario to data/scenarios/<id>.json, for a person to edit and review.
 // Usage: npm run scenario:variant -- --base bad-deploy-01 --id bad-deploy-02 --incident INC-1011 --seed 2 --title "..."
-import { access, readFile, writeFile } from "node:fs/promises";
+import { access, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import * as z from "zod";
@@ -9,6 +9,8 @@ import { checkScenarioIntegrity } from "../scenario/integrity.ts";
 import { SCENARIOS_DIR } from "../scenario/load.ts";
 import { ScenarioFile } from "../scenario/schema.ts";
 import { makeVariant } from "../scenario/variant.ts";
+import { readJsonFile } from "../shared/json-file.ts";
+import { fail } from "./common.ts";
 
 const { values } = parseArgs({
   options: {
@@ -21,17 +23,12 @@ const { values } = parseArgs({
   },
 });
 
-function fail(message: string): never {
-  console.error(`error: ${message}`);
-  process.exit(1);
-}
-
 const need = (name: keyof typeof values) => (values[name] as string | undefined) ?? fail(`--${name} is required`);
 const [baseId, id, incidentId, title] = [need("base"), need("id"), need("incident"), need("title")];
 const seed = Number.parseInt(need("seed"), 10);
 if (Number.isNaN(seed)) fail("--seed must be an integer");
 
-const parsed = ScenarioFile.safeParse(JSON.parse(await readFile(join(SCENARIOS_DIR, `${baseId}.json`), "utf8")));
+const parsed = ScenarioFile.safeParse(await readJsonFile(join(SCENARIOS_DIR, `${baseId}.json`)));
 if (!parsed.success) fail(z.prettifyError(parsed.error));
 const variant = makeVariant(parsed.data, { id, title, incidentId, seed });
 const check = ScenarioFile.safeParse(variant);

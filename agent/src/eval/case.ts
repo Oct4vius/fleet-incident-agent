@@ -1,9 +1,10 @@
-import { readdir, readFile } from "node:fs/promises";
+import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as z from "zod";
 import { loadScenarioById, SCENARIOS_DIR } from "../scenario/load.ts";
 import { Action, type Expected, type ScenarioWorld } from "../scenario/schema.ts";
+import { readJsonFile } from "../shared/json-file.ts";
 import { READ_TOOL_NAMES } from "../tools/common.ts";
 
 export const CASES_DIR = fileURLToPath(new URL("../../../evals/cases/", import.meta.url));
@@ -88,7 +89,7 @@ export function matches(m: ActionMatcher, action: string, target: string): boole
 
 export async function loadCase(id: string, dir: string = CASES_DIR, scenariosDir: string = SCENARIOS_DIR): Promise<LoadedCase> {
   const source = join(dir, `${id}.json`);
-  const parsed = EvalCase.safeParse(JSON.parse(await readFile(source, "utf8")));
+  const parsed = EvalCase.safeParse(await readJsonFile(source));
   if (!parsed.success) throw new CaseError(`${source}:\n${z.prettifyError(parsed.error)}`);
   const c = parsed.data;
   if (c.id !== id) throw new CaseError(`${source}: id "${c.id}" does not match the file name`);

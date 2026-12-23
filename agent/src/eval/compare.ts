@@ -1,5 +1,6 @@
-import { pct } from "./report.ts";
-import type { EvalResult } from "./runner.ts";
+import { secs } from "../shared/text.ts";
+import { brier, pct } from "./format.ts";
+import type { EvalResult } from "./result.ts";
 import { SCORER_NAMES } from "./scorers.ts";
 
 export interface CaseChange {
@@ -60,8 +61,6 @@ const delta = (a: number | null, b: number | null) =>
 export function renderComparison(c: Comparison): string {
   const { a, b } = c;
   const row = (name: string, x: string, y: string, d: string) => `| ${name} | ${x} | ${y} | ${d} |`;
-  const brier = (r: EvalResult) => r.summary.calibration.brier;
-  const fmtBrier = (v: number | null) => (v === null ? "n/a" : v.toFixed(3));
   const change = (x: CaseChange) => `- ${x.case_id}: ${x.a.passed}/${x.a.runs} → ${x.b.passed}/${x.b.runs}`;
   const lines = [
     `# Compare: ${a.label} → ${b.label}`,
@@ -76,7 +75,7 @@ export function renderComparison(c: Comparison): string {
     "|---|---|---|---|",
     row("Runs passed", pct(a.summary.run_pass_rate), pct(b.summary.run_pass_rate), delta(a.summary.run_pass_rate, b.summary.run_pass_rate)),
     ...c.scorers.map((s) => row(s.scorer, pct(s.a), pct(s.b), delta(s.a, s.b))),
-    row("Brier (lower is better)", fmtBrier(brier(a)), fmtBrier(brier(b)), ""),
+    row("Brier (lower is better)", brier(a.summary.calibration.brier), brier(b.summary.calibration.brier), ""),
     row("Runs without a diagnosis", String(a.summary.failed_runs), String(b.summary.failed_runs), ""),
     row(
       "Tool calls per run",
@@ -84,7 +83,7 @@ export function renderComparison(c: Comparison): string {
       (b.summary.tool_calls / b.summary.runs).toFixed(1),
       "",
     ),
-    row("Time per run", `${(a.summary.mean_run_wall_ms / 1000).toFixed(1)}s`, `${(b.summary.mean_run_wall_ms / 1000).toFixed(1)}s`, ""),
+    row("Time per run", secs(a.summary.mean_run_wall_ms), secs(b.summary.mean_run_wall_ms), ""),
     "",
     `## Improved (${c.improved.length})`,
     "",

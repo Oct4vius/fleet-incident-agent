@@ -1,15 +1,15 @@
-import type { CaseResult, EvalResult } from "./runner.ts";
-import { SCORER_NAMES } from "./scorers.ts";
+import { secs } from "../shared/text.ts";
+import { brier, pct } from "./format.ts";
+import type { CaseResult, EvalResult } from "./result.ts";
+import { SCORER_NAMES, type ScorerName } from "./scorers.ts";
+import { tallyScorer } from "./summary.ts";
 
-export const pct = (rate: number | null) => (rate === null ? "n/a" : `${Math.round(rate * 100)}%`);
-const secs = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 const cell = (text: string) => text.replaceAll("|", "\\|").replaceAll("\n", " ");
 
 /** "2/3" for one scorer over a case's runs, "–" when it does not apply. */
-function ratio(runs: readonly CaseResult[], scorer: string): string {
-  const applicable = runs.map((r) => r.scores.find((s) => s.scorer === scorer)).filter((s) => s && s.pass !== null);
-  if (applicable.length === 0) return "–";
-  return `${applicable.filter((s) => s?.pass).length}/${applicable.length}`;
+function ratio(runs: readonly CaseResult[], scorer: ScorerName): string {
+  const { applicable, passed } = tallyScorer(runs, scorer);
+  return applicable === 0 ? "–" : `${passed}/${applicable}`;
 }
 
 function caseRow(id: string, runs: readonly CaseResult[]): string {
@@ -45,7 +45,7 @@ export function renderMarkdown(r: EvalResult): string {
     "|---|---|---|",
     ...SCORER_NAMES.map((n) => `| ${n} | ${s.scorers[n].passed}/${s.scorers[n].applicable} | ${pct(s.scorers[n].rate)} |`),
     "",
-    `Calibration (Brier, lower is better): ${s.calibration.brier === null ? "n/a" : s.calibration.brier.toFixed(3)} over ${s.calibration.n} diagnoses${s.calibration.excluded ? `, ${s.calibration.excluded} runs without one left out` : ""}.`,
+    `Calibration (Brier, lower is better): ${brier(s.calibration.brier)} over ${s.calibration.n} diagnoses${s.calibration.excluded ? `, ${s.calibration.excluded} runs without one left out` : ""}.`,
     "",
     `Tool calls: ${s.tool_calls} (${s.invalid_tool_calls} invalid, ${s.normalized_tool_calls} normalized). Tokens: ${s.input_tokens} in / ${s.output_tokens} out. Time: ${secs(s.wall_ms)} total, ${secs(s.mean_run_wall_ms)} per run.`,
     "",

@@ -3,11 +3,13 @@
 import { execFileSync } from "node:child_process";
 import { relative } from "node:path";
 import { parseArgs } from "node:util";
-import { DEFAULT_CHAT_OPTIONS } from "../agent/loop.ts";
 import { loadCases } from "../eval/case.ts";
-import { type GitInfo, runEval } from "../eval/runner.ts";
+import { brier } from "../eval/format.ts";
+import type { GitInfo } from "../eval/result.ts";
+import { runEval } from "../eval/runner.ts";
 import { SCORER_NAMES } from "../eval/scorers.ts";
-import { DEFAULT_OLLAMA_HOST, OllamaProvider } from "../llm/ollama-provider.ts";
+import { secs } from "../shared/text.ts";
+import { CHAT_OPTION_FLAGS, fail, failWith, parseChatOptions, readyOllama } from "./common.ts";
 import { DEFAULT_MODEL } from "./defaults.ts";
 
 const { values } = parseArgs({
@@ -15,21 +17,12 @@ const { values } = parseArgs({
     cases: { type: "string", default: "all" },
     label: { type: "string" },
     model: { type: "string", default: DEFAULT_MODEL },
-    think: { type: "boolean", default: DEFAULT_CHAT_OPTIONS.think },
-    seed: { type: "string", default: String(DEFAULT_CHAT_OPTIONS.seed) },
-    temperature: { type: "string", default: String(DEFAULT_CHAT_OPTIONS.temperature) },
-    "num-ctx": { type: "string", default: String(DEFAULT_CHAT_OPTIONS.numCtx) },
+    ...CHAT_OPTION_FLAGS,
     repeat: { type: "string", default: "1" },
     fresh: { type: "boolean", default: false },
   },
 });
 
-function fail(message: string): never {
-  console.error(`error: ${message}`);
-  process.exit(1);
-}
-const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
-const secs = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 const minutes = (ms: number) => `${Math.max(1, Math.round(ms / 60000))} min`;
 
 function gitInfo(): GitInfo {
@@ -44,21 +37,12 @@ function gitInfo(): GitInfo {
 
 const label = values.label ?? fail("--label is required, e.g. --label baseline");
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(label)) fail("--label must be lowercase letters, digits and dashes");
-const options = {
-  temperature: Number(values.temperature),
-  seed: Number.parseInt(values.seed, 10),
-  numCtx: Number.parseInt(values["num-ctx"], 10),
-  think: values.think,
-};
-if ([options.temperature, options.seed, options.numCtx].some(Number.isNaN)) {
-  fail("--seed, --temperature and --num-ctx must be numbers");
-}
+const options = parseChatOptions(values);
 const repeat = Number.parseInt(values.repeat, 10);
 if (!(repeat >= 1)) fail("--repeat must be a positive integer");
 
-const cases = await loadCases(values.cases).catch((err: unknown) => fail(errorText(err)));
-const provider = new OllamaProvider({ model: values.model, host: process.env.OLLAMA_HOST ?? DEFAULT_OLLAMA_HOST });
-await provider.checkReady().catch((err: unknown) => fail(errorText(err)));
+const cases = await loadCases(values.cases).catch(failWith);
+const provider = await readyOllama(values.model);
 const git = gitInfo();
 
 console.log(
@@ -89,7 +73,7 @@ const { result, jsonPath, mdPath } = await runEval({
         `${r.totals.tool_calls} calls · ${secs(r.totals.wall_ms)}${left ? ` · ~${minutes(mean * left)} left` : ""}`,
     );
   },
-}).catch((err: unknown) => fail(errorText(err)));
+}).catch(failWith);
 
 const s = result.summary;
 console.log(
@@ -98,6 +82,6 @@ console.log(
 );
 console.log(`  ${SCORER_NAMES.map((n) => `${n} ${s.scorers[n].passed}/${s.scorers[n].applicable}`).join(" · ")}`);
 console.log(
-  `  Brier ${s.calibration.brier?.toFixed(3) ?? "n/a"} · ${s.input_tokens} in / ${s.output_tokens} out tokens · ${secs(s.wall_ms)} total`,
+  `  Brier ${brier(s.calibration.brier)} · ${s.input_tokens} in / ${s.output_tokens} out tokens · ${secs(s.wall_ms)} total`,
 );
 console.log(`  ${relative(process.cwd(), jsonPath)}\n  ${relative(process.cwd(), mdPath)}`);

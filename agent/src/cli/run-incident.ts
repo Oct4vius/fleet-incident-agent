@@ -3,13 +3,14 @@
 //        npm run incident -- --scenario bad-deploy-01 --provider scripted --script path/to/script.json
 import { relative } from "node:path";
 import { parseArgs } from "node:util";
-import { DEFAULT_CHAT_OPTIONS, runIncident } from "../agent/loop.ts";
+import { runIncident } from "../agent/loop.ts";
 import { writeTrace, type TraceStep } from "../agent/trace.ts";
 import { FixtureData } from "../fleet/fixture-data.ts";
-import { DEFAULT_OLLAMA_HOST, OllamaProvider } from "../llm/ollama-provider.ts";
 import type { LlmProvider } from "../llm/provider.ts";
 import { ScriptedProvider } from "../llm/scripted-provider.ts";
 import { loadScenarioById } from "../scenario/load.ts";
+import { secs } from "../shared/text.ts";
+import { CHAT_OPTION_FLAGS, fail, failWith, parseChatOptions, readyOllama } from "./common.ts";
 import { DEFAULT_MODEL } from "./defaults.ts";
 
 const { values } = parseArgs({
@@ -18,19 +19,9 @@ const { values } = parseArgs({
     provider: { type: "string", default: "ollama" },
     script: { type: "string" },
     model: { type: "string", default: DEFAULT_MODEL },
-    think: { type: "boolean", default: DEFAULT_CHAT_OPTIONS.think },
-    seed: { type: "string", default: String(DEFAULT_CHAT_OPTIONS.seed) },
-    temperature: { type: "string", default: String(DEFAULT_CHAT_OPTIONS.temperature) },
-    "num-ctx": { type: "string", default: String(DEFAULT_CHAT_OPTIONS.numCtx) },
+    ...CHAT_OPTION_FLAGS,
   },
 });
-
-function fail(message: string): never {
-  console.error(`error: ${message}`);
-  process.exit(1);
-}
-
-const secs = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 
 function printStep(step: TraceStep) {
   switch (step.kind) {
@@ -56,31 +47,18 @@ function printStep(step: TraceStep) {
   }
 }
 
+async function providerFromFlags(): Promise<LlmProvider> {
+  if (values.provider === "ollama") return readyOllama(values.model);
+  if (values.provider === "scripted") {
+    return ScriptedProvider.fromFile(values.script ?? fail("--provider scripted needs --script <file>"));
+  }
+  return fail(`unknown --provider ${values.provider} (use ollama or scripted)`);
+}
+
 const scenarioId = values.scenario ?? fail("--scenario is required, e.g. --scenario bad-deploy-01");
-const options = {
-  temperature: Number(values.temperature),
-  seed: Number.parseInt(values.seed, 10),
-  numCtx: Number.parseInt(values["num-ctx"], 10),
-  think: values.think,
-};
-if (Object.values(options).some((v) => typeof v === "number" && Number.isNaN(v))) {
-  fail("--seed, --temperature and --num-ctx must be numbers");
-}
-
-const { world } = await loadScenarioById(scenarioId).catch((err: unknown) =>
-  fail(err instanceof Error ? err.message : String(err)),
-);
-
-let provider: LlmProvider;
-if (values.provider === "ollama") {
-  const ollama = new OllamaProvider({ model: values.model, host: process.env.OLLAMA_HOST ?? DEFAULT_OLLAMA_HOST });
-  await ollama.checkReady().catch((err: unknown) => fail(err instanceof Error ? err.message : String(err)));
-  provider = ollama;
-} else if (values.provider === "scripted") {
-  provider = await ScriptedProvider.fromFile(values.script ?? fail("--provider scripted needs --script <file>"));
-} else {
-  fail(`unknown --provider ${values.provider} (use ollama or scripted)`);
-}
+const options = parseChatOptions(values);
+const { world } = await loadScenarioById(scenarioId).catch(failWith);
+const provider = await providerFromFlags();
 
 console.log(
   `▶ ${scenarioId} · ${world.alert.incident_id} · ${provider.name} ${provider.model} ` +

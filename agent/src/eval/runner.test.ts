@@ -8,7 +8,9 @@ import { PROMPT_VERSION } from "../agent/prompt.ts";
 import { LlmError, type LlmProvider } from "../llm/provider.ts";
 import { type Script, ScriptedProvider } from "../llm/scripted-provider.ts";
 import { loadCases, type LoadedCase } from "./case.ts";
-import { type EvalResult, normalizeResult, ProviderUnavailableError, ResumeMismatchError, runEval } from "./runner.ts";
+import type { EvalResult } from "./result.ts";
+import { normalizeResult } from "./result-files.ts";
+import { ProviderUnavailableError, ResumeMismatchError, runEval } from "./runner.ts";
 
 const DEMO = fileURLToPath(new URL("../../fixtures/scripts/bad-deploy-01.demo.json", import.meta.url));
 const GIT = { sha: "0123456789abcdef", dirty: false };

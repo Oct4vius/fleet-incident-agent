@@ -1,10 +1,11 @@
 // Compare two eval result files: settings that changed, per-scorer deltas, cases that flipped.
 // Usage: npm run eval:compare -- evals/results/<a>.json evals/results/<b>.json [--out evals/results/compare.md]
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { compareResults, renderComparison } from "../eval/compare.ts";
-import { normalizeResult } from "../eval/runner.ts";
+import { normalizeResult } from "../eval/result-files.ts";
+import { readJsonFile } from "../shared/json-file.ts";
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: "string" } } });
 // npm runs the workspace script from agent/, so resolve paths against where the user typed the command.
@@ -14,7 +15,7 @@ if (positionals.length !== 2) {
   process.exit(1);
 }
 const [a, b] = await Promise.all(
-  positionals.map(async (p) => normalizeResult(JSON.parse(await readFile(resolve(base, p), "utf8")) as unknown)),
+  positionals.map(async (p) => normalizeResult(await readJsonFile(resolve(base, p)))),
 );
 const report = renderComparison(compareResults(a!, b!));
 process.stdout.write(report);
