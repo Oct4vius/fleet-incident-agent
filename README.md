@@ -2,14 +2,26 @@
 
 An LLM agent, running on a local open model, that triages incidents in a simulated warehouse robot fleet, with an eval suite to measure it.
 
-**Status: work in progress.** 34 scenarios with one eval case each (golden cases, seeded variants, red herrings, prompt injection through five different paths, insufficient evidence, conflicting signals), the agent's tools, the agent loop, the scorers and the eval runner exist and are tested. A baseline and four iterations (three on the prompt, one on an injection defence in code), each with its result and comparison, are in `evals/results/`; [`evals/ITERATIONS.md`](evals/ITERATIONS.md) says what each changed, what happened and which were kept. The operator console is not built yet.
+**Status: work in progress.** 34 scenarios with one eval case each (golden cases, seeded variants, red herrings, prompt injection through five different paths, insufficient evidence, conflicting signals), the agent's tools, the agent loop, the scorers and the eval runner exist and are tested. A baseline and four iterations (three on the prompt, one on an injection defence in code), each with its result and comparison, are in `evals/results/`; [`evals/ITERATIONS.md`](evals/ITERATIONS.md) says what each changed, what happened and which were kept. An operator console shows runs live, takes approve/reject decisions (recorded only: there is no simulator to act on yet) and reads the committed eval results.
 
 All data is synthetic. Services, robots, logs and authors (`eng-04`, ...) are invented.
 
 ## Requirements
 
-- Node.js 26 (see `.nvmrc`)
+- Node.js 26 (see `.nvmrc`), or Docker with Compose for the console
 - For local mode only: [Ollama](https://ollama.com) and a model that supports tool calling (`ollama pull qwen3:8b`). Nothing leaves your machine.
+
+## Run the console
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:8080. Without a model, pick an alert marked "recorded run": the agent replays a real run of `qwen3:8b` recorded from an eval, against the same scenario data, so every tool call runs for real. With `ollama serve` running on your machine and `qwen3:8b` pulled, "Local model" runs the agent live; the container reaches Ollama at `host.docker.internal:11434` (set `OLLAMA_HOST` to change it). Incidents and decisions persist in a Docker volume. The console listens on 127.0.0.1 only: it has no login.
+
+Without Docker: `npm run serve` (API on port 3000) and `npm run web` (console on http://localhost:5173).
+
+Recordings are made from an eval result with `npm run record-runs -- --result evals/results/<file>.json`: one run per case (the first that passed every scorer, else the first with a diagnosis), kept only if replaying it reaches the same status and diagnosis.
 
 ## Commands
 
@@ -53,7 +65,11 @@ agent/src/tools/     Tool definitions, registry, JSON Schema generation, call va
 agent/src/llm/       LlmProvider interface: OllamaProvider (local model) and ScriptedProvider (replays)
 agent/src/agent/     Agent loop, system prompt, human-routing policy, trace format
 agent/src/eval/      Eval case format, deterministic scorers, runner, Markdown report
+agent/src/server/    HTTP API for the console (Fastify): incidents, decisions, eval results
 agent/src/cli/       Command-line entry points
+agent/fixtures/      Recorded transcripts (scripts/ for tests, recordings/ for the console)
+web/                 Operator console (Vite, React, plain CSS)
+deploy/              Dockerfiles and nginx config; compose.yaml is at the root
 data/scenarios/      One JSON file per incident scenario
 data/runbooks/       Shared runbook library, one markdown file per topic, seen by every scenario
 evals/cases/         Eval cases: scoring rules for one scenario each

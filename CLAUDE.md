@@ -78,4 +78,4 @@ Run from the repo root. Node 26 (`.nvmrc`). Add commands here as they come to ex
 - Start the console in dev mode (http://localhost:5173, proxies /api to the API above): `npm run web`
 - Record one real run per case of an eval result for the console to replay without a model: `npm run record-runs -- --result evals/results/<file>.json`
 - Generate a scenario variant to edit by hand: `npm run scenario:variant -- --base <id> --id <new-id> --incident INC-xxxx --seed <n> --title "<title>"`
-- Run the whole stack: TBD (M5)
+- Run the whole stack (console on http://localhost:8080): `docker compose up --build`
