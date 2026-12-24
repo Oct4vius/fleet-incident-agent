@@ -4,7 +4,7 @@ import "math"
 
 // Normal readings of a healthy robot, before fault effects and noise.
 const (
-	ambientTempC       = 30.0
+	defaultAmbientC    = 30.0
 	drivingHeatC       = 1.0
 	chargingHeatC      = 4.0
 	drivingCurrentA    = 4.0
@@ -29,7 +29,7 @@ var channels = []channel{
 		return r.battery
 	}},
 	{name: "battery_temp", unit: "celsius", decimals: 0, noise: 0.4, value: func(r *robot, e Effects) float64 {
-		t := ambientTempC + e.BatteryTempC
+		t := r.ambient + e.BatteryTempC
 		if r.driving() {
 			t += drivingHeatC
 		}

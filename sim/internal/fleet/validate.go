@@ -70,8 +70,8 @@ func checkRobots(s Spec, _ window) []string {
 		if r.BatteryPct < 0 || r.BatteryPct > 100 {
 			out = append(out, fmt.Sprintf("%s: battery_pct %v is outside 0-100", at, r.BatteryPct))
 		}
-		if r.DrainFactor < 0 {
-			out = append(out, at+": drain_factor is negative")
+		if r.DrainFactor < 0 || r.ChargeFactor < 0 {
+			out = append(out, at+": drain_factor and charge_factor cannot be negative")
 		}
 		if r.State == Moving && r.Destination == nil {
 			out = append(out, at+": a moving robot needs a destination")

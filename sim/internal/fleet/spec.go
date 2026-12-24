@@ -34,6 +34,8 @@ var states = []State{Idle, Moving, Charging, Paused, Error, Offline}
 type Spec struct {
 	// Seed for the telemetry noise.
 	Seed uint64 `json:"seed"`
+	// Warehouse temperature; a robot's battery sits at this when it is at rest. 0 means 30.
+	AmbientTempC float64 `json:"ambient_temp_c,omitzero"`
 	// Telemetry channels every robot in this fleet reports (see channels.go).
 	Telemetry []string    `json:"telemetry"`
 	Robots    []RobotSpec `json:"robots"`
@@ -54,6 +56,8 @@ type RobotSpec struct {
 	Destination *Cell `json:"destination,omitzero"`
 	// Scales the robot's normal battery drain (a worn pack drains faster). 0 means 1.
 	DrainFactor float64 `json:"drain_factor,omitzero"`
+	// Scales the charging rate (a slower dock charges less per hour). 0 means 1.
+	ChargeFactor float64 `json:"charge_factor,omitzero"`
 }
 
 // FaultKind names a kind of degradation and limits which effects it may have.

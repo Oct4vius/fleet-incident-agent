@@ -38,6 +38,8 @@ type robot struct {
 	dest     *Cell
 	speed    float64
 	drain    float64
+	charge   float64
+	ambient  float64
 	progress float64
 	rng      *rng
 	series   map[string][]Point
@@ -75,7 +77,7 @@ func New(scenarioID string, now time.Time, spec Spec) (*World, error) {
 		fired:      map[firedKey]bool{},
 	}
 	for _, rs := range spec.Robots {
-		r := newRobot(rs, spec.Seed)
+		r := newRobot(rs, spec)
 		w.robots = append(w.robots, r)
 		w.byID[r.id] = r
 	}
@@ -83,10 +85,18 @@ func New(scenarioID string, now time.Time, spec Spec) (*World, error) {
 	return w, nil
 }
 
-func newRobot(rs RobotSpec, seed uint64) *robot {
-	drain := rs.DrainFactor
-	if drain == 0 {
-		drain = 1
+// orOne reads an optional factor: 0 (unset) means 1.
+func orOne(f float64) float64 {
+	if f == 0 {
+		return 1
+	}
+	return f
+}
+
+func newRobot(rs RobotSpec, spec Spec) *robot {
+	ambient := spec.AmbientTempC
+	if ambient == 0 {
+		ambient = defaultAmbientC
 	}
 	return &robot{
 		id:      rs.ID,
@@ -98,8 +108,10 @@ func newRobot(rs RobotSpec, seed uint64) *robot {
 		task:    clonePtr(rs.CurrentTask),
 		dest:    clonePtr(rs.Destination),
 		speed:   1,
-		drain:   drain,
-		rng:     newRNG(seed, rs.ID),
+		drain:   orOne(rs.DrainFactor),
+		charge:  orOne(rs.ChargeFactor),
+		ambient: ambient,
+		rng:     newRNG(spec.Seed, rs.ID),
 		series:  map[string][]Point{},
 	}
 }
@@ -224,7 +236,7 @@ func (w *World) sample(t time.Time, effects map[string]Effects) {
 func advance(r *robot, e Effects) {
 	switch {
 	case r.state == Charging:
-		r.battery = min(r.battery+chargingGainPerH/60, fullBattery)
+		r.battery = min(r.battery+chargingGainPerH*r.charge/60, fullBattery)
 		if r.battery == fullBattery {
 			r.state = Idle
 		}

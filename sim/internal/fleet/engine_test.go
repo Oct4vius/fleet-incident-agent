@@ -56,12 +56,13 @@ func TestBatteryDrainsByState(t *testing.T) {
 		{ID: "AMR-002", Zone: "A", State: Moving, BatteryPct: 80, Destination: &Cell{X: 40}},
 		{ID: "AMR-003", Zone: "A", State: Charging, BatteryPct: 40},
 		{ID: "AMR-004", Zone: "A", State: Idle, BatteryPct: 80, DrainFactor: 2},
+		{ID: "AMR-005", Zone: "A", State: Charging, BatteryPct: 40, ChargeFactor: 0.5},
 	}})
 	got := map[string]float64{}
 	for _, r := range w.Robots(RobotQuery{}) {
 		got[r.ID] = r.BatteryPct
 	}
-	want := map[string]float64{"AMR-001": 77, "AMR-002": 70, "AMR-003": 76, "AMR-004": 74}
+	want := map[string]float64{"AMR-001": 77, "AMR-002": 70, "AMR-003": 76, "AMR-004": 74, "AMR-005": 58}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("battery after 2h = %v, want %v", got, want)
 	}
@@ -120,6 +121,18 @@ func TestFaultRampsAndTriggerFiresOnce(t *testing.T) {
 	r := mustRobot(t, w, "AMR-001")
 	if r.State != Error || !reflect.DeepEqual(r.ErrorCodes, []string{"E-MOT-118"}) || r.CurrentTask == nil {
 		t.Fatalf("after the trigger: %+v", r)
+	}
+}
+
+func TestAmbientTemperatureSetsTheRestingBatteryTemperature(t *testing.T) {
+	for _, tc := range []struct{ ambient, want float64 }{{0, 30}, {33, 33}} {
+		w := mustWorld(t, Spec{AmbientTempC: tc.ambient, Telemetry: []string{"battery_temp"}, Robots: []RobotSpec{idle("AMR-001", 80)}})
+		tel, _ := w.Telemetry("AMR-001", History)
+		for _, v := range values(tel["battery_temp"]) {
+			if v != tc.want {
+				t.Fatalf("ambient %v: idle battery at %v, want %v", tc.ambient, v, tc.want)
+			}
+		}
 	}
 }
 
