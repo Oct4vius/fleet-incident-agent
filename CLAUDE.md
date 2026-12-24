@@ -72,10 +72,12 @@ Run from the repo root. Node 26 (`.nvmrc`). Add commands here as they come to ex
 - Typecheck: `npm run typecheck`
 - Lint: `npm run lint`
 - Run one incident (writes `traces/<run>.json`): `npm run incident -- --scenario <id>` (needs Ollama + model), or add `--provider scripted --script fixtures/scripts/bad-deploy-01.demo.json` for no model
-- Eval (needs Ollama + model; resumes if interrupted): `npm run eval -- --cases all --model qwen3:8b --seed 42 --repeat 3 --label <label>`
+- Eval (needs Ollama + model; resumes if interrupted): `npm run eval -- --cases all --model qwen3:8b --seed 42 --repeat 3 --label <label>`; add `--sim http://127.0.0.1:8090` to read robots from the running simulator (also works on `npm run incident`)
 - Compare two eval results: `npm run eval:compare -- evals/results/<a>.json evals/results/<b>.json [--out <file.md>]`
-- Start the console API (http://127.0.0.1:3000/api): `npm run serve`
+- Start the console API (http://127.0.0.1:3000/api): `npm run serve` (set `SIM_URL` to read robots from the simulator and run approved pauses there)
 - Start the console in dev mode (http://localhost:5173, proxies /api to the API above): `npm run web`
 - Record one real run per case of an eval result for the console to replay without a model: `npm run record-runs -- --result evals/results/<file>.json`
 - Generate a scenario variant to edit by hand: `npm run scenario:variant -- --base <id> --id <new-id> --incident INC-xxxx --seed <n> --title "<title>"`
+- Simulator (from `sim/`, Go 1.27): `go test ./...`; serve on http://127.0.0.1:8090: `go run ./cmd/sim serve`; rewrite the snapshots in `data/fleet/` after editing a scenario's `fleet` block: `go run ./cmd/sim export` (`-check` only compares)
+- Check the simulator serves the snapshots (simulator running): `SIM_URL=http://127.0.0.1:8090 npm test`
 - Run the whole stack (console on http://localhost:8080): `docker compose up --build`
