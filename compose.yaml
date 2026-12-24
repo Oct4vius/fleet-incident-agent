@@ -1,6 +1,13 @@
 # The whole demo: docker compose up, then open http://localhost:8080
 # The model stays on the host (ollama serve); the console also works without it, from recorded runs.
+# Incident runs read robots from the fleet simulator, and approved pauses run in it.
 services:
+  sim:
+    build:
+      context: .
+      dockerfile: deploy/sim.Dockerfile
+    # No published port: only the agent talks to the simulator.
+
   agent:
     build:
       context: .
@@ -8,10 +15,14 @@ services:
     environment:
       OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
       MODEL: ${MODEL:-qwen3:8b}
+      SIM_URL: http://sim:8090
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - incidents:/app/incidents
+    depends_on:
+      sim:
+        condition: service_healthy
 
   web:
     build:
