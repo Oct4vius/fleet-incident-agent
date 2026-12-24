@@ -1,5 +1,7 @@
 # fleet-incident-agent
 
+[![CI](https://github.com/Oct4vius/fleet-incident-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Oct4vius/fleet-incident-agent/actions/workflows/ci.yml)
+
 An LLM agent that triages incidents in a simulated fleet of warehouse robots, and an eval suite that measures it. When an alert fires, the agent investigates with read-only tools (logs, metrics, deploys, robot status, runbooks), submits a structured diagnosis with a root cause, a confidence and evidence that cites what the tools returned, and recommends one action. A routing policy in code decides whether a human must approve it. The model is open and runs locally through Ollama, so a run costs nothing. Every number below comes from an eval result file committed in this repo.
 
 All data is synthetic: services, robots, logs, deploys and authors (`eng-04`, ...) are invented.
