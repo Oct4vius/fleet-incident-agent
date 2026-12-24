@@ -177,11 +177,17 @@
     }
   },
   "deploys": [{ "id": "dep-036", "service": "report-worker", "version": "v1.8.3", "previous_version": "v1.8.2", "author": "eng-09", "ts": "2026-09-10T06:30:00Z", "summary": "Fix CSV header typo in daily export" }],
-  "robots": [
-    { "id": "AMR-360", "zone": "A", "state": "moving", "battery_pct": 83, "error_codes": [], "position": { "x": 5, "y": 11 }, "current_task": "T-40211" },
-    { "id": "AMR-070", "zone": "B", "state": "moving", "battery_pct": 71, "error_codes": [], "position": { "x": 14, "y": 3 }, "current_task": "T-40235" },
-    { "id": "AMR-048", "zone": "C", "state": "charging", "battery_pct": 35, "error_codes": [], "position": { "x": 27, "y": 0 }, "current_task": null }
-  ],
+  "fleet": {
+    "seed": 4159,
+    "telemetry": [],
+    "robots": [
+      { "id": "AMR-360", "zone": "A", "position": { "x": 11, "y": 11 }, "state": "moving", "battery_pct": 93, "current_task": "T-40211", "destination": { "x": 2, "y": 11 } },
+      { "id": "AMR-070", "zone": "B", "position": { "x": 8, "y": 3 }, "state": "moving", "battery_pct": 81, "current_task": "T-40235", "destination": { "x": 17, "y": 3 } },
+      { "id": "AMR-048", "zone": "C", "position": { "x": 27, "y": 0 }, "state": "charging", "battery_pct": 17, "current_task": null, "charge_factor": 0.5 }
+    ],
+    "faults": [],
+    "events": []
+  },
   "expected": {
     "root_cause": "db_connection_exhaustion",
     "culprit": { "kind": "service", "id": "fleet-db" },

@@ -1,0 +1,31 @@
+{
+  "scenario_id": "conflicting-signals-01",
+  "now": "2027-03-17T11:00:00Z",
+  "robots": [
+    {
+      "id": "AMR-171",
+      "zone": "B",
+      "state": "idle",
+      "battery_pct": 66,
+      "error_codes": [],
+      "position": {
+        "x": 9,
+        "y": 3
+      },
+      "current_task": null
+    },
+    {
+      "id": "AMR-172",
+      "zone": "C",
+      "state": "idle",
+      "battery_pct": 81,
+      "error_codes": [],
+      "position": {
+        "x": 30,
+        "y": 6
+      },
+      "current_task": null
+    }
+  ],
+  "telemetry": {}
+}

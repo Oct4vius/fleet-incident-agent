@@ -120,10 +120,16 @@
     }
   },
   "deploys": [{ "id": "dep-095", "service": "report-worker", "version": "v1.9.0", "previous_version": "v1.8.3", "author": "eng-07", "ts": "2026-10-07T01:15:00Z", "summary": "Rotate export log files daily" }],
-  "robots": [
-    { "id": "AMR-090", "zone": "A", "state": "charging", "battery_pct": 64, "error_codes": [], "position": { "x": 0, "y": 1 }, "current_task": null },
-    { "id": "AMR-091", "zone": "B", "state": "idle", "battery_pct": 97, "error_codes": [], "position": { "x": 12, "y": 0 }, "current_task": null }
-  ],
+  "fleet": {
+    "seed": 19320,
+    "telemetry": [],
+    "robots": [
+      { "id": "AMR-090", "zone": "A", "position": { "x": 0, "y": 1 }, "state": "charging", "battery_pct": 46, "current_task": null, "charge_factor": 0.5 },
+      { "id": "AMR-091", "zone": "B", "position": { "x": 12, "y": 0 }, "state": "idle", "battery_pct": 100, "current_task": null }
+    ],
+    "faults": [],
+    "events": []
+  },
   "expected": {
     "root_cause": "false_alarm",
     "culprit": null,

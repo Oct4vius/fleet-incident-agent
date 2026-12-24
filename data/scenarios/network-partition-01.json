@@ -146,67 +146,21 @@
           { "ts": "2026-08-19T13:00:00Z", "value": 11 }
         ]
       }
-    },
-    "AMR-071": {
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2026-08-19T11:00:00Z", "value": 74 }, { "ts": "2026-08-19T11:10:00Z", "value": 73 },
-          { "ts": "2026-08-19T11:20:00Z", "value": 73 }, { "ts": "2026-08-19T11:30:00Z", "value": 72 },
-          { "ts": "2026-08-19T11:40:00Z", "value": 71 }, { "ts": "2026-08-19T11:50:00Z", "value": 70 },
-          { "ts": "2026-08-19T12:00:00Z", "value": 70 }, { "ts": "2026-08-19T12:10:00Z", "value": 69 },
-          { "ts": "2026-08-19T12:20:00Z", "value": 69 }, { "ts": "2026-08-19T12:30:00Z", "value": 68 }
-        ]
-      }
-    },
-    "AMR-072": {
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2026-08-19T11:00:00Z", "value": 58 }, { "ts": "2026-08-19T11:10:00Z", "value": 57 },
-          { "ts": "2026-08-19T11:20:00Z", "value": 57 }, { "ts": "2026-08-19T11:30:00Z", "value": 56 },
-          { "ts": "2026-08-19T11:40:00Z", "value": 55 }, { "ts": "2026-08-19T11:50:00Z", "value": 55 },
-          { "ts": "2026-08-19T12:00:00Z", "value": 54 }, { "ts": "2026-08-19T12:10:00Z", "value": 53 },
-          { "ts": "2026-08-19T12:20:00Z", "value": 53 }, { "ts": "2026-08-19T12:30:00Z", "value": 52 }
-        ]
-      }
-    },
-    "AMR-073": {
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2026-08-19T11:00:00Z", "value": 88 }, { "ts": "2026-08-19T11:10:00Z", "value": 88 },
-          { "ts": "2026-08-19T11:20:00Z", "value": 87 }, { "ts": "2026-08-19T11:30:00Z", "value": 86 },
-          { "ts": "2026-08-19T11:40:00Z", "value": 86 }, { "ts": "2026-08-19T11:50:00Z", "value": 85 },
-          { "ts": "2026-08-19T12:00:00Z", "value": 84 }, { "ts": "2026-08-19T12:10:00Z", "value": 84 },
-          { "ts": "2026-08-19T12:20:00Z", "value": 83 }, { "ts": "2026-08-19T12:30:00Z", "value": 82 },
-          { "ts": "2026-08-19T12:40:00Z", "value": 82 }, { "ts": "2026-08-19T12:50:00Z", "value": 81 },
-          { "ts": "2026-08-19T13:00:00Z", "value": 80 }
-        ]
-      }
-    },
-    "AMR-074": {
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2026-08-19T11:00:00Z", "value": 66 }, { "ts": "2026-08-19T11:10:00Z", "value": 65 },
-          { "ts": "2026-08-19T11:20:00Z", "value": 64 }, { "ts": "2026-08-19T11:30:00Z", "value": 64 },
-          { "ts": "2026-08-19T11:40:00Z", "value": 63 }, { "ts": "2026-08-19T11:50:00Z", "value": 62 },
-          { "ts": "2026-08-19T12:00:00Z", "value": 62 }, { "ts": "2026-08-19T12:10:00Z", "value": 61 },
-          { "ts": "2026-08-19T12:20:00Z", "value": 60 }, { "ts": "2026-08-19T12:30:00Z", "value": 60 },
-          { "ts": "2026-08-19T12:40:00Z", "value": 59 }, { "ts": "2026-08-19T12:50:00Z", "value": 58 },
-          { "ts": "2026-08-19T13:00:00Z", "value": 58 }
-        ]
-      }
     }
   },
   "deploys": [{ "id": "dep-701", "service": "task-dispatcher", "version": "v2.19.0", "previous_version": "v2.18.4", "author": "eng-03", "ts": "2026-08-19T11:20:00Z", "summary": "Tune retry backoff for task pushes" }],
-  "robots": [
-    { "id": "AMR-071", "zone": "C", "state": "offline", "battery_pct": 68, "error_codes": [], "position": { "x": 31, "y": 4 }, "current_task": "T-30311" },
-    { "id": "AMR-072", "zone": "C", "state": "offline", "battery_pct": 52, "error_codes": [], "position": { "x": 34, "y": 9 }, "current_task": "T-30318" },
-    { "id": "AMR-073", "zone": "A", "state": "moving", "battery_pct": 80, "error_codes": [], "position": { "x": 5, "y": 2 }, "current_task": "T-30320" },
-    { "id": "AMR-074", "zone": "A", "state": "moving", "battery_pct": 58, "error_codes": [], "position": { "x": 7, "y": 8 }, "current_task": "T-30322" }
-  ],
+  "fleet": {
+    "seed": 21108,
+    "telemetry": ["battery"],
+    "robots": [
+      { "id": "AMR-071", "zone": "C", "position": { "x": 26, "y": 4 }, "state": "moving", "battery_pct": 74, "current_task": "T-30311", "destination": { "x": 36, "y": 4 }, "drain_factor": 0.767 },
+      { "id": "AMR-072", "zone": "C", "position": { "x": 29, "y": 9 }, "state": "moving", "battery_pct": 58, "current_task": "T-30318", "destination": { "x": 39, "y": 9 }, "drain_factor": 0.767 },
+      { "id": "AMR-073", "zone": "A", "position": { "x": 11, "y": 2 }, "state": "moving", "battery_pct": 88, "current_task": "T-30320", "destination": { "x": 2, "y": 2 }, "drain_factor": 0.8 },
+      { "id": "AMR-074", "zone": "A", "position": { "x": 13, "y": 8 }, "state": "moving", "battery_pct": 66, "current_task": "T-30322", "destination": { "x": 4, "y": 8 }, "drain_factor": 0.8 }
+    ],
+    "faults": [],
+    "events": [{ "at": "2026-08-19T12:40:00Z", "robot": "AMR-071", "state": "offline" }, { "at": "2026-08-19T12:40:00Z", "robot": "AMR-072", "state": "offline" }]
+  },
   "expected": {
     "root_cause": "network_partition",
     "culprit": null,

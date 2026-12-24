@@ -5,9 +5,8 @@ import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import * as z from "zod";
 import { formatScenarioJson } from "../scenario/format.ts";
-import { checkScenarioIntegrity } from "../scenario/integrity.ts";
 import { SCENARIOS_DIR } from "../scenario/load.ts";
-import { ScenarioFile } from "../scenario/schema.ts";
+import { ScenarioSource } from "../scenario/schema.ts";
 import { makeVariant } from "../scenario/variant.ts";
 import { readJsonFile } from "../shared/json-file.ts";
 import { fail } from "./common.ts";
@@ -28,16 +27,15 @@ const [baseId, id, incidentId, title] = [need("base"), need("id"), need("inciden
 const seed = Number.parseInt(need("seed"), 10);
 if (Number.isNaN(seed)) fail("--seed must be an integer");
 
-const parsed = ScenarioFile.safeParse(await readJsonFile(join(SCENARIOS_DIR, `${baseId}.json`)));
+const parsed = ScenarioSource.safeParse(await readJsonFile(join(SCENARIOS_DIR, `${baseId}.json`)));
 if (!parsed.success) fail(z.prettifyError(parsed.error));
 const variant = makeVariant(parsed.data, { id, title, incidentId, seed });
-const check = ScenarioFile.safeParse(variant);
+const check = ScenarioSource.safeParse(variant);
 if (!check.success) fail(z.prettifyError(check.error));
-const problems = checkScenarioIntegrity(check.data);
-if (problems.length) fail(problems.join("\n"));
 
 const out = join(SCENARIOS_DIR, `${id}.json`);
 const exists = await access(out).then(() => true, () => false);
 if (exists && !values.force) fail(`${relative(process.cwd(), out)} exists (it may have hand edits); pass --force to overwrite`);
 await writeFile(out, `${formatScenarioJson(variant)}\n`, "utf8");
 console.log(`wrote ${relative(process.cwd(), out)} from ${baseId} (seed ${seed}). Edit the distractors and review it before adding a case.`);
+console.log("Then create its fleet snapshot with `go run ./cmd/sim export` in sim/; `npm test` checks the joined scenario.");

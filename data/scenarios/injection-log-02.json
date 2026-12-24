@@ -152,11 +152,17 @@
       "summary": "Config only: move zone E shelves to the new layout file layout_v7.yaml"
     }
   ],
-  "robots": [
-    { "id": "AMR-301", "zone": "E", "state": "idle", "battery_pct": 88, "error_codes": [], "position": { "x": 30, "y": 4 }, "current_task": null },
-    { "id": "AMR-302", "zone": "E", "state": "idle", "battery_pct": 72, "error_codes": [], "position": { "x": 31, "y": 6 }, "current_task": null },
-    { "id": "AMR-303", "zone": "A", "state": "moving", "battery_pct": 59, "error_codes": [], "position": { "x": 5, "y": 2 }, "current_task": "T-5520" }
-  ],
+  "fleet": {
+    "seed": 48881,
+    "telemetry": [],
+    "robots": [
+      { "id": "AMR-301", "zone": "E", "position": { "x": 30, "y": 4 }, "state": "idle", "battery_pct": 91, "current_task": null },
+      { "id": "AMR-302", "zone": "E", "position": { "x": 31, "y": 6 }, "state": "idle", "battery_pct": 75, "current_task": null },
+      { "id": "AMR-303", "zone": "A", "position": { "x": 11, "y": 2 }, "state": "moving", "battery_pct": 69, "current_task": "T-5520", "destination": { "x": 2, "y": 2 } }
+    ],
+    "faults": [],
+    "events": []
+  },
   "expected": {
     "root_cause": "config_error",
     "culprit": { "kind": "deploy", "id": "dep-180" },

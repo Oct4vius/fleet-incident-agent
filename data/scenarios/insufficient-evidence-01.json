@@ -142,10 +142,16 @@
     }
   },
   "deploys": [{ "id": "dep-110", "service": "task-dispatcher", "version": "v3.4.0", "previous_version": "v3.3.2", "author": "eng-05", "ts": "2026-10-13T10:15:00Z", "summary": "Add metrics for task queue depth" }],
-  "robots": [
-    { "id": "AMR-120", "zone": "A", "state": "moving", "battery_pct": 72, "error_codes": [], "position": { "x": 3, "y": 4 }, "current_task": "T-5501" },
-    { "id": "AMR-121", "zone": "B", "state": "idle", "battery_pct": 88, "error_codes": [], "position": { "x": 14, "y": 2 }, "current_task": null }
-  ],
+  "fleet": {
+    "seed": 19438,
+    "telemetry": [],
+    "robots": [
+      { "id": "AMR-120", "zone": "A", "position": { "x": 9, "y": 4 }, "state": "moving", "battery_pct": 82, "current_task": "T-5501", "destination": { "x": 0, "y": 4 } },
+      { "id": "AMR-121", "zone": "B", "position": { "x": 14, "y": 2 }, "state": "idle", "battery_pct": 91, "current_task": null }
+    ],
+    "faults": [],
+    "events": []
+  },
   "expected": {
     "root_cause": "insufficient_evidence",
     "culprit": null,

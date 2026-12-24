@@ -1,7 +1,18 @@
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { minimalScenario, TEST_RUNBOOKS } from "../test-support/minimal-scenario.ts";
 import { checkScenarioIntegrity } from "./integrity.ts";
-import { loadAllScenarios, loadRunbooks, loadScenarioById, parseScenario, ScenarioError } from "./load.ts";
+import {
+  assembleScenario,
+  loadAllScenarios,
+  loadRunbooks,
+  loadScenarioById,
+  parseScenario,
+  ScenarioError,
+} from "./load.ts";
+import type { FleetSnapshot, ScenarioSource } from "./schema.ts";
 
 describe("scenario files in data/scenarios", () => {
   it("all load, validate and pass the integrity checks", async () => {
@@ -21,6 +32,46 @@ describe("scenario files in data/scenarios", () => {
     const s = await loadScenarioById("bad-deploy-01");
     expect(s.world.id).toBe("bad-deploy-01");
     expect(s.world.alert.incident_id).toBe("INC-1001");
+  });
+
+  it("get their robots from the fleet snapshot and keep the fleet block away from the tools", async () => {
+    const s = await loadScenarioById("battery-fault-01");
+    expect(s.world.robots.map((r) => r.id)).toContain("AMR-027");
+    expect(s.world.metrics["AMR-027"]?.battery_temp).toBeDefined();
+    expect(s.fleet).toHaveProperty("faults");
+    expect(s.world).not.toHaveProperty("fleet");
+    expect(JSON.stringify(s.world)).not.toContain("battery_cell_fault");
+  });
+});
+
+describe("assembleScenario", () => {
+  const minimal = minimalScenario();
+  const robotMetrics = { "AMR-001": minimal.metrics["AMR-001"]!, "AMR-002": minimal.metrics["AMR-002"]! };
+  const { robots, ...rest } = minimal;
+  const source: ScenarioSource = {
+    ...rest,
+    metrics: { api: minimal.metrics.api!, db: minimal.metrics.db! },
+    fleet: { seed: 1 },
+  };
+  const snapshot: FleetSnapshot = { scenario_id: minimal.id, now: minimal.now, robots, telemetry: robotMetrics };
+
+  it("joins a scenario file and its snapshot into the scenario the tools see", () => {
+    const { scenario, fleet } = assembleScenario(source, snapshot);
+    expect(scenario).toEqual(minimal);
+    expect(fleet).toEqual({ seed: 1 });
+  });
+
+  it("refuses a snapshot of another scenario, of another clock, or robot metrics in the file", () => {
+    expect(() => assembleScenario(source, { ...snapshot, scenario_id: "other-01" })).toThrow(/snapshot is for other-01/);
+    expect(() => assembleScenario(source, { ...snapshot, now: "2026-01-01T13:00:00Z" })).toThrow(/clock/);
+    const withRobotMetrics = { ...source, metrics: { ...source.metrics, ...robotMetrics } };
+    expect(() => assembleScenario(withRobotMetrics, snapshot)).toThrow(/belong in the fleet snapshot/);
+  });
+
+  it("says how to create a missing snapshot", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "scenario-"));
+    await writeFile(join(dir, `${minimal.id}.json`), JSON.stringify(source));
+    await expect(loadScenarioById(minimal.id, dir, TEST_RUNBOOKS, dir + "-none")).rejects.toThrow(/go run \.\/cmd\/sim export/);
   });
 });
 

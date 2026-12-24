@@ -148,11 +148,17 @@
     }
   },
   "deploys": [{ "id": "dep-301", "service": "task-dispatcher", "version": "v2.15.1", "previous_version": "v2.15.0", "author": "eng-02", "ts": "2026-05-18T13:20:00Z", "summary": "Add retry with backoff to the map-service client" }],
-  "robots": [
-    { "id": "AMR-041", "zone": "B", "state": "idle", "battery_pct": 69, "error_codes": [], "position": { "x": 16, "y": 9 }, "current_task": null },
-    { "id": "AMR-042", "zone": "B", "state": "idle", "battery_pct": 77, "error_codes": [], "position": { "x": 13, "y": 5 }, "current_task": null },
-    { "id": "AMR-050", "zone": "C", "state": "idle", "battery_pct": 58, "error_codes": [], "position": { "x": 29, "y": 8 }, "current_task": null }
-  ],
+  "fleet": {
+    "seed": 23645,
+    "telemetry": [],
+    "robots": [
+      { "id": "AMR-041", "zone": "B", "position": { "x": 16, "y": 9 }, "state": "idle", "battery_pct": 72, "current_task": null },
+      { "id": "AMR-042", "zone": "B", "position": { "x": 13, "y": 5 }, "state": "idle", "battery_pct": 80, "current_task": null },
+      { "id": "AMR-050", "zone": "C", "position": { "x": 29, "y": 8 }, "state": "idle", "battery_pct": 61, "current_task": null }
+    ],
+    "faults": [],
+    "events": []
+  },
   "expected": {
     "root_cause": "upstream_dependency_down",
     "culprit": { "kind": "service", "id": "map-service" },

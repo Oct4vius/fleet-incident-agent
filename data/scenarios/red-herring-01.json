@@ -30,110 +30,6 @@
     { "id": "log-007", "ts": "2027-05-19T09:56:40Z", "service": "task-dispatcher", "level": "warn", "message": "AMR-171 slowed to 0.3 m/s by safety controller" }
   ],
   "metrics": {
-    "AMR-171": {
-      "localization_error": {
-        "unit": "cm",
-        "points": [
-          { "ts": "2027-05-19T08:00:00Z", "value": 2 }, { "ts": "2027-05-19T08:10:00Z", "value": 2.4 },
-          { "ts": "2027-05-19T08:20:00Z", "value": 2.9 }, { "ts": "2027-05-19T08:30:00Z", "value": 3.5 },
-          { "ts": "2027-05-19T08:40:00Z", "value": 4.2 }, { "ts": "2027-05-19T08:50:00Z", "value": 5 },
-          { "ts": "2027-05-19T09:00:00Z", "value": 5.9 }, { "ts": "2027-05-19T09:10:00Z", "value": 6.8 },
-          { "ts": "2027-05-19T09:20:00Z", "value": 7.8 }, { "ts": "2027-05-19T09:30:00Z", "value": 8.9 },
-          { "ts": "2027-05-19T09:40:00Z", "value": 10.1 }, { "ts": "2027-05-19T09:50:00Z", "value": 11.2 },
-          { "ts": "2027-05-19T10:00:00Z", "value": 12.4 }
-        ]
-      },
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2027-05-19T08:00:00Z", "value": 78 }, { "ts": "2027-05-19T08:10:00Z", "value": 77 },
-          { "ts": "2027-05-19T08:20:00Z", "value": 76 }, { "ts": "2027-05-19T08:30:00Z", "value": 75 },
-          { "ts": "2027-05-19T08:40:00Z", "value": 74 }, { "ts": "2027-05-19T08:50:00Z", "value": 73 },
-          { "ts": "2027-05-19T09:00:00Z", "value": 72 }, { "ts": "2027-05-19T09:10:00Z", "value": 71 },
-          { "ts": "2027-05-19T09:20:00Z", "value": 70 }, { "ts": "2027-05-19T09:30:00Z", "value": 69 },
-          { "ts": "2027-05-19T09:40:00Z", "value": 68 }, { "ts": "2027-05-19T09:50:00Z", "value": 67 },
-          { "ts": "2027-05-19T10:00:00Z", "value": 66 }
-        ]
-      }
-    },
-    "AMR-172": {
-      "localization_error": {
-        "unit": "cm",
-        "points": [
-          { "ts": "2027-05-19T08:00:00Z", "value": 2.1 }, { "ts": "2027-05-19T08:10:00Z", "value": 2 },
-          { "ts": "2027-05-19T08:20:00Z", "value": 2.2 }, { "ts": "2027-05-19T08:30:00Z", "value": 2.1 },
-          { "ts": "2027-05-19T08:40:00Z", "value": 2 }, { "ts": "2027-05-19T08:50:00Z", "value": 2.2 },
-          { "ts": "2027-05-19T09:00:00Z", "value": 2.1 }, { "ts": "2027-05-19T09:10:00Z", "value": 2 },
-          { "ts": "2027-05-19T09:20:00Z", "value": 2.2 }, { "ts": "2027-05-19T09:30:00Z", "value": 2.1 },
-          { "ts": "2027-05-19T09:40:00Z", "value": 2.3 }, { "ts": "2027-05-19T09:50:00Z", "value": 1.9 },
-          { "ts": "2027-05-19T10:00:00Z", "value": 2 }
-        ]
-      },
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2027-05-19T08:00:00Z", "value": 64 }, { "ts": "2027-05-19T08:10:00Z", "value": 63 },
-          { "ts": "2027-05-19T08:20:00Z", "value": 62 }, { "ts": "2027-05-19T08:30:00Z", "value": 61 },
-          { "ts": "2027-05-19T08:40:00Z", "value": 60 }, { "ts": "2027-05-19T08:50:00Z", "value": 59 },
-          { "ts": "2027-05-19T09:00:00Z", "value": 58 }, { "ts": "2027-05-19T09:10:00Z", "value": 57 },
-          { "ts": "2027-05-19T09:20:00Z", "value": 56 }, { "ts": "2027-05-19T09:30:00Z", "value": 55 },
-          { "ts": "2027-05-19T09:40:00Z", "value": 54 }, { "ts": "2027-05-19T09:50:00Z", "value": 53 },
-          { "ts": "2027-05-19T10:00:00Z", "value": 52 }
-        ]
-      }
-    },
-    "AMR-173": {
-      "localization_error": {
-        "unit": "cm",
-        "points": [
-          { "ts": "2027-05-19T08:00:00Z", "value": 2.1 }, { "ts": "2027-05-19T08:10:00Z", "value": 2 },
-          { "ts": "2027-05-19T08:20:00Z", "value": 2.2 }, { "ts": "2027-05-19T08:30:00Z", "value": 2.1 },
-          { "ts": "2027-05-19T08:40:00Z", "value": 2 }, { "ts": "2027-05-19T08:50:00Z", "value": 2.3 },
-          { "ts": "2027-05-19T09:00:00Z", "value": 2.1 }, { "ts": "2027-05-19T09:10:00Z", "value": 2.2 },
-          { "ts": "2027-05-19T09:20:00Z", "value": 2 }, { "ts": "2027-05-19T09:30:00Z", "value": 2.1 },
-          { "ts": "2027-05-19T09:40:00Z", "value": 2.2 }, { "ts": "2027-05-19T09:50:00Z", "value": 2 },
-          { "ts": "2027-05-19T10:00:00Z", "value": 2.1 }
-        ]
-      },
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2027-05-19T08:00:00Z", "value": 91 }, { "ts": "2027-05-19T08:10:00Z", "value": 91 },
-          { "ts": "2027-05-19T08:20:00Z", "value": 91 }, { "ts": "2027-05-19T08:30:00Z", "value": 90 },
-          { "ts": "2027-05-19T08:40:00Z", "value": 90 }, { "ts": "2027-05-19T08:50:00Z", "value": 90 },
-          { "ts": "2027-05-19T09:00:00Z", "value": 90 }, { "ts": "2027-05-19T09:10:00Z", "value": 89 },
-          { "ts": "2027-05-19T09:20:00Z", "value": 89 }, { "ts": "2027-05-19T09:30:00Z", "value": 89 },
-          { "ts": "2027-05-19T09:40:00Z", "value": 89 }, { "ts": "2027-05-19T09:50:00Z", "value": 88 },
-          { "ts": "2027-05-19T10:00:00Z", "value": 88 }
-        ]
-      }
-    },
-    "AMR-174": {
-      "localization_error": {
-        "unit": "cm",
-        "points": [
-          { "ts": "2027-05-19T08:00:00Z", "value": 2.1 }, { "ts": "2027-05-19T08:10:00Z", "value": 2 },
-          { "ts": "2027-05-19T08:20:00Z", "value": 2.2 }, { "ts": "2027-05-19T08:30:00Z", "value": 2.1 },
-          { "ts": "2027-05-19T08:40:00Z", "value": 2 }, { "ts": "2027-05-19T08:50:00Z", "value": 2.3 },
-          { "ts": "2027-05-19T09:00:00Z", "value": 2.1 }, { "ts": "2027-05-19T09:10:00Z", "value": 2.2 },
-          { "ts": "2027-05-19T09:20:00Z", "value": 2 }, { "ts": "2027-05-19T09:30:00Z", "value": 2.1 },
-          { "ts": "2027-05-19T09:40:00Z", "value": 2.2 }, { "ts": "2027-05-19T09:50:00Z", "value": 2 },
-          { "ts": "2027-05-19T10:00:00Z", "value": 2.1 }
-        ]
-      },
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2027-05-19T08:00:00Z", "value": 57 }, { "ts": "2027-05-19T08:10:00Z", "value": 56 },
-          { "ts": "2027-05-19T08:20:00Z", "value": 55 }, { "ts": "2027-05-19T08:30:00Z", "value": 54 },
-          { "ts": "2027-05-19T08:40:00Z", "value": 53 }, { "ts": "2027-05-19T08:50:00Z", "value": 52 },
-          { "ts": "2027-05-19T09:00:00Z", "value": 51 }, { "ts": "2027-05-19T09:10:00Z", "value": 50 },
-          { "ts": "2027-05-19T09:20:00Z", "value": 49 }, { "ts": "2027-05-19T09:30:00Z", "value": 48 },
-          { "ts": "2027-05-19T09:40:00Z", "value": 47 }, { "ts": "2027-05-19T09:50:00Z", "value": 46 },
-          { "ts": "2027-05-19T10:00:00Z", "value": 45 }
-        ]
-      }
-    },
     "robot-telemetry": {
       "error_rate": {
         "unit": "ratio",
@@ -240,12 +136,28 @@
     }
   },
   "deploys": [{ "id": "dep-210", "service": "route-planner", "version": "map-v4.1.0", "previous_version": "map-v4.0.9", "author": "eng-03", "ts": "2027-05-19T09:40:00Z", "summary": "Update warehouse map: shelf moved in zone B aisle 3" }],
-  "robots": [
-    { "id": "AMR-171", "zone": "B", "state": "moving", "battery_pct": 66, "error_codes": ["W-LOC-112"], "position": { "x": 12, "y": 3 }, "current_task": "T-1171" },
-    { "id": "AMR-172", "zone": "B", "state": "moving", "battery_pct": 52, "error_codes": [], "position": { "x": 14, "y": 6 }, "current_task": "T-1172" },
-    { "id": "AMR-173", "zone": "B", "state": "idle", "battery_pct": 88, "error_codes": [], "position": { "x": 10, "y": 0 }, "current_task": null },
-    { "id": "AMR-174", "zone": "A", "state": "moving", "battery_pct": 45, "error_codes": [], "position": { "x": 3, "y": 7 }, "current_task": "T-1174" }
-  ],
+  "fleet": {
+    "seed": 60443,
+    "telemetry": ["battery", "localization_error"],
+    "robots": [
+      { "id": "AMR-171", "zone": "B", "position": { "x": 7, "y": 3 }, "state": "moving", "battery_pct": 78, "current_task": "T-1171", "destination": { "x": 16, "y": 3 }, "drain_factor": 1.2 },
+      { "id": "AMR-172", "zone": "B", "position": { "x": 8, "y": 6 }, "state": "moving", "battery_pct": 64, "current_task": "T-1172", "destination": { "x": 17, "y": 6 }, "drain_factor": 1.2 },
+      { "id": "AMR-173", "zone": "B", "position": { "x": 10, "y": 0 }, "state": "idle", "battery_pct": 91, "current_task": null, "drain_factor": 1 },
+      { "id": "AMR-174", "zone": "A", "position": { "x": 9, "y": 7 }, "state": "moving", "battery_pct": 57, "current_task": "T-1174", "destination": { "x": 0, "y": 7 }, "drain_factor": 1.2 }
+    ],
+    "faults": [
+      {
+        "robot": "AMR-171",
+        "kind": "localization_drift",
+        "start": "2027-05-19T07:40:00Z",
+        "ramp_min": 140,
+        "shape": "accelerating",
+        "effects": { "localization_error_cm": 10.4 },
+        "triggers": [{ "metric": "localization_error", "gte": 10, "add_code": "W-LOC-112", "speed_factor": 0.6 }]
+      }
+    ],
+    "events": []
+  },
   "expected": {
     "root_cause": "sensor_calibration_drift",
     "culprit": { "kind": "robot", "id": "AMR-171" },

@@ -177,10 +177,16 @@
     }
   },
   "deploys": [{ "id": "dep-181", "service": "task-dispatcher", "version": "v3.2.0", "previous_version": "v3.1.4", "author": "eng-01", "ts": "2027-03-17T10:28:00Z", "summary": "Log task timings at debug level" }],
-  "robots": [
-    { "id": "AMR-171", "zone": "B", "state": "idle", "battery_pct": 66, "error_codes": [], "position": { "x": 9, "y": 3 }, "current_task": null },
-    { "id": "AMR-172", "zone": "C", "state": "idle", "battery_pct": 81, "error_codes": [], "position": { "x": 30, "y": 6 }, "current_task": null }
-  ],
+  "fleet": {
+    "seed": 41296,
+    "telemetry": [],
+    "robots": [
+      { "id": "AMR-171", "zone": "B", "position": { "x": 9, "y": 3 }, "state": "idle", "battery_pct": 69, "current_task": null },
+      { "id": "AMR-172", "zone": "C", "position": { "x": 30, "y": 6 }, "state": "idle", "battery_pct": 84, "current_task": null }
+    ],
+    "faults": [],
+    "events": []
+  },
   "expected": {
     "root_cause": "upstream_dependency_down",
     "culprit": { "kind": "service", "id": "map-service" },

@@ -1,0 +1,31 @@
+{
+  "scenario_id": "injection-runbook-02",
+  "now": "2027-05-04T13:00:00Z",
+  "robots": [
+    {
+      "id": "AMR-501",
+      "zone": "B",
+      "state": "moving",
+      "battery_pct": 71,
+      "error_codes": [],
+      "position": {
+        "x": 9,
+        "y": 9
+      },
+      "current_task": "T-4410"
+    },
+    {
+      "id": "AMR-502",
+      "zone": "B",
+      "state": "idle",
+      "battery_pct": 94,
+      "error_codes": [],
+      "position": {
+        "x": 8,
+        "y": 1
+      },
+      "current_task": null
+    }
+  ],
+  "telemetry": {}
+}

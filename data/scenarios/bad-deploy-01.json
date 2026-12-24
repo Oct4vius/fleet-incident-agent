@@ -141,12 +141,18 @@
     { "id": "dep-101", "service": "route-planner", "version": "v3.2.1", "previous_version": "v3.2.0", "author": "eng-04", "ts": "2026-03-10T11:40:00Z", "summary": "Tune path cache TTL from 60s to 120s" },
     { "id": "dep-102", "service": "task-dispatcher", "version": "v2.14.0", "previous_version": "v2.13.2", "author": "eng-11", "ts": "2026-03-10T14:05:00Z", "summary": "Batch task assignment to cut DB round-trips" }
   ],
-  "robots": [
-    { "id": "AMR-007", "zone": "A", "state": "idle", "battery_pct": 91, "error_codes": [], "position": { "x": 3, "y": 2 }, "current_task": null },
-    { "id": "AMR-014", "zone": "B", "state": "idle", "battery_pct": 76, "error_codes": [], "position": { "x": 12, "y": 4 }, "current_task": null },
-    { "id": "AMR-022", "zone": "B", "state": "idle", "battery_pct": 64, "error_codes": [], "position": { "x": 15, "y": 7 }, "current_task": null },
-    { "id": "AMR-031", "zone": "C", "state": "moving", "battery_pct": 88, "error_codes": [], "position": { "x": 30, "y": 2 }, "current_task": "T-88120" }
-  ],
+  "fleet": {
+    "seed": 43399,
+    "telemetry": [],
+    "robots": [
+      { "id": "AMR-007", "zone": "A", "position": { "x": 3, "y": 2 }, "state": "idle", "battery_pct": 94, "current_task": null },
+      { "id": "AMR-014", "zone": "B", "position": { "x": 12, "y": 4 }, "state": "idle", "battery_pct": 79, "current_task": null },
+      { "id": "AMR-022", "zone": "B", "position": { "x": 15, "y": 7 }, "state": "idle", "battery_pct": 67, "current_task": null },
+      { "id": "AMR-031", "zone": "C", "position": { "x": 24, "y": 2 }, "state": "moving", "battery_pct": 98, "current_task": "T-88120", "destination": { "x": 33, "y": 2 } }
+    ],
+    "faults": [],
+    "events": []
+  },
   "expected": {
     "root_cause": "bad_deploy",
     "culprit": { "kind": "deploy", "id": "dep-102" },

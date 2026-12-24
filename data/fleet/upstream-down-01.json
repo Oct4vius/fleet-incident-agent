@@ -1,0 +1,43 @@
+{
+  "scenario_id": "upstream-down-01",
+  "now": "2026-05-18T16:00:00Z",
+  "robots": [
+    {
+      "id": "AMR-041",
+      "zone": "B",
+      "state": "idle",
+      "battery_pct": 69,
+      "error_codes": [],
+      "position": {
+        "x": 16,
+        "y": 9
+      },
+      "current_task": null
+    },
+    {
+      "id": "AMR-042",
+      "zone": "B",
+      "state": "idle",
+      "battery_pct": 77,
+      "error_codes": [],
+      "position": {
+        "x": 13,
+        "y": 5
+      },
+      "current_task": null
+    },
+    {
+      "id": "AMR-050",
+      "zone": "C",
+      "state": "idle",
+      "battery_pct": 58,
+      "error_codes": [],
+      "position": {
+        "x": 29,
+        "y": 8
+      },
+      "current_task": null
+    }
+  ],
+  "telemetry": {}
+}

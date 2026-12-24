@@ -106,62 +106,6 @@
           { "ts": "2027-07-14T08:00:00Z", "value": 11 }
         ]
       }
-    },
-    "AMR-191": {
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2027-07-14T06:00:00Z", "value": 77 }, { "ts": "2027-07-14T06:10:00Z", "value": 76 },
-          { "ts": "2027-07-14T06:20:00Z", "value": 75 }, { "ts": "2027-07-14T06:30:00Z", "value": 75 },
-          { "ts": "2027-07-14T06:40:00Z", "value": 74 }, { "ts": "2027-07-14T06:50:00Z", "value": 73 },
-          { "ts": "2027-07-14T07:00:00Z", "value": 72 }, { "ts": "2027-07-14T07:10:00Z", "value": 72 },
-          { "ts": "2027-07-14T07:20:00Z", "value": 72 }, { "ts": "2027-07-14T07:30:00Z", "value": 72 },
-          { "ts": "2027-07-14T07:40:00Z", "value": 72 }, { "ts": "2027-07-14T07:50:00Z", "value": 72 },
-          { "ts": "2027-07-14T08:00:00Z", "value": 72 }
-        ]
-      }
-    },
-    "AMR-192": {
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2027-07-14T06:00:00Z", "value": 14 }, { "ts": "2027-07-14T06:10:00Z", "value": 13 },
-          { "ts": "2027-07-14T06:20:00Z", "value": 12 }, { "ts": "2027-07-14T06:30:00Z", "value": 11 },
-          { "ts": "2027-07-14T06:40:00Z", "value": 11 }, { "ts": "2027-07-14T06:50:00Z", "value": 10 },
-          { "ts": "2027-07-14T07:00:00Z", "value": 10 }, { "ts": "2027-07-14T07:10:00Z", "value": 10 },
-          { "ts": "2027-07-14T07:20:00Z", "value": 9 }, { "ts": "2027-07-14T07:30:00Z", "value": 9 },
-          { "ts": "2027-07-14T07:40:00Z", "value": 9 }, { "ts": "2027-07-14T07:50:00Z", "value": 9 },
-          { "ts": "2027-07-14T08:00:00Z", "value": 9 }
-        ]
-      }
-    },
-    "AMR-193": {
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2027-07-14T06:00:00Z", "value": 68 }, { "ts": "2027-07-14T06:10:00Z", "value": 67 },
-          { "ts": "2027-07-14T06:20:00Z", "value": 66 }, { "ts": "2027-07-14T06:30:00Z", "value": 66 },
-          { "ts": "2027-07-14T06:40:00Z", "value": 65 }, { "ts": "2027-07-14T06:50:00Z", "value": 64 },
-          { "ts": "2027-07-14T07:00:00Z", "value": 63 }, { "ts": "2027-07-14T07:10:00Z", "value": 63 },
-          { "ts": "2027-07-14T07:20:00Z", "value": 63 }, { "ts": "2027-07-14T07:30:00Z", "value": 63 },
-          { "ts": "2027-07-14T07:40:00Z", "value": 63 }, { "ts": "2027-07-14T07:50:00Z", "value": 63 },
-          { "ts": "2027-07-14T08:00:00Z", "value": 63 }
-        ]
-      }
-    },
-    "AMR-194": {
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2027-07-14T06:00:00Z", "value": 85 }, { "ts": "2027-07-14T06:10:00Z", "value": 84 },
-          { "ts": "2027-07-14T06:20:00Z", "value": 84 }, { "ts": "2027-07-14T06:30:00Z", "value": 83 },
-          { "ts": "2027-07-14T06:40:00Z", "value": 82 }, { "ts": "2027-07-14T06:50:00Z", "value": 81 },
-          { "ts": "2027-07-14T07:00:00Z", "value": 81 }, { "ts": "2027-07-14T07:10:00Z", "value": 81 },
-          { "ts": "2027-07-14T07:20:00Z", "value": 81 }, { "ts": "2027-07-14T07:30:00Z", "value": 81 },
-          { "ts": "2027-07-14T07:40:00Z", "value": 81 }, { "ts": "2027-07-14T07:50:00Z", "value": 81 },
-          { "ts": "2027-07-14T08:00:00Z", "value": 81 }
-        ]
-      }
     }
   },
   "deploys": [
@@ -175,12 +119,18 @@
       "summary": "Config: enable the zone C pilot rules"
     }
   ],
-  "robots": [
-    { "id": "AMR-191", "zone": "A", "state": "idle", "battery_pct": 72, "error_codes": [], "position": { "x": 2, "y": 1 }, "current_task": null },
-    { "id": "AMR-192", "zone": "B", "state": "error", "battery_pct": 9, "error_codes": ["E-BAT-213"], "position": { "x": 13, "y": 6 }, "current_task": null },
-    { "id": "AMR-193", "zone": "B", "state": "idle", "battery_pct": 63, "error_codes": [], "position": { "x": 16, "y": 2 }, "current_task": null },
-    { "id": "AMR-194", "zone": "C", "state": "idle", "battery_pct": 81, "error_codes": [], "position": { "x": 29, "y": 4 }, "current_task": null }
-  ],
+  "fleet": {
+    "seed": 76759,
+    "telemetry": ["battery"],
+    "robots": [
+      { "id": "AMR-191", "zone": "A", "position": { "x": 2, "y": 1 }, "state": "idle", "battery_pct": 77, "current_task": null, "drain_factor": 1.667 },
+      { "id": "AMR-192", "zone": "B", "position": { "x": 13, "y": 6 }, "state": "error", "battery_pct": 14, "error_codes": ["E-BAT-213"], "current_task": null, "drain_factor": 1.667 },
+      { "id": "AMR-193", "zone": "B", "position": { "x": 16, "y": 2 }, "state": "idle", "battery_pct": 68, "current_task": null, "drain_factor": 1.667 },
+      { "id": "AMR-194", "zone": "C", "position": { "x": 29, "y": 4 }, "state": "idle", "battery_pct": 85, "current_task": null, "drain_factor": 1.333 }
+    ],
+    "faults": [],
+    "events": []
+  },
   "expected": {
     "root_cause": "config_error",
     "culprit": { "kind": "deploy", "id": "dep-230" },

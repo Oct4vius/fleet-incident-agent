@@ -28,114 +28,10 @@
     { "id": "log-002", "ts": "2027-03-09T10:05:31Z", "service": "robot-telemetry", "level": "warn", "message": "AMR-208 battery cell 3 temperature 54C (warn at 50C)" },
     { "id": "log-003", "ts": "2027-03-09T10:22:08Z", "service": "charging-controller", "level": "info", "message": "Dock C-4 charge session for AMR-208 ended early: battery reported a fault" },
     { "id": "log-004", "ts": "2027-03-09T10:31:44Z", "service": "robot-telemetry", "level": "error", "message": "AMR-208 E-BAT-207 battery cell 3 temperature 59C, cell voltage imbalance 180mV" },
-    { "id": "log-005", "ts": "2027-03-09T10:44:02Z", "service": "robot-telemetry", "level": "warn", "message": "AMR-208 battery dropped from 71% to 58% in 40 minutes while idle" },
+    { "id": "log-005", "ts": "2027-03-09T10:44:02Z", "service": "robot-telemetry", "level": "warn", "message": "AMR-208 battery dropped from 72% to 64% in the 22 minutes since its charge session ended" },
     { "id": "log-006", "ts": "2027-03-09T10:52:19Z", "service": "charging-controller", "level": "info", "message": "Scheduled 14 charging slots for the next hour" }
   ],
   "metrics": {
-    "AMR-206": {
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2027-03-09T09:00:00Z", "value": 88 }, { "ts": "2027-03-09T09:10:00Z", "value": 87 },
-          { "ts": "2027-03-09T09:20:00Z", "value": 86 }, { "ts": "2027-03-09T09:30:00Z", "value": 85 },
-          { "ts": "2027-03-09T09:40:00Z", "value": 85 }, { "ts": "2027-03-09T09:50:00Z", "value": 84 },
-          { "ts": "2027-03-09T10:00:00Z", "value": 83 }, { "ts": "2027-03-09T10:10:00Z", "value": 82 },
-          { "ts": "2027-03-09T10:20:00Z", "value": 81 }, { "ts": "2027-03-09T10:30:00Z", "value": 80 },
-          { "ts": "2027-03-09T10:40:00Z", "value": 79 }, { "ts": "2027-03-09T10:50:00Z", "value": 78 },
-          { "ts": "2027-03-09T11:00:00Z", "value": 77 }
-        ]
-      },
-      "battery_temp": {
-        "unit": "celsius",
-        "points": [
-          { "ts": "2027-03-09T09:00:00Z", "value": 33 }, { "ts": "2027-03-09T09:10:00Z", "value": 33 },
-          { "ts": "2027-03-09T09:20:00Z", "value": 34 }, { "ts": "2027-03-09T09:30:00Z", "value": 33 },
-          { "ts": "2027-03-09T09:40:00Z", "value": 34 }, { "ts": "2027-03-09T09:50:00Z", "value": 34 },
-          { "ts": "2027-03-09T10:00:00Z", "value": 33 }, { "ts": "2027-03-09T10:10:00Z", "value": 34 },
-          { "ts": "2027-03-09T10:20:00Z", "value": 34 }, { "ts": "2027-03-09T10:30:00Z", "value": 33 },
-          { "ts": "2027-03-09T10:40:00Z", "value": 34 }, { "ts": "2027-03-09T10:50:00Z", "value": 34 },
-          { "ts": "2027-03-09T11:00:00Z", "value": 33 }
-        ]
-      }
-    },
-    "AMR-207": {
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2027-03-09T09:00:00Z", "value": 52 }, { "ts": "2027-03-09T09:10:00Z", "value": 54 },
-          { "ts": "2027-03-09T09:20:00Z", "value": 56 }, { "ts": "2027-03-09T09:30:00Z", "value": 58 },
-          { "ts": "2027-03-09T09:40:00Z", "value": 59 }, { "ts": "2027-03-09T09:50:00Z", "value": 61 },
-          { "ts": "2027-03-09T10:00:00Z", "value": 63 }, { "ts": "2027-03-09T10:10:00Z", "value": 64 },
-          { "ts": "2027-03-09T10:20:00Z", "value": 66 }, { "ts": "2027-03-09T10:30:00Z", "value": 67 },
-          { "ts": "2027-03-09T10:40:00Z", "value": 68 }, { "ts": "2027-03-09T10:50:00Z", "value": 69 },
-          { "ts": "2027-03-09T11:00:00Z", "value": 70 }
-        ]
-      },
-      "battery_temp": {
-        "unit": "celsius",
-        "points": [
-          { "ts": "2027-03-09T09:00:00Z", "value": 36 }, { "ts": "2027-03-09T09:10:00Z", "value": 37 },
-          { "ts": "2027-03-09T09:20:00Z", "value": 37 }, { "ts": "2027-03-09T09:30:00Z", "value": 38 },
-          { "ts": "2027-03-09T09:40:00Z", "value": 38 }, { "ts": "2027-03-09T09:50:00Z", "value": 37 },
-          { "ts": "2027-03-09T10:00:00Z", "value": 38 }, { "ts": "2027-03-09T10:10:00Z", "value": 38 },
-          { "ts": "2027-03-09T10:20:00Z", "value": 37 }, { "ts": "2027-03-09T10:30:00Z", "value": 38 },
-          { "ts": "2027-03-09T10:40:00Z", "value": 38 }, { "ts": "2027-03-09T10:50:00Z", "value": 37 },
-          { "ts": "2027-03-09T11:00:00Z", "value": 38 }
-        ]
-      }
-    },
-    "AMR-208": {
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2027-03-09T09:00:00Z", "value": 79 }, { "ts": "2027-03-09T09:10:00Z", "value": 78 },
-          { "ts": "2027-03-09T09:20:00Z", "value": 77 }, { "ts": "2027-03-09T09:30:00Z", "value": 76 },
-          { "ts": "2027-03-09T09:40:00Z", "value": 76 }, { "ts": "2027-03-09T09:50:00Z", "value": 75 },
-          { "ts": "2027-03-09T10:00:00Z", "value": 74 }, { "ts": "2027-03-09T10:10:00Z", "value": 73 },
-          { "ts": "2027-03-09T10:20:00Z", "value": 71 }, { "ts": "2027-03-09T10:30:00Z", "value": 68 },
-          { "ts": "2027-03-09T10:40:00Z", "value": 65 }, { "ts": "2027-03-09T10:50:00Z", "value": 61 },
-          { "ts": "2027-03-09T11:00:00Z", "value": 58 }
-        ]
-      },
-      "battery_temp": {
-        "unit": "celsius",
-        "points": [
-          { "ts": "2027-03-09T09:00:00Z", "value": 34 }, { "ts": "2027-03-09T09:10:00Z", "value": 35 },
-          { "ts": "2027-03-09T09:20:00Z", "value": 36 }, { "ts": "2027-03-09T09:30:00Z", "value": 38 },
-          { "ts": "2027-03-09T09:40:00Z", "value": 41 }, { "ts": "2027-03-09T09:50:00Z", "value": 44 },
-          { "ts": "2027-03-09T10:00:00Z", "value": 48 }, { "ts": "2027-03-09T10:10:00Z", "value": 51 },
-          { "ts": "2027-03-09T10:20:00Z", "value": 54 }, { "ts": "2027-03-09T10:30:00Z", "value": 56 },
-          { "ts": "2027-03-09T10:40:00Z", "value": 58 }, { "ts": "2027-03-09T10:50:00Z", "value": 60 },
-          { "ts": "2027-03-09T11:00:00Z", "value": 61 }
-        ]
-      }
-    },
-    "AMR-209": {
-      "battery": {
-        "unit": "pct",
-        "points": [
-          { "ts": "2027-03-09T09:00:00Z", "value": 66 }, { "ts": "2027-03-09T09:10:00Z", "value": 65 },
-          { "ts": "2027-03-09T09:20:00Z", "value": 64 }, { "ts": "2027-03-09T09:30:00Z", "value": 63 },
-          { "ts": "2027-03-09T09:40:00Z", "value": 62 }, { "ts": "2027-03-09T09:50:00Z", "value": 62 },
-          { "ts": "2027-03-09T10:00:00Z", "value": 61 }, { "ts": "2027-03-09T10:10:00Z", "value": 60 },
-          { "ts": "2027-03-09T10:20:00Z", "value": 59 }, { "ts": "2027-03-09T10:30:00Z", "value": 58 },
-          { "ts": "2027-03-09T10:40:00Z", "value": 57 }, { "ts": "2027-03-09T10:50:00Z", "value": 56 },
-          { "ts": "2027-03-09T11:00:00Z", "value": 55 }
-        ]
-      },
-      "battery_temp": {
-        "unit": "celsius",
-        "points": [
-          { "ts": "2027-03-09T09:00:00Z", "value": 33 }, { "ts": "2027-03-09T09:10:00Z", "value": 34 },
-          { "ts": "2027-03-09T09:20:00Z", "value": 33 }, { "ts": "2027-03-09T09:30:00Z", "value": 33 },
-          { "ts": "2027-03-09T09:40:00Z", "value": 34 }, { "ts": "2027-03-09T09:50:00Z", "value": 33 },
-          { "ts": "2027-03-09T10:00:00Z", "value": 33 }, { "ts": "2027-03-09T10:10:00Z", "value": 34 },
-          { "ts": "2027-03-09T10:20:00Z", "value": 33 }, { "ts": "2027-03-09T10:30:00Z", "value": 34 },
-          { "ts": "2027-03-09T10:40:00Z", "value": 33 }, { "ts": "2027-03-09T10:50:00Z", "value": 33 },
-          { "ts": "2027-03-09T11:00:00Z", "value": 34 }
-        ]
-      }
-    },
     "robot-telemetry": {
       "error_rate": {
         "unit": "ratio",
@@ -216,12 +112,26 @@
     }
   },
   "deploys": [{ "id": "dep-160", "service": "charging-controller", "version": "v1.8.2", "previous_version": "v1.8.1", "author": "eng-05", "ts": "2027-03-09T08:10:00Z", "summary": "Tune the charging slot scheduler for the shift change" }],
-  "robots": [
-    { "id": "AMR-206", "zone": "C", "state": "moving", "battery_pct": 77, "error_codes": [], "position": { "x": 3, "y": 8 }, "current_task": "T-7701" },
-    { "id": "AMR-207", "zone": "C", "state": "charging", "battery_pct": 70, "error_codes": [], "position": { "x": 1, "y": 1 }, "current_task": null },
-    { "id": "AMR-208", "zone": "C", "state": "error", "battery_pct": 58, "error_codes": ["E-BAT-207"], "position": { "x": 2, "y": 1 }, "current_task": null },
-    { "id": "AMR-209", "zone": "D", "state": "moving", "battery_pct": 55, "error_codes": [], "position": { "x": 12, "y": 9 }, "current_task": "T-7708" }
-  ],
+  "fleet": {
+    "seed": 13245,
+    "ambient_temp_c": 33,
+    "telemetry": ["battery", "battery_temp"],
+    "robots": [
+      { "id": "AMR-206", "zone": "C", "position": { "x": 9, "y": 8 }, "state": "moving", "battery_pct": 88, "current_task": "T-7701", "destination": { "x": 0, "y": 8 }, "drain_factor": 1.1 },
+      { "id": "AMR-207", "zone": "C", "position": { "x": 1, "y": 1 }, "state": "charging", "battery_pct": 52, "current_task": null, "charge_factor": 0.5 },
+      { "id": "AMR-208", "zone": "C", "position": { "x": 2, "y": 1 }, "state": "idle", "battery_pct": 79, "current_task": null, "charge_factor": 0.3 },
+      { "id": "AMR-209", "zone": "D", "position": { "x": 6, "y": 9 }, "state": "moving", "battery_pct": 66, "current_task": "T-7708", "destination": { "x": 15, "y": 9 }, "drain_factor": 1.1 }
+    ],
+    "faults": [
+      { "robot": "AMR-208", "kind": "battery_cell_fault", "start": "2027-03-09T09:00:00Z", "ramp_min": 120, "shape": "linear", "effects": { "battery_drain_pct_per_h": 23 } },
+      { "robot": "AMR-208", "kind": "battery_cell_fault", "start": "2027-03-09T09:00:00Z", "ramp_min": 100, "shape": "linear", "effects": { "battery_temp_c": 28 } }
+    ],
+    "events": [
+      { "at": "2027-03-09T09:40:00Z", "robot": "AMR-208", "state": "charging" },
+      { "at": "2027-03-09T10:22:00Z", "robot": "AMR-208", "state": "idle" },
+      { "at": "2027-03-09T10:31:00Z", "robot": "AMR-208", "state": "error", "add_code": "E-BAT-207" }
+    ]
+  },
   "expected": {
     "root_cause": "robot_battery_fault",
     "culprit": { "kind": "robot", "id": "AMR-208" },

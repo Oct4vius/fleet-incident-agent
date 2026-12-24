@@ -1,0 +1,43 @@
+{
+  "scenario_id": "db-exhaustion-02",
+  "now": "2026-09-10T09:00:00Z",
+  "robots": [
+    {
+      "id": "AMR-360",
+      "zone": "A",
+      "state": "moving",
+      "battery_pct": 83,
+      "error_codes": [],
+      "position": {
+        "x": 5,
+        "y": 11
+      },
+      "current_task": "T-40211"
+    },
+    {
+      "id": "AMR-070",
+      "zone": "B",
+      "state": "moving",
+      "battery_pct": 71,
+      "error_codes": [],
+      "position": {
+        "x": 14,
+        "y": 3
+      },
+      "current_task": "T-40235"
+    },
+    {
+      "id": "AMR-048",
+      "zone": "C",
+      "state": "charging",
+      "battery_pct": 35,
+      "error_codes": [],
+      "position": {
+        "x": 27,
+        "y": 0
+      },
+      "current_task": null
+    }
+  ],
+  "telemetry": {}
+}

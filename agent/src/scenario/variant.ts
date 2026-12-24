@@ -63,11 +63,12 @@ function mapStrings(v: unknown, f: (s: string) => string): unknown {
 /** Ids that get new numbers, in this order (the order decides which random numbers each one draws). */
 const RENUMBERED: readonly IdFormat[] = [ID_FORMATS.robot, ID_FORMATS.deploy, ID_FORMATS.author];
 
-export function makeVariant(base: ScenarioFile, spec: VariantSpec): ScenarioFile {
+/** Works on a scenario file (with its fleet block) and on an assembled scenario alike. */
+export function makeVariant<T extends Pick<ScenarioFile, "id" | "title" | "alert">>(base: T, spec: VariantSpec): T {
   const next = rng(spec.seed);
   const days = 20 + Math.floor(next() * 250);
   let text = JSON.stringify(mapStrings(base, (s) => shiftDates(s, days)));
   for (const format of RENUMBERED) text = renumber(text, format, next);
-  const out = JSON.parse(text) as ScenarioFile;
+  const out = JSON.parse(text) as T;
   return { ...out, id: spec.id, title: spec.title, alert: { ...out.alert, incident_id: spec.incidentId } };
 }

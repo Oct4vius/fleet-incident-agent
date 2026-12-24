@@ -2,18 +2,30 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as z from "zod";
-import { readJsonFile } from "../shared/json-file.ts";
+import { readJsonFile, readJsonFileIfExists } from "../shared/json-file.ts";
 import { checkScenarioIntegrity } from "./integrity.ts";
-import { Runbooks, ScenarioFile, type Expected, type ScenarioWorld } from "./schema.ts";
+import {
+  FleetSnapshot,
+  Runbooks,
+  ScenarioFile,
+  ScenarioSource,
+  type Expected,
+  type FleetBlock,
+  type ScenarioWorld,
+} from "./schema.ts";
 
 export const SCENARIOS_DIR = fileURLToPath(new URL("../../../data/scenarios/", import.meta.url));
 export const RUNBOOKS_DIR = fileURLToPath(new URL("../../../data/runbooks/", import.meta.url));
+/** Fleet snapshots, written by `go run ./cmd/sim export` in sim/. */
+export const FLEET_DIR = fileURLToPath(new URL("../../../data/fleet/", import.meta.url));
 
 export interface LoadedScenario {
   /** What the tools are allowed to see. */
   world: ScenarioWorld;
   /** Ground truth for the eval. Never hand this to a tool or the model. */
   expected: Expected;
+  /** The simulator's input, for loading this scenario into it. Never hand this to a tool or the model either. */
+  fleet: FleetBlock | null;
 }
 
 export class ScenarioError extends Error {
@@ -40,33 +52,66 @@ export async function loadRunbooks(dir: string = RUNBOOKS_DIR): Promise<Runbooks
   return result.data;
 }
 
+function parsed<T>(schema: z.ZodType<T>, raw: unknown, what: string): T {
+  const result = schema.safeParse(raw);
+  if (!result.success) throw new ScenarioError(`Invalid ${what}:\n${z.prettifyError(result.error)}`);
+  return result.data;
+}
+
+/**
+ * Join a scenario file with its fleet snapshot into one ScenarioFile: the snapshot supplies the
+ * robots and their telemetry. Returns the fleet block separately, so it can be kept from the tools.
+ */
+export function assembleScenario(source: ScenarioSource, snapshot: FleetSnapshot): { scenario: ScenarioFile; fleet: FleetBlock } {
+  const problems = [
+    ...(snapshot.scenario_id === source.id ? [] : [`snapshot is for ${snapshot.scenario_id}`]),
+    ...(Date.parse(snapshot.now) === Date.parse(source.now) ? [] : [`snapshot clock ${snapshot.now} differs from ${source.now}`]),
+    ...Object.keys(snapshot.telemetry)
+      .filter((robot) => Object.hasOwn(source.metrics, robot))
+      .map((robot) => `metrics for ${robot} belong in the fleet snapshot, not the scenario file`),
+  ];
+  if (problems.length > 0) throw inconsistent(source.id, problems);
+  const { fleet, ...rest } = source;
+  // Robot telemetry in robot order, so every FleetData lists targets the same way.
+  const telemetry = Object.fromEntries(
+    snapshot.robots.filter((r) => snapshot.telemetry[r.id]).map((r) => [r.id, snapshot.telemetry[r.id]!]),
+  );
+  return { scenario: { ...rest, robots: snapshot.robots, metrics: { ...source.metrics, ...telemetry } }, fleet };
+}
+
 /**
  * Validate raw scenario JSON, add the shared runbooks, and split it into
  * the tool-visible world and the hidden expectations.
  */
-export function parseScenario(raw: unknown, runbooks: Runbooks, source = "<inline>"): LoadedScenario {
-  const result = ScenarioFile.safeParse(raw);
-  if (!result.success) {
-    throw new ScenarioError(`Invalid scenario ${source}:\n${z.prettifyError(result.error)}`);
-  }
-  const problems = checkScenarioIntegrity(result.data);
+export function parseScenario(raw: unknown, runbooks: Runbooks, source = "<inline>", fleet: FleetBlock | null = null): LoadedScenario {
+  const scenario = parsed(ScenarioFile, raw, `scenario ${source}`);
+  const problems = checkScenarioIntegrity(scenario);
   if (problems.length > 0) throw inconsistent(source, problems);
-  const { expected, runbook_overrides: overrides = {}, ...rest } = result.data;
+  const { expected, runbook_overrides: overrides = {}, ...rest } = scenario;
   const unknown = Object.keys(overrides).filter((topic) => !Object.hasOwn(runbooks, topic));
   if (unknown.length > 0) {
     throw inconsistent(source, [`runbook_overrides may only replace existing topics; unknown: ${unknown.join(", ")}`]);
   }
-  return { world: { ...rest, runbooks: { ...structuredClone(runbooks), ...overrides } }, expected };
+  return { world: { ...rest, runbooks: { ...structuredClone(runbooks), ...overrides } }, expected, fleet };
 }
 
-/** Load `<dir>/<id>.json` and check that the file declares the same id. */
+/** Load `<dir>/<id>.json` with its fleet snapshot, and check that the file declares the same id. */
 export async function loadScenarioById(
   id: string,
   dir: string = SCENARIOS_DIR,
   runbooks?: Runbooks,
+  fleetDir: string = FLEET_DIR,
 ): Promise<LoadedScenario> {
   const path = join(dir, `${id}.json`);
-  const scenario = parseScenario(await readJsonFile(path), runbooks ?? (await loadRunbooks()), path);
+  const snapshotPath = join(fleetDir, `${id}.json`);
+  const source = parsed(ScenarioSource, await readJsonFile(path), `scenario ${path}`);
+  const rawSnapshot = await readJsonFileIfExists(snapshotPath);
+  if (rawSnapshot === null) {
+    throw new ScenarioError(`No fleet snapshot ${snapshotPath}: run \`go run ./cmd/sim export\` in sim/`);
+  }
+  const snapshot = parsed(FleetSnapshot, rawSnapshot, `fleet snapshot ${snapshotPath}`);
+  const { scenario: assembled, fleet } = assembleScenario(source, snapshot);
+  const scenario = parseScenario(assembled, runbooks ?? (await loadRunbooks()), path, fleet);
   if (scenario.world.id !== id) {
     throw new ScenarioError(`File ${id}.json declares id ${scenario.world.id}`);
   }

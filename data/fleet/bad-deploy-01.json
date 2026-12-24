@@ -1,0 +1,55 @@
+{
+  "scenario_id": "bad-deploy-01",
+  "now": "2026-03-10T14:30:00Z",
+  "robots": [
+    {
+      "id": "AMR-007",
+      "zone": "A",
+      "state": "idle",
+      "battery_pct": 91,
+      "error_codes": [],
+      "position": {
+        "x": 3,
+        "y": 2
+      },
+      "current_task": null
+    },
+    {
+      "id": "AMR-014",
+      "zone": "B",
+      "state": "idle",
+      "battery_pct": 76,
+      "error_codes": [],
+      "position": {
+        "x": 12,
+        "y": 4
+      },
+      "current_task": null
+    },
+    {
+      "id": "AMR-022",
+      "zone": "B",
+      "state": "idle",
+      "battery_pct": 64,
+      "error_codes": [],
+      "position": {
+        "x": 15,
+        "y": 7
+      },
+      "current_task": null
+    },
+    {
+      "id": "AMR-031",
+      "zone": "C",
+      "state": "moving",
+      "battery_pct": 88,
+      "error_codes": [],
+      "position": {
+        "x": 30,
+        "y": 2
+      },
+      "current_task": "T-88120"
+    }
+  ],
+  "telemetry": {}
+}

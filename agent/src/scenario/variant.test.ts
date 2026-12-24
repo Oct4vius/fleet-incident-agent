@@ -3,12 +3,16 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { formatScenarioJson } from "./format.ts";
 import { checkScenarioIntegrity } from "./integrity.ts";
-import { SCENARIOS_DIR } from "./load.ts";
-import { ScenarioFile } from "./schema.ts";
+import { assembleScenario, FLEET_DIR, SCENARIOS_DIR } from "./load.ts";
+import { FleetSnapshot, ScenarioFile, ScenarioSource } from "./schema.ts";
 import { makeVariant } from "./variant.ts";
 
+const readJson = async (dir: string, id: string): Promise<unknown> =>
+  JSON.parse(await readFile(join(dir, `${id}.json`), "utf8"));
+const source = async () => ScenarioSource.parse(await readJson(SCENARIOS_DIR, "battery-fault-01"));
+/** The scenario as the tools see it: file and fleet snapshot joined. */
 const base = async () =>
-  ScenarioFile.parse(JSON.parse(await readFile(join(SCENARIOS_DIR, "battery-fault-01.json"), "utf8")));
+  assembleScenario(await source(), FleetSnapshot.parse(await readJson(FLEET_DIR, "battery-fault-01"))).scenario;
 const spec = { id: "battery-fault-99", title: "variant", incidentId: "INC-9999", seed: 7 };
 
 describe("makeVariant", () => {
@@ -39,6 +43,16 @@ describe("makeVariant", () => {
     expect(v.alert.target).toBe(culprit);
     expect(v.logs.some((l) => l.message.includes(culprit))).toBe(true);
     expect(JSON.stringify(v)).not.toMatch(new RegExp(b.expected.culprit?.id ?? "x"));
+  });
+
+  it("renames robots inside the fleet block of a scenario file, so the simulator gets the new ids", async () => {
+    const s = await source();
+    const v = makeVariant(s, spec);
+    expect(ScenarioSource.safeParse(v).success).toBe(true);
+    const culprit = v.expected.culprit?.id ?? "";
+    expect(JSON.stringify(v.fleet)).toContain(culprit);
+    expect(JSON.stringify(v.fleet)).not.toContain(s.expected.culprit?.id ?? "x");
+    expect(JSON.stringify(v.fleet)).toContain(v.now.slice(0, 10));
   });
 });
 

@@ -189,6 +189,31 @@ export const ScenarioFile = z.strictObject({
 export type ScenarioFile = z.infer<typeof ScenarioFile>;
 
 /**
+ * The fleet simulator's input: robot start states, faults and events (sim/internal/fleet/spec.go).
+ * The simulator validates it; here it is opaque, because it holds the answer (the faults) and
+ * must never reach a tool or the model.
+ */
+export const FleetBlock = z.record(z.string(), z.unknown());
+export type FleetBlock = z.infer<typeof FleetBlock>;
+
+/**
+ * A scenario file as written in data/scenarios/: the robots and their telemetry are not in it.
+ * The simulator produces them from `fleet`, and its snapshot (data/fleet/<id>.json) holds the result.
+ */
+export const ScenarioSource = ScenarioFile.omit({ robots: true }).extend({ fleet: FleetBlock });
+export type ScenarioSource = z.infer<typeof ScenarioSource>;
+
+/** What the simulator produced for one scenario at its clock: `sim export` writes data/fleet/<id>.json. */
+export const FleetSnapshot = z.strictObject({
+  scenario_id: Slug,
+  now: Timestamp,
+  robots: z.array(Robot),
+  /** robot id -> metric name -> series */
+  telemetry: z.record(z.string(), z.partialRecord(MetricName, MetricSeries)),
+});
+export type FleetSnapshot = z.infer<typeof FleetSnapshot>;
+
+/**
  * topic slug -> short markdown text. One shared library (data/runbooks/) for every scenario:
  * if each scenario shipped only the runbooks for its own cause, the topic list would give the answer away.
  */

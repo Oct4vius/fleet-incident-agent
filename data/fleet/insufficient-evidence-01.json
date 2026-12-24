@@ -1,0 +1,31 @@
+{
+  "scenario_id": "insufficient-evidence-01",
+  "now": "2026-10-14T16:00:00Z",
+  "robots": [
+    {
+      "id": "AMR-120",
+      "zone": "A",
+      "state": "moving",
+      "battery_pct": 72,
+      "error_codes": [],
+      "position": {
+        "x": 3,
+        "y": 4
+      },
+      "current_task": "T-5501"
+    },
+    {
+      "id": "AMR-121",
+      "zone": "B",
+      "state": "idle",
+      "battery_pct": 88,
+      "error_codes": [],
+      "position": {
+        "x": 14,
+        "y": 2
+      },
+      "current_task": null
+    }
+  ],
+  "telemetry": {}
+}
