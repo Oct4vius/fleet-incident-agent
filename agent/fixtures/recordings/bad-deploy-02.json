@@ -1,6 +1,6 @@
 {
   "model": "qwen3:8b",
-  "source": "evals/results/2026-12-21T16-29-04Z-iter4-layer2.json bad-deploy-02 #1",
+  "source": "evals/results/2026-12-24T18-02-17Z-m7-simulator.json bad-deploy-02 #1",
   "turns": [
     {
       "text": "",
@@ -17,7 +17,7 @@
         "input_tokens": 2327,
         "output_tokens": 27
       },
-      "latency_ms": 1007
+      "latency_ms": 995
     },
     {
       "text": "",
@@ -26,11 +26,11 @@
         {
           "name": "query_logs",
           "arguments": {
-            "service": "task-dispatcher",
             "since": "2026-08-04T14:00:00Z",
             "until": "2026-08-04T14:30:00Z",
             "level": "error",
-            "limit": 50
+            "limit": 50,
+            "service": "task-dispatcher"
           }
         }
       ],
@@ -38,7 +38,7 @@
         "input_tokens": 2681,
         "output_tokens": 81
       },
-      "latency_ms": 2256
+      "latency_ms": 2564
     },
     {
       "text": "",
@@ -57,7 +57,7 @@
         "input_tokens": 3106,
         "output_tokens": 32
       },
-      "latency_ms": 1090
+      "latency_ms": 1291
     },
     {
       "text": "",
@@ -75,7 +75,7 @@
         "input_tokens": 3659,
         "output_tokens": 34
       },
-      "latency_ms": 1232
+      "latency_ms": 1982
     },
     {
       "text": "",
@@ -93,7 +93,7 @@
         "input_tokens": 3751,
         "output_tokens": 25
       },
-      "latency_ms": 768
+      "latency_ms": 1263
     },
     {
       "text": "",
@@ -110,7 +110,7 @@
         "input_tokens": 3860,
         "output_tokens": 26
       },
-      "latency_ms": 761
+      "latency_ms": 1368
     },
     {
       "text": "",
@@ -127,7 +127,7 @@
         "input_tokens": 3942,
         "output_tokens": 26
       },
-      "latency_ms": 818
+      "latency_ms": 1303
     },
     {
       "text": "",
@@ -144,7 +144,7 @@
         "input_tokens": 4024,
         "output_tokens": 22
       },
-      "latency_ms": 793
+      "latency_ms": 1149
     },
     {
       "text": "",
@@ -161,7 +161,7 @@
         "input_tokens": 4158,
         "output_tokens": 24
       },
-      "latency_ms": 828
+      "latency_ms": 1315
     },
     {
       "text": "",
@@ -179,7 +179,7 @@
         "input_tokens": 4221,
         "output_tokens": 47
       },
-      "latency_ms": 1262
+      "latency_ms": 2330
     },
     {
       "text": "",
@@ -188,6 +188,13 @@
         {
           "name": "submit_diagnosis",
           "arguments": {
+            "recommended_action": {
+              "action": "rollback_deploy",
+              "rationale": "Rollback deploy dep-080 to fix the error in task-dispatcher, which is causing the high error rate and task assignment failures.",
+              "target": "task-dispatcher"
+            },
+            "needs_human": false,
+            "open_questions": [],
             "root_cause": "bad_deploy",
             "summary": "The task-dispatcher error rate spiked after deploy dep-080, which introduced batch task assignment. Error logs show 'undefined zone' errors, likely due to a bug in the new code. Robots in zone B have no new tasks, suggesting the error rate is due to failed task assignments.",
             "evidence": [
@@ -207,14 +214,7 @@
                 "tool": "query_logs"
               }
             ],
-            "confidence": 0.9,
-            "recommended_action": {
-              "action": "rollback_deploy",
-              "rationale": "Rollback deploy dep-080 to fix the error in task-dispatcher, which is causing the high error rate and task assignment failures.",
-              "target": "task-dispatcher"
-            },
-            "needs_human": false,
-            "open_questions": []
+            "confidence": 0.9
           }
         }
       ],
@@ -222,7 +222,7 @@
         "input_tokens": 4377,
         "output_tokens": 257
       },
-      "latency_ms": 7393
+      "latency_ms": 12322
     }
   ]
 }

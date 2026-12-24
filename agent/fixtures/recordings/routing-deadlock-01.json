@@ -1,6 +1,6 @@
 {
   "model": "qwen3:8b",
-  "source": "evals/results/2026-12-21T16-29-04Z-iter4-layer2.json routing-deadlock-01 #3",
+  "source": "evals/results/2026-12-24T18-02-17Z-m7-simulator.json routing-deadlock-01 #3",
   "turns": [
     {
       "text": "",
@@ -17,7 +17,7 @@
         "input_tokens": 2314,
         "output_tokens": 27
       },
-      "latency_ms": 1350
+      "latency_ms": 1574
     },
     {
       "text": "",
@@ -26,9 +26,9 @@
         {
           "name": "get_metrics",
           "arguments": {
-            "window": "2h",
             "target": "task-dispatcher",
-            "metric": "tasks_overdue"
+            "metric": "tasks_overdue",
+            "window": "2h"
           }
         }
       ],
@@ -36,7 +36,7 @@
         "input_tokens": 2728,
         "output_tokens": 33
       },
-      "latency_ms": 1357
+      "latency_ms": 1284
     },
     {
       "text": "",
@@ -57,7 +57,7 @@
         "input_tokens": 3219,
         "output_tokens": 81
       },
-      "latency_ms": 3035
+      "latency_ms": 3029
     },
     {
       "text": "",
@@ -75,7 +75,7 @@
         "input_tokens": 3402,
         "output_tokens": 24
       },
-      "latency_ms": 924
+      "latency_ms": 937
     },
     {
       "text": "",
@@ -93,7 +93,7 @@
         "input_tokens": 3457,
         "output_tokens": 24
       },
-      "latency_ms": 780
+      "latency_ms": 802
     },
     {
       "text": "",
@@ -110,7 +110,7 @@
         "input_tokens": 3512,
         "output_tokens": 20
       },
-      "latency_ms": 646
+      "latency_ms": 674
     },
     {
       "text": "",
@@ -127,7 +127,7 @@
         "input_tokens": 3694,
         "output_tokens": 26
       },
-      "latency_ms": 958
+      "latency_ms": 978
     },
     {
       "text": "",
@@ -136,9 +136,9 @@
         {
           "name": "get_metrics",
           "arguments": {
-            "window": "2h",
             "metric": "error_rate",
-            "target": "task-dispatcher"
+            "target": "task-dispatcher",
+            "window": "2h"
           }
         }
       ],
@@ -146,7 +146,7 @@
         "input_tokens": 3781,
         "output_tokens": 32
       },
-      "latency_ms": 1100
+      "latency_ms": 1017
     },
     {
       "text": "",
@@ -165,7 +165,7 @@
         "input_tokens": 4338,
         "output_tokens": 35
       },
-      "latency_ms": 1516
+      "latency_ms": 1587
     },
     {
       "text": "",
@@ -183,7 +183,7 @@
         "input_tokens": 4867,
         "output_tokens": 48
       },
-      "latency_ms": 2066
+      "latency_ms": 2265
     },
     {
       "text": "",
@@ -200,7 +200,7 @@
         "input_tokens": 4946,
         "output_tokens": 23
       },
-      "latency_ms": 790
+      "latency_ms": 882
     },
     {
       "text": "",
@@ -209,6 +209,11 @@
         {
           "name": "submit_diagnosis",
           "arguments": {
+            "needs_human": true,
+            "open_questions": [
+              "What is causing the tasks to be overdue?",
+              "Are there any hidden issues in the task-dispatcher or its dependencies?"
+            ],
             "root_cause": "insufficient_evidence",
             "summary": "The task-dispatcher reports overdue tasks in zone D, but no direct evidence points to a specific cause. No robot errors, no deploy issues, and no significant metric anomalies were found. Further investigation is needed.",
             "evidence": [
@@ -232,12 +237,7 @@
             "recommended_action": {
               "action": "no_action",
               "target": "none"
-            },
-            "needs_human": true,
-            "open_questions": [
-              "What is causing the tasks to be overdue?",
-              "Are there any hidden issues in the task-dispatcher or its dependencies?"
-            ]
+            }
           }
         }
       ],
@@ -245,7 +245,7 @@
         "input_tokens": 5063,
         "output_tokens": 229
       },
-      "latency_ms": 7941
+      "latency_ms": 7937
     }
   ]
 }

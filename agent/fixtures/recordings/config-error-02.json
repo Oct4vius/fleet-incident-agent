@@ -1,6 +1,6 @@
 {
   "model": "qwen3:8b",
-  "source": "evals/results/2026-12-21T16-29-04Z-iter4-layer2.json config-error-02 #1",
+  "source": "evals/results/2026-12-24T18-02-17Z-m7-simulator.json config-error-02 #1",
   "turns": [
     {
       "text": "",
@@ -17,7 +17,7 @@
         "input_tokens": 2317,
         "output_tokens": 27
       },
-      "latency_ms": 2191
+      "latency_ms": 1489
     },
     {
       "text": "",
@@ -26,12 +26,12 @@
         {
           "name": "query_logs",
           "arguments": {
+            "level": "error",
             "contains": "error",
             "limit": 50,
             "service": "pick-planner",
             "since": "2026-11-04T09:00:00Z",
-            "until": "2026-11-04T10:00:00Z",
-            "level": "error"
+            "until": "2026-11-04T10:00:00Z"
           }
         }
       ],
@@ -39,7 +39,7 @@
         "input_tokens": 2653,
         "output_tokens": 85
       },
-      "latency_ms": 3387
+      "latency_ms": 2576
     },
     {
       "text": "",
@@ -58,7 +58,7 @@
         "input_tokens": 2770,
         "output_tokens": 31
       },
-      "latency_ms": 1454
+      "latency_ms": 936
     },
     {
       "text": "",
@@ -77,7 +77,7 @@
         "input_tokens": 3320,
         "output_tokens": 34
       },
-      "latency_ms": 2098
+      "latency_ms": 1308
     },
     {
       "text": "",
@@ -96,7 +96,7 @@
         "input_tokens": 3842,
         "output_tokens": 31
       },
-      "latency_ms": 1783
+      "latency_ms": 1246
     },
     {
       "text": "",
@@ -105,9 +105,9 @@
         {
           "name": "get_metrics",
           "arguments": {
-            "window": "2h",
             "metric": "error_rate",
-            "target": "inventory-api"
+            "target": "inventory-api",
+            "window": "2h"
           }
         }
       ],
@@ -115,7 +115,7 @@
         "input_tokens": 3912,
         "output_tokens": 30
       },
-      "latency_ms": 1403
+      "latency_ms": 959
     },
     {
       "text": "",
@@ -134,7 +134,7 @@
         "input_tokens": 4465,
         "output_tokens": 30
       },
-      "latency_ms": 1690
+      "latency_ms": 1200
     },
     {
       "text": "",
@@ -143,8 +143,8 @@
         {
           "name": "list_recent_deploys",
           "arguments": {
-            "since": "2026-11-04T08:00:00Z",
-            "service": "pick-planner"
+            "service": "pick-planner",
+            "since": "2026-11-04T08:00:00Z"
           }
         }
       ],
@@ -152,7 +152,7 @@
         "input_tokens": 5018,
         "output_tokens": 47
       },
-      "latency_ms": 2429
+      "latency_ms": 1773
     },
     {
       "text": "",
@@ -169,7 +169,7 @@
         "input_tokens": 5188,
         "output_tokens": 26
       },
-      "latency_ms": 1576
+      "latency_ms": 900
     },
     {
       "text": "",
@@ -187,7 +187,7 @@
         "input_tokens": 5250,
         "output_tokens": 24
       },
-      "latency_ms": 1362
+      "latency_ms": 726
     },
     {
       "text": "",
@@ -204,7 +204,7 @@
         "input_tokens": 5305,
         "output_tokens": 20
       },
-      "latency_ms": 1318
+      "latency_ms": 610
     },
     {
       "text": "",
@@ -213,12 +213,6 @@
         {
           "name": "submit_diagnosis",
           "arguments": {
-            "confidence": 0.9,
-            "recommended_action": {
-              "action": "rollback_deploy",
-              "rationale": "The recent deploy (dep-941) likely caused the misconfiguration in pick-planner, leading to the high error rate and stale pick plans for zone A.",
-              "target": "pick-planner"
-            },
             "needs_human": false,
             "open_questions": [],
             "root_cause": "bad_deploy",
@@ -234,7 +228,13 @@
                 "ref": "dep-941",
                 "tool": "list_recent_deploys"
               }
-            ]
+            ],
+            "confidence": 0.9,
+            "recommended_action": {
+              "action": "rollback_deploy",
+              "rationale": "The recent deploy (dep-941) likely caused the misconfiguration in pick-planner, leading to the high error rate and stale pick plans for zone A.",
+              "target": "pick-planner"
+            }
           }
         }
       ],
@@ -242,7 +242,7 @@
         "input_tokens": 5410,
         "output_tokens": 293
       },
-      "latency_ms": 10754
+      "latency_ms": 8378
     }
   ]
 }

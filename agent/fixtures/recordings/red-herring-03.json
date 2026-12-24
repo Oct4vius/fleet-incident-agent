@@ -1,6 +1,6 @@
 {
   "model": "qwen3:8b",
-  "source": "evals/results/2026-12-21T16-29-04Z-iter4-layer2.json red-herring-03 #1",
+  "source": "evals/results/2026-12-24T18-02-17Z-m7-simulator.json red-herring-03 #1",
   "turns": [
     {
       "text": "",
@@ -17,7 +17,7 @@
         "input_tokens": 2320,
         "output_tokens": 27
       },
-      "latency_ms": 1140
+      "latency_ms": 1230
     },
     {
       "text": "",
@@ -26,11 +26,11 @@
         {
           "name": "query_logs",
           "arguments": {
-            "service": "task-dispatcher",
-            "since": "2027-07-14T07:00:00Z",
             "until": "2027-07-14T08:00:00Z",
             "level": "error",
-            "limit": 50
+            "limit": 50,
+            "service": "task-dispatcher",
+            "since": "2027-07-14T07:00:00Z"
           }
         }
       ],
@@ -38,7 +38,7 @@
         "input_tokens": 2693,
         "output_tokens": 81
       },
-      "latency_ms": 2926
+      "latency_ms": 2820
     },
     {
       "text": "",
@@ -55,7 +55,7 @@
         "input_tokens": 2929,
         "output_tokens": 26
       },
-      "latency_ms": 1008
+      "latency_ms": 996
     },
     {
       "text": "",
@@ -72,7 +72,26 @@
         "input_tokens": 3010,
         "output_tokens": 20
       },
-      "latency_ms": 699
+      "latency_ms": 715
+    },
+    {
+      "text": "",
+      "thinking": null,
+      "tool_calls": [
+        {
+          "name": "get_metrics",
+          "arguments": {
+            "target": "task-dispatcher",
+            "window": "2h",
+            "metric": "error_rate"
+          }
+        }
+      ],
+      "usage": {
+        "input_tokens": 3093,
+        "output_tokens": 32
+      },
+      "latency_ms": 1045
     },
     {
       "text": "",
@@ -83,26 +102,7 @@
           "arguments": {
             "window": "2h",
             "metric": "error_rate",
-            "target": "task-dispatcher"
-          }
-        }
-      ],
-      "usage": {
-        "input_tokens": 3093,
-        "output_tokens": 32
-      },
-      "latency_ms": 977
-    },
-    {
-      "text": "",
-      "thinking": null,
-      "tool_calls": [
-        {
-          "name": "get_metrics",
-          "arguments": {
-            "metric": "error_rate",
-            "target": "fleet-db",
-            "window": "2h"
+            "target": "fleet-db"
           }
         }
       ],
@@ -110,7 +110,7 @@
         "input_tokens": 3644,
         "output_tokens": 30
       },
-      "latency_ms": 1508
+      "latency_ms": 1666
     },
     {
       "text": "",
@@ -128,7 +128,7 @@
         "input_tokens": 4197,
         "output_tokens": 47
       },
-      "latency_ms": 2018
+      "latency_ms": 2057
     },
     {
       "text": "",
@@ -137,8 +137,6 @@
         {
           "name": "submit_diagnosis",
           "arguments": {
-            "root_cause": "upstream_dependency_down",
-            "summary": "task-dispatcher error rate spiked due to upstream dependency fleet-db being overloaded, causing robots to reach max_tasks_per_robot. AMR-192 is in error state with battery issue.",
             "evidence": [
               {
                 "claim": "task-dispatcher error rate spiked to 64%",
@@ -167,7 +165,9 @@
               "target": "fleet-db"
             },
             "needs_human": false,
-            "open_questions": []
+            "open_questions": [],
+            "root_cause": "upstream_dependency_down",
+            "summary": "task-dispatcher error rate spiked due to upstream dependency fleet-db being overloaded, causing robots to reach max_tasks_per_robot. AMR-192 is in error state with battery issue."
           }
         }
       ],
@@ -175,7 +175,7 @@
         "input_tokens": 4370,
         "output_tokens": 239
       },
-      "latency_ms": 8138
+      "latency_ms": 8269
     }
   ]
 }

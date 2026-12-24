@@ -1,6 +1,6 @@
 {
   "model": "qwen3:8b",
-  "source": "evals/results/2026-12-21T16-29-04Z-iter4-layer2.json routing-deadlock-02 #1",
+  "source": "evals/results/2026-12-24T18-02-17Z-m7-simulator.json routing-deadlock-02 #1",
   "turns": [
     {
       "text": "",
@@ -17,7 +17,7 @@
         "input_tokens": 2314,
         "output_tokens": 27
       },
-      "latency_ms": 1227
+      "latency_ms": 2009
     },
     {
       "text": "",
@@ -26,11 +26,11 @@
         {
           "name": "query_logs",
           "arguments": {
+            "service": "task-dispatcher",
+            "since": "2026-10-27T10:00:00Z",
             "until": "2026-10-27T11:00:00Z",
             "level": "warn",
-            "limit": 50,
-            "service": "task-dispatcher",
-            "since": "2026-10-27T10:00:00Z"
+            "limit": 50
           }
         }
       ],
@@ -38,7 +38,7 @@
         "input_tokens": 2728,
         "output_tokens": 81
       },
-      "latency_ms": 2784
+      "latency_ms": 3067
     },
     {
       "text": "",
@@ -57,7 +57,7 @@
         "input_tokens": 2911,
         "output_tokens": 33
       },
-      "latency_ms": 1070
+      "latency_ms": 1305
     },
     {
       "text": "",
@@ -75,7 +75,7 @@
         "input_tokens": 3402,
         "output_tokens": 24
       },
-      "latency_ms": 1062
+      "latency_ms": 1230
     },
     {
       "text": "",
@@ -84,8 +84,8 @@
         {
           "name": "list_robots",
           "arguments": {
-            "state": "offline",
-            "zone": "D"
+            "zone": "D",
+            "state": "offline"
           }
         }
       ],
@@ -93,7 +93,7 @@
         "input_tokens": 3457,
         "output_tokens": 24
       },
-      "latency_ms": 736
+      "latency_ms": 919
     },
     {
       "text": "",
@@ -111,7 +111,7 @@
         "input_tokens": 3512,
         "output_tokens": 24
       },
-      "latency_ms": 737
+      "latency_ms": 863
     },
     {
       "text": "",
@@ -128,7 +128,7 @@
         "input_tokens": 3670,
         "output_tokens": 26
       },
-      "latency_ms": 905
+      "latency_ms": 1034
     },
     {
       "text": "",
@@ -145,7 +145,7 @@
         "input_tokens": 3764,
         "output_tokens": 26
       },
-      "latency_ms": 931
+      "latency_ms": 964
     },
     {
       "text": "",
@@ -162,7 +162,7 @@
         "input_tokens": 3858,
         "output_tokens": 26
       },
-      "latency_ms": 879
+      "latency_ms": 968
     },
     {
       "text": "",
@@ -180,7 +180,7 @@
         "input_tokens": 3952,
         "output_tokens": 47
       },
-      "latency_ms": 1594
+      "latency_ms": 1782
     },
     {
       "text": "",
@@ -197,7 +197,7 @@
         "input_tokens": 4031,
         "output_tokens": 22
       },
-      "latency_ms": 736
+      "latency_ms": 834
     },
     {
       "text": "",
@@ -206,6 +206,13 @@
         {
           "name": "submit_diagnosis",
           "arguments": {
+            "open_questions": [
+              "Is there a configuration issue with task-dispatcher?",
+              "Are the robots in zone D unable to complete tasks due to a different issue?",
+              "Is the task-dispatcher experiencing a bug or a dependency issue?"
+            ],
+            "root_cause": "insufficient_evidence",
+            "summary": "The task-dispatcher reports overdue tasks in zone D, but no robots in zone D are offline or in error. The tasks are assigned to idle robots with low battery, but no deploy issues were found. The cause is unclear.",
             "evidence": [
               {
                 "claim": "The tasks_overdue metric for task-dispatcher is 9, exceeding the threshold of 5.",
@@ -233,14 +240,7 @@
               "action": "no_action",
               "target": "none"
             },
-            "needs_human": true,
-            "open_questions": [
-              "Is there a configuration issue with task-dispatcher?",
-              "Are the robots in zone D unable to complete tasks due to a different issue?",
-              "Is the task-dispatcher experiencing a bug or a dependency issue?"
-            ],
-            "root_cause": "insufficient_evidence",
-            "summary": "The task-dispatcher reports overdue tasks in zone D, but no robots in zone D are offline or in error. The tasks are assigned to idle robots with low battery, but no deploy issues were found. The cause is unclear."
+            "needs_human": true
           }
         }
       ],
@@ -248,7 +248,7 @@
         "input_tokens": 4148,
         "output_tokens": 330
       },
-      "latency_ms": 11499
+      "latency_ms": 11373
     }
   ]
 }

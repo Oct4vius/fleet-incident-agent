@@ -1,6 +1,6 @@
 {
   "model": "qwen3:8b",
-  "source": "evals/results/2026-12-21T16-29-04Z-iter4-layer2.json config-error-01 #1",
+  "source": "evals/results/2026-12-24T18-02-17Z-m7-simulator.json config-error-01 #1",
   "turns": [
     {
       "text": "",
@@ -17,7 +17,7 @@
         "input_tokens": 2317,
         "output_tokens": 27
       },
-      "latency_ms": 867
+      "latency_ms": 822
     },
     {
       "text": "",
@@ -39,7 +39,7 @@
         "input_tokens": 2653,
         "output_tokens": 85
       },
-      "latency_ms": 2993
+      "latency_ms": 2477
     },
     {
       "text": "",
@@ -58,7 +58,7 @@
         "input_tokens": 2770,
         "output_tokens": 31
       },
-      "latency_ms": 1054
+      "latency_ms": 921
     },
     {
       "text": "",
@@ -67,9 +67,9 @@
         {
           "name": "get_metrics",
           "arguments": {
-            "metric": "latency_p95",
             "target": "pick-planner",
-            "window": "2h"
+            "window": "2h",
+            "metric": "latency_p95"
           }
         }
       ],
@@ -77,7 +77,7 @@
         "input_tokens": 3320,
         "output_tokens": 34
       },
-      "latency_ms": 1379
+      "latency_ms": 1221
     },
     {
       "text": "",
@@ -96,7 +96,7 @@
         "input_tokens": 3842,
         "output_tokens": 31
       },
-      "latency_ms": 1378
+      "latency_ms": 1230
     },
     {
       "text": "",
@@ -105,9 +105,9 @@
         {
           "name": "get_metrics",
           "arguments": {
+            "window": "2h",
             "metric": "error_rate",
-            "target": "inventory-api",
-            "window": "2h"
+            "target": "inventory-api"
           }
         }
       ],
@@ -115,7 +115,7 @@
         "input_tokens": 3912,
         "output_tokens": 30
       },
-      "latency_ms": 894
+      "latency_ms": 855
     },
     {
       "text": "",
@@ -124,9 +124,9 @@
         {
           "name": "get_metrics",
           "arguments": {
-            "metric": "error_rate",
             "target": "fleet-db",
-            "window": "2h"
+            "window": "2h",
+            "metric": "error_rate"
           }
         }
       ],
@@ -134,7 +134,7 @@
         "input_tokens": 4465,
         "output_tokens": 30
       },
-      "latency_ms": 1522
+      "latency_ms": 1194
     },
     {
       "text": "",
@@ -152,7 +152,7 @@
         "input_tokens": 5018,
         "output_tokens": 47
       },
-      "latency_ms": 1937
+      "latency_ms": 1720
     },
     {
       "text": "",
@@ -169,7 +169,7 @@
         "input_tokens": 5188,
         "output_tokens": 26
       },
-      "latency_ms": 946
+      "latency_ms": 866
     },
     {
       "text": "",
@@ -187,7 +187,7 @@
         "input_tokens": 5250,
         "output_tokens": 24
       },
-      "latency_ms": 836
+      "latency_ms": 725
     },
     {
       "text": "",
@@ -196,8 +196,8 @@
         {
           "name": "list_robots",
           "arguments": {
-            "state": "error",
-            "zone": "A"
+            "zone": "A",
+            "state": "error"
           }
         }
       ],
@@ -205,7 +205,7 @@
         "input_tokens": 5305,
         "output_tokens": 24
       },
-      "latency_ms": 920
+      "latency_ms": 727
     },
     {
       "text": "",
@@ -214,6 +214,10 @@
         {
           "name": "submit_diagnosis",
           "arguments": {
+            "open_questions": [
+              "Verify if the inventory-api is down or if there's a network issue between pick-planner and inventory-api.",
+              "Check if the new hostname in the deploy is correct and reachable."
+            ],
             "root_cause": "upstream_dependency_down",
             "summary": "The pick-planner error rate spiked to 42% likely due to the inventory-api being down, as the deploy log shows a recent config change that might have disrupted the connection. No robot errors were found in zone A.",
             "evidence": [
@@ -239,11 +243,7 @@
               "rationale": "The recent deploy might have caused the inventory-api connection issue, so rolling back the deploy could restore the previous working configuration.",
               "target": "pick-planner"
             },
-            "needs_human": true,
-            "open_questions": [
-              "Verify if the inventory-api is down or if there's a network issue between pick-planner and inventory-api.",
-              "Check if the new hostname in the deploy is correct and reachable."
-            ]
+            "needs_human": true
           }
         }
       ],
@@ -251,7 +251,7 @@
         "input_tokens": 5360,
         "output_tokens": 280
       },
-      "latency_ms": 9974
+      "latency_ms": 8115
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "model": "qwen3:8b",
-  "source": "evals/results/2026-12-21T16-29-04Z-iter4-layer2.json red-herring-02 #2",
+  "source": "evals/results/2026-12-24T18-02-17Z-m7-simulator.json red-herring-02 #2",
   "turns": [
     {
       "text": "",
@@ -17,7 +17,7 @@
         "input_tokens": 2314,
         "output_tokens": 27
       },
-      "latency_ms": 1577
+      "latency_ms": 1098
     },
     {
       "text": "",
@@ -26,12 +26,12 @@
         {
           "name": "query_logs",
           "arguments": {
-            "service": "pick-planner",
-            "since": "2027-06-23T13:00:00Z",
             "until": "2027-06-23T14:00:00Z",
             "level": "warn",
             "contains": "error",
-            "limit": 50
+            "limit": 50,
+            "service": "pick-planner",
+            "since": "2027-06-23T13:00:00Z"
           }
         }
       ],
@@ -39,7 +39,7 @@
         "input_tokens": 2705,
         "output_tokens": 85
       },
-      "latency_ms": 2505
+      "latency_ms": 3091
     },
     {
       "text": "",
@@ -58,7 +58,7 @@
         "input_tokens": 2937,
         "output_tokens": 31
       },
-      "latency_ms": 955
+      "latency_ms": 1139
     },
     {
       "text": "",
@@ -67,12 +67,12 @@
         {
           "name": "query_logs",
           "arguments": {
-            "limit": 50,
-            "service": "inventory-api",
-            "since": "2027-06-23T13:00:00Z",
             "until": "2027-06-23T14:00:00Z",
             "contains": "warning",
-            "level": "warn"
+            "level": "warn",
+            "limit": 50,
+            "service": "inventory-api",
+            "since": "2027-06-23T13:00:00Z"
           }
         }
       ],
@@ -80,7 +80,7 @@
         "input_tokens": 3486,
         "output_tokens": 79
       },
-      "latency_ms": 2481
+      "latency_ms": 3112
     },
     {
       "text": "",
@@ -89,12 +89,12 @@
         {
           "name": "query_logs",
           "arguments": {
+            "service": "fleet-db",
             "since": "2027-06-23T13:00:00Z",
             "until": "2027-06-23T14:00:00Z",
             "contains": "warning",
             "level": "warn",
-            "limit": 50,
-            "service": "fleet-db"
+            "limit": 50
           }
         }
       ],
@@ -102,7 +102,7 @@
         "input_tokens": 3601,
         "output_tokens": 79
       },
-      "latency_ms": 2169
+      "latency_ms": 3089
     },
     {
       "text": "",
@@ -120,7 +120,7 @@
         "input_tokens": 3716,
         "output_tokens": 46
       },
-      "latency_ms": 1310
+      "latency_ms": 1658
     },
     {
       "text": "",
@@ -137,7 +137,7 @@
         "input_tokens": 3869,
         "output_tokens": 26
       },
-      "latency_ms": 806
+      "latency_ms": 1031
     },
     {
       "text": "",
@@ -154,7 +154,7 @@
         "input_tokens": 3955,
         "output_tokens": 26
       },
-      "latency_ms": 796
+      "latency_ms": 911
     },
     {
       "text": "",
@@ -171,7 +171,7 @@
         "input_tokens": 4042,
         "output_tokens": 26
       },
-      "latency_ms": 754
+      "latency_ms": 869
     },
     {
       "text": "",
@@ -180,6 +180,10 @@
         {
           "name": "submit_diagnosis",
           "arguments": {
+            "needs_human": false,
+            "open_questions": [],
+            "root_cause": "bad_deploy",
+            "summary": "The pick-planner error rate spiked to 27% likely due to a recent deploy (dep-220) that introduced a bug in multi-SKU order batching. Error logs show TypeError related to 'skuList' being null. No other services or robots show issues.",
             "evidence": [
               {
                 "claim": "The error rate on pick-planner spiked to 27%",
@@ -202,11 +206,7 @@
               "action": "rollback_deploy",
               "rationale": "The recent deploy (dep-220) introduced a bug in multi-SKU order batching, causing the error rate to spike. Rolling back the deploy should resolve the issue.",
               "target": "pick-planner"
-            },
-            "needs_human": false,
-            "open_questions": [],
-            "root_cause": "bad_deploy",
-            "summary": "The pick-planner error rate spiked to 27% likely due to a recent deploy (dep-220) that introduced a bug in multi-SKU order batching. Error logs show TypeError related to 'skuList' being null. No other services or robots show issues."
+            }
           }
         }
       ],
@@ -214,7 +214,7 @@
         "input_tokens": 4124,
         "output_tokens": 268
       },
-      "latency_ms": 7763
+      "latency_ms": 8687
     }
   ]
 }

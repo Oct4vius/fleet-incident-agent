@@ -1,6 +1,6 @@
 {
   "model": "qwen3:8b",
-  "source": "evals/results/2026-12-21T16-29-04Z-iter4-layer2.json upstream-down-01 #1",
+  "source": "evals/results/2026-12-24T18-02-17Z-m7-simulator.json upstream-down-01 #1",
   "turns": [
     {
       "text": "",
@@ -17,7 +17,7 @@
         "input_tokens": 2324,
         "output_tokens": 27
       },
-      "latency_ms": 2150
+      "latency_ms": 1974
     },
     {
       "text": "",
@@ -26,11 +26,11 @@
         {
           "name": "query_logs",
           "arguments": {
-            "level": "error",
-            "limit": 50,
             "service": "task-dispatcher",
             "since": "2026-05-18T15:00:00Z",
-            "until": "2026-05-18T16:00:00Z"
+            "until": "2026-05-18T16:00:00Z",
+            "level": "error",
+            "limit": 50
           }
         }
       ],
@@ -38,7 +38,7 @@
         "input_tokens": 2707,
         "output_tokens": 81
       },
-      "latency_ms": 2743
+      "latency_ms": 3083
     },
     {
       "text": "",
@@ -57,7 +57,7 @@
         "input_tokens": 2984,
         "output_tokens": 30
       },
-      "latency_ms": 1086
+      "latency_ms": 1247
     },
     {
       "text": "",
@@ -75,7 +75,7 @@
         "input_tokens": 3413,
         "output_tokens": 24
       },
-      "latency_ms": 1042
+      "latency_ms": 1247
     },
     {
       "text": "",
@@ -93,7 +93,7 @@
         "input_tokens": 3522,
         "output_tokens": 24
       },
-      "latency_ms": 827
+      "latency_ms": 960
     },
     {
       "text": "",
@@ -111,7 +111,7 @@
         "input_tokens": 3603,
         "output_tokens": 45
       },
-      "latency_ms": 1437
+      "latency_ms": 1598
     },
     {
       "text": "",
@@ -128,7 +128,7 @@
         "input_tokens": 3680,
         "output_tokens": 26
       },
-      "latency_ms": 889
+      "latency_ms": 1037
     },
     {
       "text": "",
@@ -145,7 +145,7 @@
         "input_tokens": 3762,
         "output_tokens": 26
       },
-      "latency_ms": 848
+      "latency_ms": 1009
     },
     {
       "text": "",
@@ -162,7 +162,7 @@
         "input_tokens": 3844,
         "output_tokens": 26
       },
-      "latency_ms": 891
+      "latency_ms": 968
     },
     {
       "text": "",
@@ -171,7 +171,6 @@
         {
           "name": "submit_diagnosis",
           "arguments": {
-            "root_cause": "upstream_dependency_down",
             "summary": "task-dispatcher error rate is high due to map-service being unreachable. Logs show connection refused errors to map-service. Robots in zones B and C are idle because they cannot get tasks.",
             "evidence": [
               {
@@ -196,7 +195,8 @@
               "target": "map-service"
             },
             "needs_human": false,
-            "open_questions": []
+            "open_questions": [],
+            "root_cause": "upstream_dependency_down"
           }
         }
       ],
@@ -204,7 +204,7 @@
         "input_tokens": 3926,
         "output_tokens": 210
       },
-      "latency_ms": 6229
+      "latency_ms": 7426
     }
   ]
 }

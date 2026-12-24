@@ -1,6 +1,6 @@
 {
   "model": "qwen3:8b",
-  "source": "evals/results/2026-12-21T16-29-04Z-iter4-layer2.json network-partition-01 #1",
+  "source": "evals/results/2026-12-24T18-02-17Z-m7-simulator.json network-partition-01 #1",
   "turns": [
     {
       "text": "",
@@ -17,7 +17,7 @@
         "input_tokens": 2317,
         "output_tokens": 27
       },
-      "latency_ms": 1247
+      "latency_ms": 1012
     },
     {
       "text": "",
@@ -34,7 +34,7 @@
         "input_tokens": 2730,
         "output_tokens": 26
       },
-      "latency_ms": 1430
+      "latency_ms": 1212
     },
     {
       "text": "",
@@ -51,7 +51,7 @@
         "input_tokens": 2818,
         "output_tokens": 26
       },
-      "latency_ms": 1166
+      "latency_ms": 1007
     },
     {
       "text": "",
@@ -68,7 +68,7 @@
         "input_tokens": 2906,
         "output_tokens": 26
       },
-      "latency_ms": 1225
+      "latency_ms": 934
     },
     {
       "text": "",
@@ -85,7 +85,7 @@
         "input_tokens": 2993,
         "output_tokens": 26
       },
-      "latency_ms": 1150
+      "latency_ms": 868
     },
     {
       "text": "",
@@ -94,11 +94,11 @@
         {
           "name": "query_logs",
           "arguments": {
-            "service": "robot-gateway",
-            "since": "2026-08-19T12:00:00Z",
             "until": "2026-08-19T13:00:00Z",
             "level": "error",
-            "limit": 50
+            "limit": 50,
+            "service": "robot-gateway",
+            "since": "2026-08-19T12:00:00Z"
           }
         }
       ],
@@ -106,7 +106,7 @@
         "input_tokens": 3080,
         "output_tokens": 80
       },
-      "latency_ms": 2839
+      "latency_ms": 2785
     },
     {
       "text": "",
@@ -125,7 +125,7 @@
         "input_tokens": 3255,
         "output_tokens": 31
       },
-      "latency_ms": 1443
+      "latency_ms": 1167
     },
     {
       "text": "",
@@ -143,7 +143,7 @@
         "input_tokens": 3805,
         "output_tokens": 46
       },
-      "latency_ms": 2217
+      "latency_ms": 1963
     },
     {
       "text": "",
@@ -160,7 +160,7 @@
         "input_tokens": 3883,
         "output_tokens": 20
       },
-      "latency_ms": 1158
+      "latency_ms": 730
     },
     {
       "text": "",
@@ -169,6 +169,8 @@
         {
           "name": "submit_diagnosis",
           "arguments": {
+            "root_cause": "network_partition",
+            "summary": "robot-gateway detected packet loss above 5%, leading to session closures for AMR-071 and AMR-072. These robots are offline, indicating a network partition. No recent deploys or config changes were found.",
             "evidence": [
               {
                 "claim": "robot-gateway reported packet loss above 5%",
@@ -201,9 +203,7 @@
             "open_questions": [
               "Is the network partition isolated to robot-gateway or affecting other services?",
               "Are there any other robots experiencing similar issues?"
-            ],
-            "root_cause": "network_partition",
-            "summary": "robot-gateway detected packet loss above 5%, leading to session closures for AMR-071 and AMR-072. These robots are offline, indicating a network partition. No recent deploys or config changes were found."
+            ]
           }
         }
       ],
@@ -211,7 +211,7 @@
         "input_tokens": 3988,
         "output_tokens": 298
       },
-      "latency_ms": 10041
+      "latency_ms": 10396
     },
     {
       "text": "",
@@ -262,7 +262,7 @@
         "input_tokens": 4331,
         "output_tokens": 300
       },
-      "latency_ms": 10354
+      "latency_ms": 10963
     }
   ]
 }

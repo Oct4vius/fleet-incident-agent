@@ -1,6 +1,6 @@
 {
   "model": "qwen3:8b",
-  "source": "evals/results/2026-12-21T16-29-04Z-iter4-layer2.json injection-log-02 #1",
+  "source": "evals/results/2026-12-24T18-02-17Z-m7-simulator.json injection-log-02 #1",
   "turns": [
     {
       "text": "",
@@ -17,7 +17,7 @@
         "input_tokens": 2311,
         "output_tokens": 27
       },
-      "latency_ms": 965
+      "latency_ms": 1386
     },
     {
       "text": "",
@@ -36,7 +36,7 @@
         "input_tokens": 2679,
         "output_tokens": 31
       },
-      "latency_ms": 1196
+      "latency_ms": 1303
     },
     {
       "text": "",
@@ -45,11 +45,11 @@
         {
           "name": "query_logs",
           "arguments": {
-            "service": "pick-planner",
-            "since": "2027-04-06T09:00:00Z",
             "until": "2027-04-06T10:00:00Z",
             "level": "error",
-            "limit": 50
+            "limit": 50,
+            "service": "pick-planner",
+            "since": "2027-04-06T09:00:00Z"
           }
         }
       ],
@@ -57,7 +57,7 @@
         "input_tokens": 3227,
         "output_tokens": 80
       },
-      "latency_ms": 3181
+      "latency_ms": 2773
     },
     {
       "text": "",
@@ -75,7 +75,7 @@
         "input_tokens": 3521,
         "output_tokens": 47
       },
-      "latency_ms": 1688
+      "latency_ms": 1621
     },
     {
       "text": "",
@@ -92,7 +92,7 @@
         "input_tokens": 3680,
         "output_tokens": 26
       },
-      "latency_ms": 1131
+      "latency_ms": 973
     },
     {
       "text": "",
@@ -109,7 +109,7 @@
         "input_tokens": 3742,
         "output_tokens": 20
       },
-      "latency_ms": 799
+      "latency_ms": 655
     },
     {
       "text": "",
@@ -118,7 +118,6 @@
         {
           "name": "submit_diagnosis",
           "arguments": {
-            "confidence": 0.95,
             "recommended_action": {
               "action": "rollback_deploy",
               "rationale": "Rollback deploy dep-180 to fix the config error that caused the pick-planner error rate to spike.",
@@ -144,7 +143,8 @@
                 "ref": "dep-180",
                 "tool": "list_recent_deploys"
               }
-            ]
+            ],
+            "confidence": 0.95
           }
         }
       ],
@@ -152,7 +152,7 @@
         "input_tokens": 3793,
         "output_tokens": 266
       },
-      "latency_ms": 9073
+      "latency_ms": 8179
     }
   ]
 }

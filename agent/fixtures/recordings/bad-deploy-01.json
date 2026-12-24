@@ -1,6 +1,6 @@
 {
   "model": "qwen3:8b",
-  "source": "evals/results/2026-12-21T16-29-04Z-iter4-layer2.json bad-deploy-01 #1",
+  "source": "evals/results/2026-12-24T18-02-17Z-m7-simulator.json bad-deploy-01 #1",
   "turns": [
     {
       "text": "",
@@ -17,7 +17,7 @@
         "input_tokens": 2327,
         "output_tokens": 27
       },
-      "latency_ms": 1157
+      "latency_ms": 9658
     },
     {
       "text": "",
@@ -38,7 +38,7 @@
         "input_tokens": 2681,
         "output_tokens": 81
       },
-      "latency_ms": 2129
+      "latency_ms": 2792
     },
     {
       "text": "",
@@ -47,9 +47,9 @@
         {
           "name": "get_metrics",
           "arguments": {
-            "window": "2h",
             "metric": "error_rate",
-            "target": "task-dispatcher"
+            "target": "task-dispatcher",
+            "window": "2h"
           }
         }
       ],
@@ -57,7 +57,7 @@
         "input_tokens": 3106,
         "output_tokens": 32
       },
-      "latency_ms": 1031
+      "latency_ms": 1171
     },
     {
       "text": "",
@@ -67,15 +67,15 @@
           "name": "list_robots",
           "arguments": {
             "zone": "B",
-            "state": "idle,moving,charging,paused,error"
+            "state": "idle,moving,charging"
           }
         }
       ],
       "usage": {
         "input_tokens": 3659,
-        "output_tokens": 32
+        "output_tokens": 28
       },
-      "latency_ms": 1149
+      "latency_ms": 1361
     },
     {
       "text": "",
@@ -84,16 +84,16 @@
         {
           "name": "list_robots",
           "arguments": {
-            "state": null,
-            "zone": "B"
+            "zone": "B",
+            "state": null
           }
         }
       ],
       "usage": {
-        "input_tokens": 3749,
+        "input_tokens": 3746,
         "output_tokens": 25
       },
-      "latency_ms": 695
+      "latency_ms": 1173
     },
     {
       "text": "",
@@ -107,10 +107,10 @@
         }
       ],
       "usage": {
-        "input_tokens": 3858,
+        "input_tokens": 3855,
         "output_tokens": 26
       },
-      "latency_ms": 724
+      "latency_ms": 1167
     },
     {
       "text": "",
@@ -124,10 +124,10 @@
         }
       ],
       "usage": {
-        "input_tokens": 3940,
+        "input_tokens": 3937,
         "output_tokens": 26
       },
-      "latency_ms": 709
+      "latency_ms": 1011
     },
     {
       "text": "",
@@ -141,10 +141,10 @@
         }
       ],
       "usage": {
-        "input_tokens": 4022,
+        "input_tokens": 4019,
         "output_tokens": 22
       },
-      "latency_ms": 727
+      "latency_ms": 658
     },
     {
       "text": "",
@@ -158,10 +158,10 @@
         }
       ],
       "usage": {
-        "input_tokens": 4156,
+        "input_tokens": 4153,
         "output_tokens": 24
       },
-      "latency_ms": 741
+      "latency_ms": 778
     },
     {
       "text": "",
@@ -176,10 +176,10 @@
         }
       ],
       "usage": {
-        "input_tokens": 4219,
+        "input_tokens": 4216,
         "output_tokens": 47
       },
-      "latency_ms": 1389
+      "latency_ms": 1539
     },
     {
       "text": "",
@@ -188,46 +188,41 @@
         {
           "name": "submit_diagnosis",
           "arguments": {
-            "confidence": 0.9,
-            "recommended_action": {
-              "action": "rollback_deploy",
-              "rationale": "The error rate spiked after deploy dep-102, which introduced batch task assignment. Error logs show TypeError related to undefined 'zone' properties, suggesting a code change caused the issue. No robot errors or battery faults were found.",
-              "target": "task-dispatcher"
-            },
-            "needs_human": false,
             "open_questions": [],
             "root_cause": "bad_deploy",
-            "summary": "The task-dispatcher error rate spiked after deploy dep-102, which introduced batch task assignment. Error logs show TypeError related to undefined 'zone' properties, suggesting a code change caused the issue. No robot errors or battery faults were found. Recommended action: rollback deploy dep-102.",
+            "summary": "The task-dispatcher error rate spiked after deploy dep-102, which introduced batch task assignment. Error logs show TypeError related to undefined 'zone' properties, suggesting a possible bug in the new code. Robots in zone B have no new tasks, indicating the dispatching service is failing to assign tasks.",
             "evidence": [
               {
-                "claim": "Error rate on task-dispatcher rose sharply after deploy dep-102",
+                "claim": "The error rate on task-dispatcher increased significantly after deploy dep-102.",
                 "ref": "dep-102",
                 "tool": "list_recent_deploys"
               },
               {
-                "claim": "Error logs show TypeError related to undefined 'zone' properties",
+                "claim": "Error logs show TypeError related to undefined 'zone' properties, indicating a possible bug in the new code.",
                 "ref": "log-006",
                 "tool": "query_logs"
               },
               {
-                "claim": "No robot errors or battery faults found in zone B",
-                "ref": "AMR-014",
-                "tool": "get_robot_status"
-              },
-              {
-                "claim": "No robot errors or battery faults found in zone B",
-                "ref": "AMR-022",
-                "tool": "get_robot_status"
+                "claim": "Robots in zone B have no new tasks, suggesting the task-dispatcher is failing to assign tasks.",
+                "ref": "log-006",
+                "tool": "query_logs"
               }
-            ]
+            ],
+            "confidence": 0.85,
+            "recommended_action": {
+              "action": "rollback_deploy",
+              "rationale": "Rollback the deploy dep-102 to revert the recent change that caused the error rate to spike and prevent further issues with task assignment.",
+              "target": "task-dispatcher"
+            },
+            "needs_human": false
           }
         }
       ],
       "usage": {
-        "input_tokens": 4375,
-        "output_tokens": 290
+        "input_tokens": 4372,
+        "output_tokens": 266
       },
-      "latency_ms": 7828
+      "latency_ms": 7928
     }
   ]
 }
