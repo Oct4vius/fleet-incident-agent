@@ -29,6 +29,38 @@ jobs:
       - name: Build the console
         run: npm run build -w @fleet/web
 
+  simulator:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sim
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: sim/go.mod
+          go-version-file-latest-patch: true
+          # The simulator has no dependencies to cache.
+          cache: false
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - run: go vet ./...
+      - run: go test ./...
+      - name: The committed fleet snapshots match the simulator
+        run: go run ./cmd/sim export -check
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+        working-directory: .
+      - name: The running simulator serves the snapshots over HTTP
+        run: |
+          go build -o "$RUNNER_TEMP/sim" ./cmd/sim
+          "$RUNNER_TEMP/sim" serve -addr 127.0.0.1:8090 &
+          for _ in $(seq 1 20); do curl -sf http://127.0.0.1:8090/healthz && break; sleep 0.5; done
+          SIM_URL=http://127.0.0.1:8090 npx vitest run --root ../agent src/fleet/sim-parity.test.ts
+
   images:
     runs-on: ubuntu-latest
     steps:
