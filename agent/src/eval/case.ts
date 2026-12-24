@@ -2,8 +2,8 @@ import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as z from "zod";
-import { loadScenarioById, SCENARIOS_DIR } from "../scenario/load.ts";
-import { Action, type Expected, type ScenarioWorld } from "../scenario/schema.ts";
+import { type LoadedScenario, loadScenarioById, SCENARIOS_DIR } from "../scenario/load.ts";
+import { Action, type ScenarioWorld } from "../scenario/schema.ts";
 import { readJsonFile } from "../shared/json-file.ts";
 import { READ_TOOL_NAMES } from "../tools/common.ts";
 
@@ -48,10 +48,8 @@ export const EvalCase = z.strictObject({
 });
 export type EvalCase = z.infer<typeof EvalCase>;
 
-export interface LoadedCase {
+export interface LoadedCase extends LoadedScenario {
   case: EvalCase;
-  world: ScenarioWorld;
-  expected: Expected;
 }
 
 export class CaseError extends Error {}
@@ -93,10 +91,10 @@ export async function loadCase(id: string, dir: string = CASES_DIR, scenariosDir
   if (!parsed.success) throw new CaseError(`${source}:\n${z.prettifyError(parsed.error)}`);
   const c = parsed.data;
   if (c.id !== id) throw new CaseError(`${source}: id "${c.id}" does not match the file name`);
-  const { world, expected } = await loadScenarioById(c.scenario, scenariosDir);
-  const problems = checkCaseIntegrity(c, world);
+  const scenario = await loadScenarioById(c.scenario, scenariosDir);
+  const problems = checkCaseIntegrity(c, scenario.world);
   if (problems.length > 0) throw new CaseError(`${source}:\n- ${problems.join("\n- ")}`);
-  return { case: c, world, expected };
+  return { ...scenario, case: c };
 }
 
 export async function listCaseIds(dir: string = CASES_DIR): Promise<string[]> {

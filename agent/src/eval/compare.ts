@@ -1,6 +1,6 @@
 import { secs } from "../shared/text.ts";
 import { brier, pct } from "./format.ts";
-import type { EvalResult } from "./result.ts";
+import { type EvalResult, fleetLabel } from "./result.ts";
 import { SCORER_NAMES } from "./scorers.ts";
 
 export interface CaseChange {
@@ -32,6 +32,7 @@ export function compareResults(a: EvalResult, b: EvalResult): Comparison {
     limits: (r: EvalResult) => JSON.stringify(r.limits),
     routing_policy: (r: EvalResult) => JSON.stringify(r.routing_policy),
     repeat: (r: EvalResult) => String(r.repeat),
+    fleet: fleetLabel,
     git: (r: EvalResult) => r.git.sha,
   };
   const changed = Object.entries(settings)

@@ -2,6 +2,7 @@
 import type { Limits } from "../agent/loop.ts";
 import type { RoutingPolicy } from "../agent/routing.ts";
 import type { Trace } from "../agent/trace.ts";
+import type { FleetSource } from "../fleet/source.ts";
 import type { ChatOptions } from "../llm/provider.ts";
 import type { Diagnosis } from "../tools/submit-diagnosis.ts";
 import type { LoadedCase } from "./case.ts";
@@ -29,7 +30,12 @@ export interface RunHeader {
   case_ids: string[];
   /** Runs per case. Repetition r (1-based) uses seed options.seed + r - 1. */
   repeat: number;
+  /** Where the robots came from. Absent in results from before the simulator: hand-written fixtures. */
+  fleet?: FleetSource["kind"];
 }
+
+/** How a result's robot source reads in reports. */
+export const fleetLabel = (r: Pick<RunHeader, "fleet">): string => r.fleet ?? "hand-written fixtures";
 
 export interface CaseResult {
   case_id: string;

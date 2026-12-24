@@ -12,7 +12,7 @@ export interface PartialRun {
 export class ResumeMismatchError extends Error {}
 
 /** Fields that must match to resume; started_at may differ. */
-const RESUME_KEYS = ["git", "provider", "model", "options", "prompt_version", "limits", "routing_policy", "case_ids", "repeat"] as const;
+const RESUME_KEYS = ["git", "provider", "model", "options", "prompt_version", "limits", "routing_policy", "case_ids", "repeat", "fleet"] as const;
 
 function differences(a: RunHeader, b: RunHeader): string[] {
   return RESUME_KEYS.filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));

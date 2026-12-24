@@ -11,7 +11,7 @@ import type { Trace } from "../agent/trace.ts";
 import { pickRecordedRun, traceToScript } from "../eval/recording.ts";
 import type { CaseResult } from "../eval/result.ts";
 import { normalizeResult } from "../eval/result-files.ts";
-import { FixtureData } from "../fleet/fixture-data.ts";
+import { snapshotSource } from "../fleet/source.ts";
 import { ScriptedProvider } from "../llm/scripted-provider.ts";
 import { loadScenarioById } from "../scenario/load.ts";
 import { readJsonFile, writeJsonFile } from "../shared/json-file.ts";
@@ -40,14 +40,17 @@ for (const [caseId, runs] of byCase) {
     continue;
   }
   const script = traceToScript(trace, `${source} ${caseId} #${run.repetition}`);
-  const { world } = await loadScenarioById(trace.scenario_id);
-  const replay = await runIncident({
-    provider: new ScriptedProvider(script),
-    fleet: new FixtureData(world),
-    scenarioId: trace.scenario_id,
-    incidentId: trace.incident_id,
-    options: trace.options,
-  });
+  const scenario = await loadScenarioById(trace.scenario_id);
+  // The console replays recordings against the committed snapshot, so check them against it.
+  const replay = await snapshotSource.withFleet(scenario, (fleet) =>
+    runIncident({
+      provider: new ScriptedProvider(script),
+      fleet,
+      scenarioId: trace.scenario_id,
+      incidentId: trace.incident_id,
+      options: trace.options,
+    }),
+  );
   if (replay.status !== trace.status || !isDeepStrictEqual(replay.diagnosis, trace.diagnosis)) {
     console.log(`✗ ${caseId}: replay differs from the original run, not recorded`);
     continue;

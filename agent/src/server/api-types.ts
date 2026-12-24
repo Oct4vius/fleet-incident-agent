@@ -2,6 +2,7 @@
 import type { Trace, TraceStep } from "../agent/trace.ts";
 import type { Comparison } from "../eval/compare.ts";
 import type { EvalResult, Summary } from "../eval/result.ts";
+import type { FleetSource } from "../fleet/source.ts";
 import type { RunStats } from "../eval/run-stats.ts";
 import type { Alert } from "../scenario/schema.ts";
 
@@ -18,6 +19,8 @@ export interface ScenarioSummary {
 export interface HealthResponse {
   ok: true;
   ollama: { reachable: boolean; model: string; detail: string | null };
+  /** Where incident runs read robots from, and where approved actions run. */
+  fleet: FleetSource["kind"];
 }
 
 export type IncidentStatus = Trace["status"] | "running";
@@ -28,8 +31,10 @@ export interface Decision {
   decided_at: string;
   /** Single local user, no auth (brief, section 8). */
   decided_by: "local-operator";
-  /** M5 records decisions only. Executing an approved action against the simulator comes with M7. */
-  executed: false;
+  /** True when the approved action ran in the fleet simulator. Nothing else is ever acted on. */
+  executed: boolean;
+  /** What happened when it was approved; null when rejected. */
+  execution: string | null;
 }
 
 export interface IncidentSummary {

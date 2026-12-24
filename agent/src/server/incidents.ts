@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { newRunId, runIncident } from "../agent/loop.ts";
 import { type Trace, type TraceStep, writeTrace } from "../agent/trace.ts";
-import { FixtureData } from "../fleet/fixture-data.ts";
+import { type ActionExecutor, type FleetSource, snapshotSource } from "../fleet/source.ts";
 import type { LlmProvider } from "../llm/provider.ts";
-import type { LoadedScenario } from "../scenario/load.ts";
+import { type LoadedScenario, loadScenarioById } from "../scenario/load.ts";
 import type { Alert } from "../scenario/schema.ts";
 import { readJsonFileIfExists, writeJsonFile } from "../shared/json-file.ts";
 import { errorMessage } from "../shared/text.ts";
@@ -43,14 +43,24 @@ interface Running {
  * decides, <run_id>.decision.json. One run at a time, because one local GPU serves one model call
  * at a time and a second run would only wait behind the first.
  */
+export interface IncidentStoreOptions {
+  /** Where runs read robots from and where approved actions run. Defaults to the committed snapshot. */
+  fleet?: FleetSource & ActionExecutor;
+  scenarioById?: (id: string) => Promise<LoadedScenario>;
+}
+
 export class IncidentStore {
   readonly #dir: string;
+  readonly #fleet: FleetSource & ActionExecutor;
+  readonly #scenarioById: (id: string) => Promise<LoadedScenario>;
   #running: Running | null = null;
   /** The promise of the current run, so tests can wait for it. */
   current: Promise<void> | null = null;
 
-  constructor(dir: string = INCIDENTS_DIR) {
+  constructor(dir: string = INCIDENTS_DIR, options: IncidentStoreOptions = {}) {
     this.#dir = dir;
+    this.#fleet = options.fleet ?? snapshotSource;
+    this.#scenarioById = options.scenarioById ?? ((id) => loadScenarioById(id));
   }
 
   start(scenario: LoadedScenario, provider: LlmProvider, kind: ProviderKind): string {
@@ -73,14 +83,16 @@ export class IncidentStore {
       try {
         await mkdir(this.#dir, { recursive: true });
         await this.#writeJson(runId, META, meta);
-        const trace = await runIncident({
-          provider,
-          fleet: new FixtureData(world),
-          scenarioId: world.id,
-          incidentId: world.alert.incident_id,
-          runId,
-          onStep: (step) => running.steps.push(step),
-        });
+        const trace = await this.#fleet.withFleet(scenario, (fleet) =>
+          runIncident({
+            provider,
+            fleet,
+            scenarioId: world.id,
+            incidentId: world.alert.incident_id,
+            runId,
+            onStep: (step) => running.steps.push(step),
+          }),
+        );
         await writeTrace(trace, this.#dir);
       } catch (err) {
         // runIncident turns model and provider failures into a failed trace; reaching here is a bug.
@@ -130,19 +142,30 @@ export class IncidentStore {
     };
   }
 
-  /** Approve or reject a routed incident, once. Nothing is executed: the decision is recorded. */
+  /**
+   * Approve or reject a routed incident, once. Approving runs the recommended action in the
+   * fleet simulator when the simulator can do it; otherwise the decision is only recorded.
+   */
   async decide(runId: string, decision: Decision["decision"], note: string | null): Promise<Decision> {
     const detail = await this.get(runId);
     if (detail.summary.status !== "needs_human") {
       throw new ConflictError(`Incident ${runId} is ${detail.summary.status}; only incidents that need a human can be decided.`);
     }
     if (detail.decision) throw new ConflictError(`Incident ${runId} was already ${detail.decision.decision}.`);
+    const action = detail.trace?.diagnosis?.recommended_action;
+    const execution =
+      decision === "approved" && action
+        ? await this.#scenarioById(detail.summary.scenario_id)
+            .then((scenario) => this.#fleet.execute(scenario, action.action, action.target))
+            .catch((err: unknown) => ({ executed: false, detail: `Approved, but running it failed: ${errorMessage(err)}` }))
+        : { executed: false, detail: null };
     const record: Decision = {
       decision,
       note,
       decided_at: new Date().toISOString(),
       decided_by: "local-operator",
-      executed: false,
+      executed: execution.executed,
+      execution: execution.detail,
     };
     await this.#writeJson(runId, DECISION, record);
     return record;

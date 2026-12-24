@@ -3,7 +3,7 @@ import { DEFAULT_LIMITS, runIncident, type Limits } from "../agent/loop.ts";
 import { PROMPT_VERSION } from "../agent/prompt.ts";
 import { DEFAULT_ROUTING_POLICY, type RoutingPolicy } from "../agent/routing.ts";
 import { writeTrace, type Trace, type TraceStep } from "../agent/trace.ts";
-import { FixtureData } from "../fleet/fixture-data.ts";
+import { type FleetSource, snapshotSource } from "../fleet/source.ts";
 import type { ChatOptions, LlmProvider } from "../llm/provider.ts";
 import { repoRelative } from "../shared/paths.ts";
 import type { LoadedCase } from "./case.ts";
@@ -25,6 +25,8 @@ export interface EvalRunConfig {
   label: string;
   cases: LoadedCase[];
   provider: LlmProvider;
+  /** Where the robots come from. Defaults to the committed snapshot. */
+  fleetSource?: FleetSource;
   /** Scripted runs need one provider per case. Defaults to the shared provider. */
   providerFor?: (c: LoadedCase) => LlmProvider;
   options: ChatOptions;
@@ -54,16 +56,17 @@ async function runOnce(
   repetition: number,
   saved: number,
 ): Promise<Trace> {
-  const trace = await runIncident({
+  const source = config.fleetSource ?? snapshotSource;
+  const trace = await source.withFleet(loaded, (fleet) => runIncident({
     provider: config.providerFor?.(loaded) ?? config.provider,
-    fleet: new FixtureData(loaded.world),
+    fleet,
     scenarioId: loaded.world.id,
     incidentId: loaded.world.alert.incident_id,
     options: { ...config.options, seed: config.options.seed + repetition - 1 },
     limits,
     routingPolicy,
     onStep: config.onStep,
-  });
+  }));
   if (trace.failure_reason === "provider_error") {
     throw new ProviderUnavailableError(
       `${loaded.case.id} #${repetition}: ${trace.failure_detail ?? "provider error"}. ` +
@@ -110,6 +113,7 @@ export async function runEval(config: EvalRunConfig): Promise<{ result: EvalResu
     routing_policy: routingPolicy,
     case_ids: config.cases.map((c) => c.case.id),
     repeat,
+    fleet: (config.fleetSource ?? snapshotSource).kind,
   };
 
   const partial = new PartialRunFile(dir, config.label);

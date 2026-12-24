@@ -1,6 +1,8 @@
-// What every CLI entry point shares: how it fails, the chat-option flags, and wiring the local model.
+// What every CLI entry point shares: how it fails, the chat-option flags, and wiring the local model and the fleet.
 import { resolve } from "node:path";
 import { DEFAULT_CHAT_OPTIONS } from "../agent/loop.ts";
+import { SimClient } from "../fleet/sim-client.ts";
+import { type ActionExecutor, type FleetSource, SimulatorSource, snapshotSource } from "../fleet/source.ts";
 import type { ChatOptions } from "../llm/provider.ts";
 import { DEFAULT_OLLAMA_HOST, OllamaProvider } from "../llm/ollama-provider.ts";
 import { errorMessage } from "../shared/text.ts";
@@ -42,6 +44,20 @@ export function parseChatOptions(values: { think: boolean; seed: string; tempera
 /** A provider for the local model at OLLAMA_HOST (or Ollama's default address). */
 export function ollamaFromEnv(model: string): OllamaProvider {
   return new OllamaProvider({ model, host: process.env.OLLAMA_HOST ?? DEFAULT_OLLAMA_HOST });
+}
+
+/** `--sim <url>`: read robots from the running fleet simulator instead of the committed snapshot. */
+export const SIM_FLAG = { sim: { type: "string" } } as const;
+
+/**
+ * The fleet simulator at url, checked to be answering, or the committed snapshot when url is unset.
+ * Start the simulator with `go run ./cmd/sim serve` in sim/.
+ */
+export async function fleetSourceFor(url: string | undefined): Promise<FleetSource & ActionExecutor> {
+  if (!url) return snapshotSource;
+  const sim = new SimClient(url);
+  await sim.health().catch(failWith);
+  return new SimulatorSource(sim);
 }
 
 /** The local model, checked to be running and pulled; fails with Ollama's message otherwise. */

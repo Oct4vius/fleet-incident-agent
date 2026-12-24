@@ -1,16 +1,16 @@
 // Run the agent on one scenario and write the trace to traces/.
 // Usage: npm run incident -- --scenario bad-deploy-01 [--model qwen3:8b] [--think] [--seed 42]
 //        npm run incident -- --scenario bad-deploy-01 --provider scripted --script path/to/script.json
+//        add --sim http://127.0.0.1:8090 to read robots from the running fleet simulator
 import { relative } from "node:path";
 import { parseArgs } from "node:util";
 import { runIncident } from "../agent/loop.ts";
 import { writeTrace, type TraceStep } from "../agent/trace.ts";
-import { FixtureData } from "../fleet/fixture-data.ts";
 import type { LlmProvider } from "../llm/provider.ts";
 import { ScriptedProvider } from "../llm/scripted-provider.ts";
 import { loadScenarioById } from "../scenario/load.ts";
 import { secs } from "../shared/text.ts";
-import { CHAT_OPTION_FLAGS, fail, failWith, parseChatOptions, readyOllama } from "./common.ts";
+import { CHAT_OPTION_FLAGS, fail, failWith, fleetSourceFor, parseChatOptions, readyOllama, SIM_FLAG } from "./common.ts";
 import { DEFAULT_MODEL } from "./defaults.ts";
 
 const { values } = parseArgs({
@@ -20,6 +20,7 @@ const { values } = parseArgs({
     script: { type: "string" },
     model: { type: "string", default: DEFAULT_MODEL },
     ...CHAT_OPTION_FLAGS,
+    ...SIM_FLAG,
   },
 });
 
@@ -57,22 +58,20 @@ async function providerFromFlags(): Promise<LlmProvider> {
 
 const scenarioId = values.scenario ?? fail("--scenario is required, e.g. --scenario bad-deploy-01");
 const options = parseChatOptions(values);
-const { world } = await loadScenarioById(scenarioId).catch(failWith);
+const scenario = await loadScenarioById(scenarioId).catch(failWith);
+const { world } = scenario;
 const provider = await providerFromFlags();
+const fleetSource = await fleetSourceFor(values.sim);
 
 console.log(
   `▶ ${scenarioId} · ${world.alert.incident_id} · ${provider.name} ${provider.model} ` +
-    `(temperature ${options.temperature}, seed ${options.seed}, num_ctx ${options.numCtx}, think ${options.think ? "on" : "off"})`,
+    `(temperature ${options.temperature}, seed ${options.seed}, num_ctx ${options.numCtx}, think ${options.think ? "on" : "off"}) · ` +
+    `robots from ${fleetSource.kind}`,
 );
 
-const trace = await runIncident({
-  provider,
-  fleet: new FixtureData(world),
-  scenarioId,
-  incidentId: world.alert.incident_id,
-  options,
-  onStep: printStep,
-});
+const trace = await fleetSource.withFleet(scenario, (fleet) =>
+  runIncident({ provider, fleet, scenarioId, incidentId: world.alert.incident_id, options, onStep: printStep }),
+);
 const path = await writeTrace(trace);
 
 console.log(`■ status: ${trace.status}${trace.failure_reason ? ` (${trace.failure_reason}: ${trace.failure_detail})` : ""}`);

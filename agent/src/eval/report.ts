@@ -1,6 +1,6 @@
 import { secs } from "../shared/text.ts";
 import { brier, pct } from "./format.ts";
-import type { CaseResult, EvalResult } from "./result.ts";
+import { type CaseResult, type EvalResult, fleetLabel } from "./result.ts";
 import { SCORER_NAMES, type ScorerName } from "./scorers.ts";
 import { tallyScorer } from "./summary.ts";
 
@@ -35,6 +35,7 @@ export function renderMarkdown(r: EvalResult): string {
     `- Git: \`${r.git.sha.slice(0, 7)}\`${r.git.dirty ? " (uncommitted changes)" : ""}`,
     `- Model: ${r.provider} \`${r.model}\`, temperature ${o.temperature}, ${seeds}, num_ctx ${o.numCtx}, think ${o.think ? "on" : "off"}`,
     `- ${s.cases} cases × ${r.repeat} ${r.repeat === 1 ? "run" : "runs"} = ${s.runs} runs`,
+    `- Robots from: ${fleetLabel(r)}`,
     `- Prompt version: ${r.prompt_version}; max ${r.limits.maxTurns} turns; human review below confidence ${r.routing_policy.confidenceThreshold} or for ${r.routing_policy.riskyActions.join(", ")}`,
     "",
     "## Summary",

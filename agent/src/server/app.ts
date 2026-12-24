@@ -15,6 +15,7 @@ export interface AppDeps {
   recordings: () => Promise<Set<string>>;
   providerFor: (kind: ProviderKind, scenarioId: string) => Promise<LlmProvider>;
   ollamaStatus: () => Promise<HealthResponse["ollama"]>;
+  fleet: HealthResponse["fleet"];
   logger?: boolean;
 }
 
@@ -39,7 +40,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     return reply.code(500).send({ error: "Internal error" });
   });
 
-  app.get("/api/health", async (): Promise<HealthResponse> => ({ ok: true, ollama: await deps.ollamaStatus() }));
+  app.get("/api/health", async (): Promise<HealthResponse> => ({ ok: true, ollama: await deps.ollamaStatus(), fleet: deps.fleet }));
 
   app.get("/api/scenarios", async (): Promise<ScenarioSummary[]> => {
     const [scenarios, recorded] = await Promise.all([deps.scenarios(), deps.recordings()]);

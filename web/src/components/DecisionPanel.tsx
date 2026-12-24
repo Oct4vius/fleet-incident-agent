@@ -4,7 +4,10 @@ import { dateTime } from "../lib/format.ts";
 import type { Decision, IncidentDetail } from "../lib/types.ts";
 import { Notice } from "./Notice.tsx";
 
-/** Approve or reject a routed incident once. The decision is recorded; nothing is executed. */
+/**
+ * Approve or reject a routed incident once. Approving runs the action in the fleet simulator when
+ * it can (pausing a robot); otherwise the decision is only recorded.
+ */
 export function DecisionPanel({ detail, onDecided }: { detail: IncidentDetail; onDecided: () => void }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<Decision["decision"] | null>(null);
@@ -22,7 +25,12 @@ export function DecisionPanel({ detail, onDecided }: { detail: IncidentDetail; o
           <span className="muted">{dateTime(d.decided_at)}</span>
         </p>
         {d.note ? <blockquote>{d.note}</blockquote> : null}
-        <p className="muted small">Recorded only. Nothing was executed.</p>
+        {d.execution ? (
+          <p className={d.executed ? "small" : "muted small"}>
+            {d.executed ? <span aria-hidden="true">▶ </span> : null}
+            {d.execution}
+          </p>
+        ) : null}
       </section>
     );
   }
@@ -56,7 +64,10 @@ export function DecisionPanel({ detail, onDecided }: { detail: IncidentDetail; o
           {busy === "rejected" ? "Rejecting…" : "Reject"}
         </button>
       </div>
-      <p className="muted small">Your decision is recorded with the trace. This version executes nothing.</p>
+      <p className="muted small">
+        Your decision is recorded with the trace. Approving runs the action in the fleet simulator if it can; nothing outside the
+        simulator is ever touched.
+      </p>
       {error ? <Notice tone="error">{error}</Notice> : null}
     </section>
   );

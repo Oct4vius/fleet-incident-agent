@@ -9,14 +9,15 @@ import type { IncidentDetail, IncidentSummary, ScenarioSummary } from "./api-typ
 import { buildApp } from "./app.ts";
 import { percentile } from "../eval/run-stats.ts";
 import { EvalStore } from "./evals.ts";
-import { IncidentStore } from "./incidents.ts";
+import { snapshotSource } from "../fleet/source.ts";
+import { IncidentStore, type IncidentStoreOptions } from "./incidents.ts";
 
 const DEMO_SCRIPT = fileURLToPath(new URL("../../fixtures/scripts/bad-deploy-01.demo.json", import.meta.url));
 const RESULTS = fileURLToPath(new URL("../../../evals/results/", import.meta.url));
 
-async function setup() {
+async function setup(options: IncidentStoreOptions = {}) {
   const dir = await mkdtemp(join(tmpdir(), "incidents-"));
-  const incidents = new IncidentStore(dir);
+  const incidents = new IncidentStore(dir, options);
   const scenario = await loadScenarioById("bad-deploy-01");
   const app = buildApp({
     incidents,
@@ -25,12 +26,13 @@ async function setup() {
     recordings: () => Promise.resolve(new Set(["bad-deploy-01"])),
     providerFor: () => ScriptedProvider.fromFile(DEMO_SCRIPT),
     ollamaStatus: () => Promise.resolve({ reachable: false, model: "qwen3:8b", detail: "not running" }),
+    fleet: options.fleet?.kind ?? "snapshot",
   });
   return { app, incidents, dir };
 }
 
-async function runOne() {
-  const ctx = await setup();
+async function runOne(options: IncidentStoreOptions = {}) {
+  const ctx = await setup(options);
   const res = await ctx.app.inject({ method: "POST", url: "/api/incidents", payload: { scenario_id: "bad-deploy-01", provider: "recorded" } });
   expect(res.statusCode).toBe(202);
   const { run_id } = res.json<{ run_id: string }>();
@@ -63,10 +65,37 @@ describe("the console API", () => {
     const url = `/api/incidents/${runId}/decision`;
     const first = await app.inject({ method: "POST", url, payload: { decision: "approved", note: "rollback looks right" } });
     expect(first.statusCode).toBe(200);
-    expect(first.json()).toMatchObject({ decision: "approved", note: "rollback looks right", executed: false });
+    expect(first.json()).toMatchObject({
+      decision: "approved",
+      note: "rollback looks right",
+      executed: false,
+      execution: "No fleet simulator is connected, so the decision was recorded and nothing ran.",
+    });
     const again = await app.inject({ method: "POST", url, payload: { decision: "rejected" } });
     expect(again.statusCode).toBe(409);
     expect((await app.inject(`/api/incidents/${runId}`)).json<IncidentDetail>().summary.decision).toBe("approved");
+  });
+
+  it("runs an approved action through the fleet source, and nothing when rejected", async () => {
+    const calls: string[] = [];
+    const fleet: NonNullable<IncidentStoreOptions["fleet"]> = {
+      ...snapshotSource,
+      kind: "simulator",
+      execute: (scenario, action, target) => {
+        calls.push(`${scenario.world.id} ${action} ${target}`);
+        return Promise.resolve({ executed: true, detail: `did ${action}` });
+      },
+    };
+    const { app, runId } = await runOne({ fleet });
+    expect((await app.inject("/api/health")).json()).toMatchObject({ fleet: "simulator" });
+    const res = await app.inject({ method: "POST", url: `/api/incidents/${runId}/decision`, payload: { decision: "approved" } });
+    expect(res.json()).toMatchObject({ executed: true, execution: "did rollback_deploy" });
+    expect(calls).toEqual(["bad-deploy-01 rollback_deploy task-dispatcher"]);
+
+    const other = await runOne({ fleet });
+    const rejected = await other.app.inject({ method: "POST", url: `/api/incidents/${other.runId}/decision`, payload: { decision: "rejected" } });
+    expect(rejected.json()).toMatchObject({ executed: false, execution: null });
+    expect(calls).toHaveLength(1);
   });
 
   it("rejects bad input and unknown ids", async () => {

@@ -1,5 +1,5 @@
 // Run eval cases against the local model and write evals/results/<timestamp>-<label>.{json,md}.
-// Usage: npm run eval -- --cases all --model qwen3:8b --seed 42 --repeat 3 --label baseline
+// Usage: npm run eval -- --cases all --model qwen3:8b --seed 42 --repeat 3 --label baseline [--sim http://127.0.0.1:8090]
 import { execFileSync } from "node:child_process";
 import { relative } from "node:path";
 import { parseArgs } from "node:util";
@@ -9,7 +9,7 @@ import type { GitInfo } from "../eval/result.ts";
 import { runEval } from "../eval/runner.ts";
 import { SCORER_NAMES } from "../eval/scorers.ts";
 import { secs } from "../shared/text.ts";
-import { CHAT_OPTION_FLAGS, fail, failWith, parseChatOptions, readyOllama } from "./common.ts";
+import { CHAT_OPTION_FLAGS, fail, failWith, fleetSourceFor, parseChatOptions, readyOllama, SIM_FLAG } from "./common.ts";
 import { DEFAULT_MODEL } from "./defaults.ts";
 
 const { values } = parseArgs({
@@ -20,6 +20,7 @@ const { values } = parseArgs({
     ...CHAT_OPTION_FLAGS,
     repeat: { type: "string", default: "1" },
     fresh: { type: "boolean", default: false },
+    ...SIM_FLAG,
   },
 });
 
@@ -43,12 +44,14 @@ if (!(repeat >= 1)) fail("--repeat must be a positive integer");
 
 const cases = await loadCases(values.cases).catch(failWith);
 const provider = await readyOllama(values.model);
+const fleetSource = await fleetSourceFor(values.sim);
 const git = gitInfo();
 
 console.log(
   `▶ eval "${label}": ${cases.length} cases × ${repeat} = ${cases.length * repeat} runs · ${provider.model} ` +
     `(temperature ${options.temperature}, seed ${options.seed}${repeat > 1 ? `-${options.seed + repeat - 1}` : ""}, ` +
-    `num_ctx ${options.numCtx}, think ${options.think ? "on" : "off"}) · git ${git.sha.slice(0, 7)}${git.dirty ? " (dirty)" : ""}`,
+    `num_ctx ${options.numCtx}, think ${options.think ? "on" : "off"}) · robots from ${fleetSource.kind} · ` +
+    `git ${git.sha.slice(0, 7)}${git.dirty ? " (dirty)" : ""}`,
 );
 if (git.dirty) console.log("  warning: uncommitted changes; the result will be marked dirty");
 
@@ -61,6 +64,7 @@ const { result, jsonPath, mdPath } = await runEval({
   git,
   repeat,
   fresh: values.fresh,
+  fleetSource,
   onResume: (n) => console.log(`  resuming: ${n} of ${cases.length * repeat} runs already done`),
   onCaseStart: (c, rep, i, total) => process.stdout.write(`  [${i + 1}/${total}] ${c.case.id}${repeat > 1 ? ` #${rep}` : ""} … `),
   onCaseDone: (r, i, total) => {
