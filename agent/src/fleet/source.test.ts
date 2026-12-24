@@ -56,7 +56,7 @@ describe("SimulatorSource", () => {
     expect(log).toEqual(["load motor-fault-01", "pause AMR-044", "pause AMR-044"]);
     expect(await source.execute(scenario, "restart_service", "task-dispatcher")).toEqual({
       executed: false,
-      detail: "The fleet simulator cannot restart service; the decision was recorded and nothing ran.",
+      detail: "The fleet simulator cannot run restart_service; the decision was recorded and nothing ran.",
     });
   });
 

@@ -89,7 +89,7 @@ export class SimulatorSource implements FleetSource, ActionExecutor {
     if (!run) {
       return Promise.resolve({
         executed: false,
-        detail: `The fleet simulator cannot ${action.replaceAll("_", " ")}; the decision was recorded and nothing ran.`,
+        detail: `The fleet simulator cannot run ${action}; the decision was recorded and nothing ran.`,
       });
     }
     return this.#serial.run(async () => {
